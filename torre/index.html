@@ -417,7 +417,8 @@ try{const raw=localStorage.getItem(STORE); if(raw) save=Object.assign(save,JSON.
 function persist(){try{localStorage.setItem(STORE,JSON.stringify(save));}catch(e){}}
 persist();
 const FREE_START=3;
-function openByDay(){return save.creator?LEVELS.length:Math.min(LEVELS.length,today()-save.firstDay+FREE_START);}
+const NO_DAY_LIMIT=true; // modo pruebas: sin límite diario
+function openByDay(){return (save.creator||NO_DAY_LIMIT)?LEVELS.length:Math.min(LEVELS.length,today()-save.firstDay+FREE_START);}
 function isOpen(i){return i<openByDay()&&(i===0||!!save.done[i-1]||save.creator);}
 function msToMidnight(){const d=new Date(),m=new Date(d);m.setHours(24,0,0,0);return m-d;}
 function fmtHMS(ms){const s=Math.max(0,Math.floor(ms/1000));return String(Math.floor(s/3600)).padStart(2,'0')+':'+String(Math.floor(s/60)%60).padStart(2,'0')+':'+String(s%60).padStart(2,'0');}
