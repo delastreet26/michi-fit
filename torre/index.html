@@ -133,7 +133,7 @@ textarea.share{width:100%;box-sizing:border-box;height:150px;font:13px/1.35 ui-m
     <div class="hud">
       <div class="badge" id="badge">-1</div>
       <div class="lvname"><span id="biomeLbl">OFICINAS</span><b id="lvName">Primer paso</b></div>
-      <div class="timer idle" id="timer">0:00</div>
+      <div class="timer" id="moveCount">👣 0</div>
     </div>
     <div class="stats">
       <div class="chip">BALDOSAS <b id="left">0</b></div>
@@ -172,7 +172,7 @@ const LEVELS = [
   {"name":"Cámara acorazada","tip":"Interruptor, cofre y candado. El orden importa.","map":["G.#$E","...$.",".L..G",".o..C","...S."],"par":40},
   {"name":"Corriente","tip":"Camina contra la palanca para cambiar el suelo con corriente.","map":["b....",".aa..","..a#K",".S.E#"],"par":35},
   {"name":"Cortocircuito","tip":"No uses la palanca encima del suelo que se va a encender.","map":["bb...",".....","K$.a.","E$aS.","..a.."],"par":45},
-  {"name":"Contrarreloj","tip":"¡Rápido! Esta planta tiene tiempo límite.","limit":50,"map":[".22..","..S..","#XX..",".E...","....."],"par":45},
+  {"name":"Pasillo doble","tip":"Dos baldosas dobles juntas. ¿Cómo pasas dos veces por cada una?","map":[".22..","..S..","#XX..",".E...","....."],"par":45},
   {"name":"Hielo eléctrico","tip":"El hielo resbala también sobre el suelo eléctrico.","map":["...b.",".SFI.",".a.EK","..a..","a...."],"par":45},
   {"name":"Inundación","tip":"El cofre está lejos y el agua en medio.","map":[".....","I$$E.","~#..S",".L...",".....","..C.."],"par":50},
   {"name":"Calderas","tip":"Fuego, rejas y una baldosa doble.","map":["##F...","$$I2..","EG..S.","G.....","o....."],"par":50},
@@ -480,12 +480,13 @@ setInterval(()=>{ if(!$('mapScreen').hidden) updateFoot(); const el=document.get
    Game state
    ===================================================================== */
 const cv=$('cv'), ctx=cv.getContext('2d');
-let L=null, S=null, hist=[], cur=0, moves=0, undos=0;
+let L=null, S=null, hist=[], cur=0, moves=0, undos=0, attempts=0, attemptsLevel=-1;
 let started=false, elapsed=0, lastT=0, playing=false, over=false;
 let anim=null, iceAnim={}, crumbles=[], parts=[], flashes=[], queue=[], falling=null, shake=0, facing=2, revealed=new Set(), tipTimer=0;
 
 function startLevel(i){
   closeModal();
+  if(attemptsLevel!==i){attemptsLevel=i;attempts=0;} attempts++;
   cur=i; L=parseLevel(LEVELS[i]); B=biomeOf(i);
   document.documentElement.style.setProperty('--stage',B.stage);
   S=cloneState(L.init); hist=[]; moves=0; undos=0;
@@ -508,11 +509,7 @@ function hud(){
   $('left').textContent=remaining(S);
   $('gems').textContent=S.gems+'/'+L.gemsTotal; $('gemChip').hidden=L.gemsTotal===0;
   $('keys').textContent=S.keys; $('keyChip').hidden=!LEVELS[cur].map.some(r=>r.includes('C'));
-  const lim=LEVELS[cur].limit, t=$('timer');
-  const v=lim?Math.max(0,lim-elapsed):elapsed;
-  t.textContent=fmt(lim?Math.ceil(v):v);
-  t.classList.toggle('low',!!lim&&started&&v<=10&&!over);
-  t.classList.toggle('idle',!started);
+  $('moveCount').textContent='👣 '+moves;
   $('bUndo').disabled=hist.length===0||over;
 }
 function fmt(sec){sec=Math.floor(sec);return Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0');}
@@ -530,7 +527,7 @@ const WHY={zap:'Estás sobre el suelo que se va a encender. Muévete antes de us
 
 function act(d){
   if(over||!playing||falling||!$('modal').hidden) return;
-  if(anim){if(queue.length<3)queue.push(d);return;}
+  if(anim){if(!queue.length)queue.push(d);return;}
   const res=tryMove(L,S,d);
   facing=d;
   if(!res){shake=3;sfx('bump'); if(WHY[tryMove.why]) setTip(WHY[tryMove.why],true); queue=[]; return;}
@@ -553,14 +550,17 @@ window.addEventListener('pointerdown',e=>{
   audioInit();
   if($('gameScreen').hidden||!$('modal').hidden) return;
   if(e.target.closest&&e.target.closest('button')) return;
-  p0={x:e.clientX,y:e.clientY,id:e.pointerId};
+  p0={x:e.clientX,y:e.clientY,id:e.pointerId,used:false};
 });
+// one swipe = one step. The step fires once the finger has travelled far enough;
+// the rest of that gesture is ignored until the finger is lifted.
 function swipe(e,final){
-  if(!p0||p0.id!==e.pointerId) return;
-  const dx=e.clientX-p0.x, dy=e.clientY-p0.y, ad=Math.max(Math.abs(dx),Math.abs(dy));
-  if(ad<(final?16:32)) return;
-  act(Math.abs(dx)>Math.abs(dy)?(dx>0?1:3):(dy>0?2:0));
-  p0={x:e.clientX,y:e.clientY,id:e.pointerId};
+  if(!p0||p0.id!==e.pointerId||p0.used) return;
+  const dx=e.clientX-p0.x, dy=e.clientY-p0.y, adx=Math.abs(dx), ady=Math.abs(dy), ad=Math.max(adx,ady);
+  if(ad<(final?22:30)) return;
+  if(Math.min(adx,ady)>ad*0.8) return; // too diagonal to tell
+  p0.used=true;
+  act(adx>ady?(dx>0?1:3):(dy>0?2:0));
 }
 window.addEventListener('pointermove',e=>swipe(e,false));
 window.addEventListener('pointerup',e=>{swipe(e,true);p0=null;});
@@ -623,21 +623,20 @@ function burst(i,cols,n,steam){
 /* win / fail */
 function winLevel(){
   over=true; playing=false;
-  const lv=LEVELS[cur], t=elapsed;
-  const s2=t<=lv.par, s3=L.gemsTotal?S.gems===L.gemsTotal:undos===0;
+  const s2=undos===0, s3=L.gemsTotal?S.gems===L.gemsTotal:attempts===1;
   const stars=1+(s2?1:0)+(s3?1:0);
   const prev=save.done[cur], first=!prev;
-  save.done[cur]={stars:Math.max(prev?prev.stars:0,stars),best:prev&&prev.best!=null?Math.min(prev.best,+t.toFixed(1)):+t.toFixed(1),gems:Math.max(prev?prev.gems||0:0,S.gems)};
+  save.done[cur]={stars:Math.max(prev?prev.stars:0,stars),best:prev&&prev.best!=null?Math.min(prev.best,moves):moves,gems:Math.max(prev?prev.gems||0:0,S.gems)};
   const d=today();
   if(save.lastWinDay!==d){save.streak=(save.lastWinDay===d-1?save.streak:0)+1;save.lastWinDay=d;}
   persist();
   sfx('win');
   const next=cur+1, hasNext=next<LEVELS.length, nextOpen=hasNext&&isOpen(next);
-  const share=shareText(stars,t);
+  const share=shareText(stars);
   const rows=[
     ['Superar la planta',true],
-    ['Tardar menos de '+fmt(lv.par),s2],
-    [L.gemsTotal?'Todas las gemas ('+S.gems+'/'+L.gemsTotal+')':'Sin usar «Atrás»',s3],
+    ['Sin usar «Atrás»',s2],
+    [L.gemsTotal?'Todas las gemas ('+S.gems+'/'+L.gemsTotal+')':'A la primera, sin reiniciar',s3],
   ];
   let nextBtn='';
   if(hasNext&&nextOpen) nextBtn=`<button type="button" class="primary" data-a="next">Bajar a la ${floorLabel(next)} ▼</button>`;
@@ -646,7 +645,7 @@ function winLevel(){
   modal(`<h2>Planta ${floorLabel(cur)} superada</h2>
     <div class="stars" id="starRow"><span>⭐</span><span>⭐</span><span>⭐</span></div>
     <div class="starlist">${rows.map(r=>`<span class="${r[1]?'ok':'no'}">${r[1]?'★':'☆'}</span><span>${r[0]}</span>`).join('')}</div>
-    <p class="sub">${fmt(t)} · ${moves} pasos · 🔥 racha de ${st} ${st===1?'día':'días'}${first?'':' · récord '+fmt(save.done[cur].best)}</p>
+    <p class="sub">${moves} pasos · 🔥 racha de ${st} ${st===1?'día':'días'}${first?'':' · mejor: '+save.done[cur].best+' pasos'}</p>
     <div class="btnrow"><button type="button" class="gold" data-a="share">Compartir</button>${nextBtn}</div>
     <div class="btnrow"><button type="button" data-a="retry">Repetir</button><button type="button" data-a="map">Mapa</button></div>
     ${!hasNext?'<p class="sub">Has llegado al fondo de la torre. Vuelve pronto: habrá más plantas.</p>':''}`,
@@ -661,13 +660,13 @@ function timeOut(){
 }
 
 /* share */
-function shareText(stars,t){
+function shareText(stars){
   const g=[];
   for(let y=0;y<L.H;y++){let row='';for(let x=0;x<L.W;x++){const i=y*L.W+x,ty=L.init.type[i];
     row+= i===L.exit?'🚪': ty===T.SECRET?(S.r[i]===0?'💎':'⬛'): ty===T.VOID?'⬛': ty===T.PILLAR?'⬜': ty===T.LEVER?'🕹': ty===T.WATER?'🟦': ty===T.FIRE?'🔥': ty===T.ELEC?'⚡':'🟧';}
     g.push(row);}
   const st=streakNow();
-  return `Torre de Baldosas · Planta ${floorLabel(cur)}\n${'⭐'.repeat(stars)}${'☆'.repeat(3-stars)}  ⏱ ${fmt(t)}  👣 ${moves}${L.gemsTotal?'  💎 '+S.gems+'/'+L.gemsTotal:''}\n${g.join('\n')}\n🔥 Racha: ${st} ${st===1?'día':'días'}`;
+  return `Torre de Baldosas · Planta ${floorLabel(cur)}\n${'⭐'.repeat(stars)}${'☆'.repeat(3-stars)}  👣 ${moves}${L.gemsTotal?'  💎 '+S.gems+'/'+L.gemsTotal:''}\n${g.join('\n')}\n🔥 Racha: ${st} ${st===1?'día':'días'}`;
 }
 function doShare(text){
   const fallback=()=>{
@@ -699,7 +698,6 @@ const MECH=[
   {k:'~',test:m=>m.includes('~'),title:'Agua',text:'No se puede pisar. Empuja un bloque de hielo dentro y se convierte en una baldosa más.',icon:()=>drawWater(0,0,0,0)},
   {k:'o',test:m=>m.includes('o'),title:'Interruptor',text:'Písalo para abrir todas las compuertas enrejadas.',icon:()=>{slab(0,0,B.top,B.hi,B.side,B.sideD);drawSwitch(0,0,false);}},
   {k:'K',test:m=>m.includes('K'),title:'Palanca y suelo eléctrico',text:'Hay dos suelos eléctricos, azul y rosa, y solo uno tiene corriente a la vez. Camina contra la palanca para cambiarlo, pero nunca mientras estés encima del que se va a encender.',icon:()=>drawLever(0,0,0)},
-  {k:'limit',test:(m,lv)=>!!lv.limit,title:'Contrarreloj',text:'Esta planta tiene tiempo límite. Si llega a cero, empiezas de nuevo.',icon:()=>{slab(0,0,B.top,B.hi,B.side,B.sideD);P(5,3,6,7,'#ff5a6a');P(6,4,4,5,'#fff');P(7,5,1,3,'#1b1328');P(8,6,2,1,'#1b1328');}},
 ];
 function newMechanic(i){
   const m=LEVELS[i].map.join('');
@@ -733,12 +731,6 @@ window.addEventListener('resize',()=>{layout(); if(!$('mapScreen').hidden) drawP
 const ease=u=>u<0?0:u>1?1:1-Math.pow(1-u,3);
 function frame(t){
   const dt=lastT?Math.min(.1,(t-lastT)/1000):0; lastT=t;
-  if(L&&playing&&started&&!over&&!falling&&$('modal').hidden&&!document.hidden&&!$('gameScreen').hidden){
-    elapsed+=dt;
-    const lim=LEVELS[cur].limit;
-    if(lim&&elapsed>=lim){elapsed=lim;hud();timeOut();}
-    else if(Math.floor(elapsed)!==Math.floor(elapsed-dt)) hud();
-  }
   if(!$('gameScreen').hidden&&L) draw(t);
   requestAnimationFrame(frame);
 }
