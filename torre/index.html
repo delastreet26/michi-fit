@@ -156,12 +156,16 @@ textarea.share{width:100%;box-sizing:border-box;height:150px;font:13px/1.35 ui-m
 <script>
 // LOGIC START
 const LEVELS = [
-  {"name":"Primer paso","tip":"Desliza hacia un lado para moverte.","map":["S..","##.","E.."],"par":20},
-  {"name":"Elige bien","tip":"Hay más de un camino. Piensa antes de moverte.","map":["S..","...","..E"],"par":20},
-  {"name":"Algo brilla","tip":"¿Ves un destello en la oscuridad?","map":["S...","..$.",".E$.","...."],"par":30},
-  {"name":"Doble pisada","tip":"La baldosa con dos puntos se pisa dos veces.","map":[".S..","..2.","#E..","#..."],"par":30},
-  {"name":"Columnas","tip":"Rodea los pilares sin dejarte ninguna baldosa.","map":["....",".XX.",".$#.",".$E.","...S"],"par":30},
-  {"name":"Atajo secreto","tip":"Coger las gemas cambia la ruta entera.","map":["...$#","..S$#",".2.##","....E"],"par":30},
+  {"name": "Primer paso", "tip": "Desliza para moverte. Pisa todas las baldosas y baja.", "map": ["S..", "##.", "E.."], "par": 30},
+  {"name": "Rodeo", "tip": "Las baldosas se hunden al salir de ellas. No te encierres.", "map": ["S...", "....", ".E.."], "par": 30},
+  {"name": "El destello", "tip": "¿Ves un destello en la pared? Las gemas son opcionales.", "map": ["...#", "S..#", "..$$", "...E"], "par": 30},
+  {"name": "Dos pisadas", "tip": "La baldosa con dos marcas aguanta dos pisadas.", "map": ["ES.##", ".X.##", "..2..", "##.X.", "##..."], "par": 30},
+  {"name": "La encrucijada", "tip": "Cuatro caminos y un solo cruce.", "map": [".S...", ".X.X.", ".#2..", ".X.X.", "...E."], "par": 30},
+  {"name": "Columnas", "tip": "Rodea los pilares sin dejarte ninguna baldosa.", "map": ["S.X..", "..X..", ".....", "..X..", "..X.E"], "par": 30},
+  {"name": "Dirección única", "tip": "Las flechas solo se cruzan en su sentido.", "map": ["...S", "..>.", "E...", "...."], "par": 30},
+  {"name": "Contracorriente", "tip": "Dos flechas que se miran. ¿Por cuál empiezas?", "map": ["..S..", ".>...", ".....", "...<.", "....E"], "par": 30},
+  {"name": "Doble sentido", "tip": "Una baldosa doble pegada a una flecha.", "map": [".E...", "..2>.", ".....", ".X...", "...S."], "par": 30},
+  {"name": "Jefe de oficinas", "tip": "Dos pasadizos y una salida al lado. El orden lo es todo.", "map": ["...$$", ".X...", "E.2>.", "S..X.", "$$..."], "par": 30},
   {"name":"La llave","tip":"Primero el cofre, después el candado.","map":[".....","C#E..",".##L.","....S"],"par":35},
   {"name":"El archivo","tip":"Cofre, candado, doble y un pasadizo escondido.","map":["..C..","....S","E..2.","$$XL.","###.."],"par":40},
   {"name":"Hielo y fuego","tip":"Empuja el hielo hacia el fuego antes de quemar el camino.","map":[".I.F.",".#E..",".##..","....S"],"par":35},
@@ -189,11 +193,12 @@ const LEVELS = [
 ];
 // LOGIC CORE
 const DIRS=[[0,-1],[1,0],[0,1],[-1,0]];
-const T={VOID:0,FLOOR:1,FIRE:2,LOCK:3,CHEST:4,SWITCH:5,GATE:6,EXIT:7,PILLAR:8,WATER:9,LEVER:10,ELEC:11,SECRET:12};
-const REQ=new Set([T.FLOOR,T.FIRE,T.LOCK,T.CHEST,T.SWITCH,T.GATE,T.ELEC]);
+const T={VOID:0,FLOOR:1,FIRE:2,LOCK:3,CHEST:4,SWITCH:5,GATE:6,EXIT:7,PILLAR:8,WATER:9,LEVER:10,ELEC:11,SECRET:12,ARROW:13};
+const REQ=new Set([T.FLOOR,T.FIRE,T.LOCK,T.CHEST,T.SWITCH,T.GATE,T.ELEC,T.ARROW]);
+const ARROWS={'^':0,'>':1,'v':2,'<':3};
 function parseLevel(def){
   const rows=def.map, H=rows.length, W=Math.max(...rows.map(r=>r.length));
-  const type=new Uint8Array(W*H), r=new Uint8Array(W*H), grp=new Uint8Array(W*H), ice=[];
+  const type=new Uint8Array(W*H), r=new Uint8Array(W*H), grp=new Uint8Array(W*H), adir=new Int8Array(W*H).fill(-1), ice=[];
   let start=-1, exit=-1, gemsTotal=0;
   for(let y=0;y<H;y++)for(let x=0;x<W;x++){
     const ch=rows[y][x]||'#', i=y*W+x;
@@ -214,9 +219,10 @@ function parseLevel(def){
       case 'a': type[i]=T.ELEC; r[i]=1; grp[i]=0; break;
       case 'b': type[i]=T.ELEC; r[i]=1; grp[i]=1; break;
       case '$': type[i]=T.SECRET; r[i]=1; gemsTotal++; break;
+      case '^': case '>': case 'v': case '<': type[i]=T.ARROW; r[i]=1; adir[i]=ARROWS[ch]; break;
     }
   }
-  return {W,H,start,exit,grp,gemsTotal,def,init:{p:start,type,r,ice,keys:0,sw:false,ph:0,gems:0,win:false}};
+  return {W,H,start,exit,grp,adir,gemsTotal,def,init:{p:start,type,r,ice,keys:0,sw:false,ph:0,gems:0,win:false}};
 }
 function cloneState(s){return {p:s.p,type:s.type.slice(),r:s.r.slice(),ice:s.ice.slice(),keys:s.keys,sw:s.sw,ph:s.ph,gems:s.gems,win:s.win};}
 function remaining(s){let n=0;for(let i=0;i<s.r.length;i++) if(s.r[i]>0&&REQ.has(s.type[i])) n++; return n;}
@@ -224,7 +230,7 @@ function elecLive(L,s,i){return s.type[i]===T.ELEC&&L.grp[i]===s.ph;}
 function canEnter(L,s,i){
   const t=s.type[i];
   if(t===T.EXIT) return remaining(s)===0;
-  if(t===T.FLOOR||t===T.CHEST||t===T.SWITCH||t===T.SECRET) return s.r[i]>0;
+  if(t===T.FLOOR||t===T.CHEST||t===T.SWITCH||t===T.SECRET||t===T.ARROW) return s.r[i]>0;
   if(t===T.ELEC) return s.r[i]>0&&!elecLive(L,s,i);
   if(t===T.LOCK) return s.keys>0;
   return false;
@@ -236,7 +242,9 @@ function tryMove(L,s,d){
   const x=s.p%L.W, y=(s.p/L.W)|0, dx=DIRS[d][0], dy=DIRS[d][1];
   const nx=x+dx, ny=y+dy;
   if(nx<0||ny<0||nx>=L.W||ny>=L.H) return null;
+  if(s.type[s.p]===T.ARROW&&L.adir[s.p]!==d){tryMove.why='arrowOut';return null;}
   const ni=ny*L.W+nx, n=cloneState(s), ev=[];
+  if(n.type[ni]===T.ARROW&&n.r[ni]>0&&L.adir[ni]!==d&&n.ice.indexOf(ni)<0){tryMove.why='arrowIn';return null;}
   if(n.type[ni]===T.LEVER){
     const nph=1-n.ph;
     if(n.type[n.p]===T.ELEC&&L.grp[n.p]===nph){tryMove.why='zap';return null;}
@@ -253,7 +261,7 @@ function tryMove(L,s,d){
       const tt=n.type[ti];
       if(tt===T.FIRE){ci=ti;end='melt';break;}
       if(tt===T.WATER){ci=ti;end='sink';break;}
-      if((tt===T.FLOOR||tt===T.SWITCH||tt===T.ELEC)&&n.r[ti]>0){cx=tx;cy=ty;ci=ti;continue;}
+      if((tt===T.FLOOR||tt===T.SWITCH||tt===T.ELEC||tt===T.ARROW)&&n.r[ti]>0){cx=tx;cy=ty;ci=ti;continue;}
       break;
     }
     if(ci===ni){tryMove.why='ice';return null;}
@@ -390,6 +398,13 @@ function drawSecret(x,y,t,i,revealed){
   slab(x,y,'#3a3058','#4f4475','#251e3c','#151124');
   cracks(x,y,'#251e3c',false);
 }
+function drawArrow(x,y,d,col){
+  // 7x7 chevron arrow centred on the tile face, drawn for "up" then rotated by index
+  const pts=[[3,0],[2,1],[3,1],[4,1],[1,2],[2,2],[3,2],[4,2],[5,2],[0,3],[1,3],[2,3],[3,3],[4,3],[5,3],[6,3],[2,4],[3,4],[4,4],[2,5],[3,5],[4,5],[2,6],[3,6],[4,6]];
+  for(const [px,py] of pts){let qx=px,qy=py;
+    if(d===1){qx=6-py;qy=px;} else if(d===2){qx=px;qy=6-py;} else if(d===3){qx=py;qy=px;}
+    P(x+4+qx,y+3+qy,1,1,col);}
+}
 function drawGem(x,y,t){spr(x+5,y+3+(Math.floor(t/300)%2),SPR.gem,{w:'#ffffff',p:'#5ef2c5',P:'#1f9e80'});}
 
 /* =====================================================================
@@ -523,7 +538,7 @@ function setTip(s,warn){
 const WHY={zap:'Estás sobre el suelo que se va a encender. Muévete antes de usar la palanca.',
   exit:'La trampilla se abre cuando hayas pisado todas las baldosas.',lock:'Necesitas una llave. Búscala en un cofre.',
   elec:'Ese suelo tiene corriente. Camina contra la palanca para apagarlo.',gate:'Compuerta cerrada. Pisa el interruptor rojo.',
-  fire:'Hay fuego. Empuja un bloque de hielo hasta él.',water:'Agua. Empuja un bloque de hielo dentro para cruzar.',ice:'El hielo no puede resbalar hacia ahí.'};
+  fire:'Hay fuego. Empuja un bloque de hielo hasta él.',arrowIn:'Las flechas solo se cruzan en su dirección.',arrowOut:'Desde una flecha solo puedes seguir hacia donde apunta.',water:'Agua. Empuja un bloque de hielo dentro para cruzar.',ice:'El hielo no puede resbalar hacia ahí.'};
 
 function act(d){
   if(over||!playing||falling||!$('modal').hidden) return;
@@ -663,7 +678,7 @@ function timeOut(){
 function shareText(stars){
   const g=[];
   for(let y=0;y<L.H;y++){let row='';for(let x=0;x<L.W;x++){const i=y*L.W+x,ty=L.init.type[i];
-    row+= i===L.exit?'🚪': ty===T.SECRET?(S.r[i]===0?'💎':'⬛'): ty===T.VOID?'⬛': ty===T.PILLAR?'⬜': ty===T.LEVER?'🕹': ty===T.WATER?'🟦': ty===T.FIRE?'🔥': ty===T.ELEC?'⚡':'🟧';}
+    row+= i===L.exit?'🚪': ty===T.SECRET?(S.r[i]===0?'💎':'⬛'): ty===T.VOID?'⬛': ty===T.PILLAR?'⬜': ty===T.LEVER?'🕹': ty===T.WATER?'🟦': ty===T.FIRE?'🔥': ty===T.ELEC?'⚡': ty===T.ARROW?['⬆️','➡️','⬇️','⬅️'][L.adir[i]]:'🟧';}
     g.push(row);}
   const st=streakNow();
   return `Torre de Baldosas · Planta ${floorLabel(cur)}\n${'⭐'.repeat(stars)}${'☆'.repeat(3-stars)}  👣 ${moves}${L.gemsTotal?'  💎 '+S.gems+'/'+L.gemsTotal:''}\n${g.join('\n')}\n🔥 Racha: ${st} ${st===1?'día':'días'}`;
@@ -692,6 +707,7 @@ const MECH=[
   {k:'move',test:()=>true,title:'Pisa todas las baldosas',text:'Desliza el dedo para moverte. Cada baldosa se hunde cuando sales de ella. Cuando las hayas pisado todas, se abre la trampilla.',icon:()=>{slab(0,0,B.top,B.hi,B.side,B.sideD);drawPlayer(0,-2,2,0,false);}},
   {k:'$',test:m=>m.includes('$'),title:'Gemas escondidas',text:'Algunos huecos oscuros esconden una gema: fíjate en los destellos. No es obligatorio cogerlas, pero dan la tercera estrella.',icon:()=>{drawSecret(0,0,0,0,true);drawGem(0,0,0);}},
   {k:'2',test:m=>m.includes('2'),title:'Baldosa doble',text:'Aguanta dos pisadas. Tienes que pasar por ella dos veces.',icon:()=>{slab(0,0,B.dbl,B.hi,B.side,B.sideD);P(5,6,2,2,B.sideD);P(9,6,2,2,B.sideD);}},
+  {k:'arrow',test:m=>/[\^<>v]/.test(m),title:'Flechas',text:'Una baldosa con flecha solo se cruza en esa dirección: entras y sales hacia donde apunta.',icon:()=>{slab(0,0,B.top,B.hi,B.side,B.sideD);drawArrow(0,0,1,'#e8764f');}},
   {k:'X',test:m=>m.includes('X'),title:'Pilares',text:'No se pueden pisar ni atravesar. El hielo también choca contra ellos.',icon:()=>drawPillar(0,4)},
   {k:'C',test:m=>m.includes('C'),title:'Cofres y candados',text:'Pisa el cofre para coger una llave. Con ella abres una baldosa con candado.',icon:()=>{slab(0,0,'#a9a3bf','#d6d1e6','#6c6687','#4a4563');spr(4,2,SPR.lock,{k:'#2b2540',g:'#ffd75e'});}},
   {k:'F',test:m=>m.includes('F'),title:'Hielo y fuego',text:'Empuja el hielo caminando contra él: resbala hasta chocar. Si llega al fuego, lo apaga y esa baldosa se puede pisar.',icon:()=>drawIce(0,0)},
@@ -750,6 +766,7 @@ function draw(t){
       if(r===0&&!here) continue;
       if(ty===T.FIRE){slab(X,Y,'#5c1f2e','#7a2b3d','#341020','#1c0810');spr(X+4,Y+2,SPR.flame,{r:'#ff4d3d',o:'#ff9a3d',y:'#ffe07a'},Math.floor(t/160)%2===1);continue;}
       if(ty===T.GATE){drawGate(X,Y);continue;}
+      if(ty===T.ARROW){ if(r===0){slab(X,Y,B.pressed,B.top,B.side,B.sideD);cracks(X,Y,B.crack,true);} else {slab(X,Y,B.top,B.hi,B.side,B.sideD);} drawArrow(X,Y,L.adir[i],r===0?B.crack:'#e8764f'); continue;}
       if(ty===T.LOCK){slab(X,Y,'#a9a3bf','#d6d1e6','#6c6687','#4a4563');spr(X+4,Y+2,SPR.lock,{k:'#2b2540',g:'#ffd75e'});continue;}
       if(ty===T.ELEC){ if(r===0){slab(X,Y,'#3b3957','#4b4970','#24223a','#14132a');cracks(X,Y,'#24223a',true);} else drawElec(X,Y,i,elecLive(L,S,i),t,L.grp[i]); continue;}
       if(r===0){slab(X,Y,B.pressed,B.top,B.side,B.sideD);cracks(X,Y,B.crack,true);if(ty===T.SWITCH)drawSwitch(X,Y,true);continue;}
