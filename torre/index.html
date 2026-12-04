@@ -813,7 +813,7 @@ const MECH=[
   {k:'X',test:m=>m.includes('X'),title:'Pilares',text:'No se pueden pisar ni atravesar. El hielo también choca contra ellos.',icon:()=>drawPillar(0,4)},
   {k:'C',test:m=>m.includes('C'),title:'Cofres y candados',text:'Pisa el cofre para coger una llave. Con ella abres una baldosa con candado.',icon:()=>{slab(0,0,'#a9a3bf','#d6d1e6','#6c6687','#4a4563');spr(4,2,SPR.lock,{k:'#2b2540',g:'#ffd75e'});}},
   {k:'=',test:m=>m.includes('='),title:'Suelo de hielo',text:'Al pisarlo resbalas hasta la primera baldosa que no es hielo. El hielo no se rompe ni hace falta pisarlo, y puedes cruzarlo las veces que quieras. Cuidado: si al final hay un agujero, te caes.',icon:()=>drawIceFloor(0,0,0,0)},
-  {k:'I2',test:m=>(m.match(/I/g)||[]).length>=2,title:'Choque de bloques',text:'Si un bloque de hielo choca con otro, se para en seco y el otro sale disparado en la misma dirección.',icon:()=>drawIce(0,2)},
+  {k:'I2',test:m=>(m.match(/I/g)||[]).length>=2,title:'Choque de bloques',text:'Si un bloque que va resbalando choca con otro, se para en seco y el otro sale disparado en la misma dirección. Dos bloques pegados no se pueden empujar: hace falta espacio para coger impulso.',icon:()=>drawIce(0,2)},
   {k:'F',test:m=>m.includes('F'),title:'Hielo y fuego',text:'Empuja el hielo caminando contra él: resbala hasta chocar. Si llega al fuego, lo apaga y esa baldosa se puede pisar.',icon:()=>drawIce(0,0)},
   {k:'~',test:m=>m.includes('~'),title:'Agua',text:'No se puede pisar. Empuja un bloque de hielo dentro y se convierte en una baldosa más.',icon:()=>drawWater(0,0,0,0)},
   {k:'o',test:m=>m.includes('o'),title:'Interruptor',text:'Písalo para abrir todas las compuertas enrejadas.',icon:()=>{slab(0,0,B.top,B.hi,B.side,B.sideD);drawSwitch(0,0,false);}},
