@@ -171,11 +171,11 @@ const LEVELS = [
   {"name": "Cruce helado", "tip": "Por dónde entras en la cruz decide dónde sales.", "map": [".=..E", ".=...", "====S", ".=...", ".=..#"], "par": 30},
   {"name": "Ida y vuelta", "tip": "El hielo no se rompe: puedes cruzarlo tantas veces como quieras.", "map": ["S#...", "=....", "====.", "E...."], "par": 30},
   {"name": "Bloque y llama", "tip": "Empuja el bloque contra el fuego para apagarlo.", "map": ["....E", ".==F.", "...I.", "...S#"], "par": 30},
-  {"name": "Carambola", "tip": "Si un bloque choca con otro, el otro sale disparado.", "map": ["..SE.", ".I#..", ".I...", "..F.."], "par": 30},
+  {"name": "Carambola", "tip": "Lanza un bloque contra el otro: el que choca se para y el otro sale disparado.", "map": [".I.IF", ".....", ".....", "#.SE."], "par": 30},
   {"name": "Patinaje", "tip": "Los bloques también resbalan sobre el hielo.", "map": [".....", ".I..S", ".=..#", ".=.#E", ".=.F."], "par": 30},
-  {"name": "Cadena", "tip": "Tres bloques en fila. ¿Cuál sale disparado?", "map": ["....FE", "..#...", "SIII..", ".....#"], "par": 30},
+  {"name": "Tres en fila", "tip": "Tres bloques en fila. ¿Por cuál empiezas?", "map": ["..S....", ".I.I.IF", "...#.E."], "par": 30},
   {"name": "Escarcha", "tip": "Algo brilla entre el hielo.", "map": ["S..E.", ".==$.", "...$#", ".===.", "....."], "par": 30},
-  {"name": "Cámara frigorífica", "tip": "Cruz de hielo, dos bloques y una llama.", "map": ["...=.#", ".E===$", "S..=.$", "...=..", "..I.IF"], "par": 30},
+  {"name": "Cámara frigorífica", "tip": "Cruz de hielo, dos bloques y una llama.", "map": ["#=.$EF", "===$.I", ".=....", "..S.I.", "......"], "par": 30},
   {"name":"La llave","tip":"Primero el cofre, después el candado.","map":[".....","C#E..",".##L.","....S"],"par":35},
   {"name":"El archivo","tip":"Cofre, candado, doble y un pasadizo escondido.","map":["..C..","....S","E..2.","$$XL.","###.."],"par":40},
   {"name":"Charco","tip":"Rellena el agua con el hielo para crear una baldosa.","map":["~.I..",".E##.","...#.","...S."],"par":35},
@@ -321,7 +321,7 @@ function tryMove(L,s,d){
   n.p=ni;
   return {s:n,ev};
 }
-// slides ice block k; a block that hits another stops there and the other one shoots on (chains).
+// slides ice block k; a sliding block that hits another stops there and the other one shoots on (chains).
 // returns true if anything moved
 function slideIce(L,n,k,dx,dy,ev){
   const from=n.ice[k]; let c=from, end='', hit=false;
@@ -329,7 +329,8 @@ function slideIce(L,n,k,dx,dy,ev){
     const cx=c%L.W+dx, cy=((c/L.W)|0)+dy;
     if(cx<0||cy<0||cx>=L.W||cy>=L.H) break;
     const ti=cy*L.W+cx, k2=n.ice.indexOf(ti);
-    if(k2>=0){ hit=slideIce(L,n,k2,dx,dy,ev); break; }
+    // only a block that is already sliding passes its momentum on; blocks that touch don't move
+    if(k2>=0){ if(c!==from) hit=slideIce(L,n,k2,dx,dy,ev); break; }
     const tt=n.type[ti];
     if(tt===T.FIRE){c=ti;end='melt';break;}
     if(tt===T.WATER){c=ti;end='sink';break;}
