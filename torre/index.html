@@ -691,7 +691,7 @@ function playEvents(prev,ev){
   for(const e of ev){
     if(e.k==='step'){
       const [fx,fy]=cxy(e.from),[tx2,ty2]=cxy(e.to), dist=Math.abs(fx-tx2)+Math.abs(fy-ty2);
-      anim={from:e.from,to:e.to,t0:t,dur:dist>1?60+dist*65:115,slide:dist>1};
+      anim={from:e.from,to:e.to,t0:t,dur:dist>1?120+dist*85:115,slide:dist>1};
       if(S.r[e.from]===0&&S.type[e.from]!==T.ICEFLOOR) crumbles.push({i:e.from,t0:t+50});
       if(dist>1) sfx('ice');
       sfx('step');
@@ -912,8 +912,20 @@ function draw(t){
   // player
   let px,py,hop=0;
   if(anim){
-    const u=Math.min(1,(t-anim.t0)/anim.dur), [ax,ay]=cxy(anim.from),[bx2,by2]=cxy(anim.to), e=ease(u);
-    px=(ax+(bx2-ax)*e)*CELL; py=(ay+(by2-ay)*e)*CELL; hop=Math.round(Math.sin(u*Math.PI)*3);
+    const u=Math.min(1,(t-anim.t0)/anim.dur), [ax,ay]=cxy(anim.from),[bx2,by2]=cxy(anim.to);
+    if(anim.slide){
+      // glide: no hop, steady speed with a soft stop, ice spray and speed lines behind the feet
+      const e=u<.85?u/.85*.9:.9+.1*(1-Math.pow(1-(u-.85)/.15,2));
+      px=(ax+(bx2-ax)*e)*CELL; py=(ay+(by2-ay)*e)*CELL; hop=0;
+      const dx=Math.sign(bx2-ax), dy=Math.sign(by2-ay);
+      if(u<.95&&Math.random()<.9) parts.push({x:px+8-dx*6+(Math.random()-.5)*6,y:py+12-dy*4,vx:-dx*(.3+Math.random()*.5)+(Math.random()-.5)*.3,vy:-dy*(.3+Math.random()*.4)-Math.random()*.4,life:.7,c:Math.random()<.5?'#ffffff':'#bfefff'});
+      if(u<.9){ o.globalAlpha=.5;
+        for(let k=1;k<=3;k++){ const lx=Math.round(px+8-dx*(6+k*4)), ly=Math.round(py+4-dy*(6+k*4));
+          if(dx) P(lx,ly+2*k,3,1,'#e6fbff'); else P(lx-4+3*k,ly,1,3,'#e6fbff'); }
+        o.globalAlpha=1; }
+    }else{
+      const e=ease(u); px=(ax+(bx2-ax)*e)*CELL; py=(ay+(by2-ay)*e)*CELL; hop=Math.round(Math.sin(u*Math.PI)*3);
+    }
     if(u>=1){anim=null; if(queue.length) act(queue.shift());}
   }else{const [x,y]=cxy(S.p);px=x*CELL;py=y*CELL;}
   const bob=anim?0:(Math.floor(t/420)%2);
