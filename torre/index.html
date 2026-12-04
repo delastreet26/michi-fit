@@ -174,31 +174,31 @@ const LEVELS = [
   {"name":"Témpanos","tip":"Un bloque para el fuego, otro para el agua. ¿Cuál primero?","map":[".F...",".....","..I..","..I.~","E...S"],"par":45},
   {"name":"Compuertas","tip":"Las rejas se abren al pisar el interruptor rojo.","map":[".....","..E#.",".G##.","oG##.","S...."],"par":40},
   {"name":"Cámara acorazada","tip":"Interruptor, cofre y candado. El orden importa.","map":["G.#$E","...$.",".L..G",".o..C","...S."],"par":40},
-  {"name":"Corriente","tip":"Camina contra la palanca para cambiar el suelo con corriente.","map":["b....",".aa..","..a#K",".S.E#"],"par":35},
-  {"name":"Cortocircuito","tip":"No uses la palanca encima del suelo que se va a encender.","map":["bb...",".....","K$.a.","E$aS.","..a.."],"par":45},
+  {"name": "Corriente", "tip": "Un rayo corta el paso. Camina contra la palanca para apagarlo.", "map": ["...Z", "....", "..#.", ".EKS"], "em": ["L0"], "par": 40},
+  {"name": "Cortocircuito", "tip": "Dos rayos y una palanca: cuando uno se apaga, el otro se enciende.", "map": ["Z...S", "#....", "....K", "E...Z"], "em": ["R0", "L1"], "par": 40},
   {"name":"Pasillo doble","tip":"Dos baldosas dobles juntas. ¿Cómo pasas dos veces por cada una?","map":[".22..","..S..","#XX..",".E...","....."],"par":45},
-  {"name":"Hielo eléctrico","tip":"El hielo resbala también sobre el suelo eléctrico.","map":["...b.",".SFI.",".a.EK","..a..","a...."],"par":45},
+  {"name": "Hielo eléctrico", "tip": "Este rayo no se apaga. Pero un bloque de hielo lo corta.", "map": ["#..E.", ".IS..", ".....", "Z...."], "em": ["R2"], "par": 40},
   {"name":"Inundación","tip":"El cofre está lejos y el agua en medio.","map":[".....","I$$E.","~#..S",".L...",".....","..C.."],"par":50},
   {"name":"Calderas","tip":"Fuego, rejas y una baldosa doble.","map":["##F...","$$I2..","EG..S.","G.....","o....."],"par":50},
-  {"name":"Generador","tip":"Bienvenido al núcleo. Agua y electricidad juntas.","map":["...a~S",".#E...",".#K.I.",".$$..b","aa.a.."],"par":50},
+  {"name": "Generador", "tip": "Un rayo que se apaga, otro que no, y un charco.", "map": ["KS~..", ".I...", ".....", ".....", "ZE.#Z"], "em": ["R0", "U2"], "par": 40},
   {"name":"Dos bloques","tip":"Dos hielos, dos fuegos, un solo camino.","map":["FI..$#",".F..$#","...SX#",".I...E","......"],"par":45},
   {"name":"Doble llave","tip":"Dos cofres, dos candados. Cualquier llave abre cualquier candado.","map":["..C.$#","C2.S$#","....##","....##",".LEL##"],"par":40},
   {"name":"Esclusas","tip":"Dos charcos y dos compuertas.","map":["....GE",".S.I.~",".I...G","......","~...o."],"par":55},
-  {"name":"Alta tensión","tip":"Cuenta las veces que cambias la palanca.","map":["..a..a","a$##a.",".$##..",".EK#a.",".S.C..",".b...L"],"par":50},
+  {"name": "Alta tensión", "tip": "Cuenta las veces que cambias la palanca.", "map": [".....", "....E", "..KS.", ".....", "#Z..Z"], "em": ["U1", "U0"], "par": 40},
   {"name":"Deshielo","tip":"Un hielo apaga, el otro construye.","map":["F..I..","......","EX....","##S...","#$.2I.","#$..~."],"par":55},
-  {"name":"Sala de control","tip":"Electricidad, rejas y fuego en la misma sala.","map":["F.Gb..","..a.I.","#Ka.Go","##E...","##$b.b","##$S.."],"par":50},
+  {"name": "Sala de control", "tip": "Rayos, fuego y un bloque de hielo en la misma sala.", "map": ["..F..X", "..EI.Z", "......", "#K....", "ZS...."], "em": ["L1", "R0"], "par": 40},
   {"name":"El almacén","tip":"Planea el hielo antes de abrir el cofre.","map":["####EF","####$.","L.S#$.",".2C#..",".I...I","..~..."],"par":45},
-  {"name":"Laberinto vivo","tip":"Casi todo el suelo depende de la palanca.","map":[".....~","C.L$$I","a.a##a","..E#K.","..##Sb","a.##.."],"par":50},
-  {"name":"El fondo","tip":"La última planta. Todo lo que has aprendido, junto.","map":[".Sb...","...o..","aG$K#G","~.$#$.","IbE#$.",".F..Ia"],"par":55}
+  {"name": "Laberinto vivo", "tip": "Tres rayos. La línea de puntos te dice cuáles vienen.", "map": ["Z...Z#", "..K...", ".#..#.", ".#....", "SE...Z"], "em": ["R0", "D1", "L1"], "par": 40},
+  {"name": "El fondo", "tip": "La última planta. Fuego, hielo y dos rayos.", "map": ["ZF.S.", ".....", "EI...", "Z.#K.", "#...."], "em": ["R1", "R0"], "par": 40}
 ];
 // LOGIC CORE
 const DIRS=[[0,-1],[1,0],[0,1],[-1,0]];
-const T={VOID:0,FLOOR:1,FIRE:2,LOCK:3,CHEST:4,SWITCH:5,GATE:6,EXIT:7,PILLAR:8,WATER:9,LEVER:10,ELEC:11,SECRET:12,ARROW:13};
-const REQ=new Set([T.FLOOR,T.FIRE,T.LOCK,T.CHEST,T.SWITCH,T.GATE,T.ELEC,T.ARROW]);
+const T={VOID:0,FLOOR:1,FIRE:2,LOCK:3,CHEST:4,SWITCH:5,GATE:6,EXIT:7,PILLAR:8,WATER:9,LEVER:10,ELEC:11,SECRET:12,ARROW:13,EMIT:14};
+const REQ=new Set([T.FLOOR,T.FIRE,T.LOCK,T.CHEST,T.SWITCH,T.GATE,T.ARROW]);
 const ARROWS={'^':0,'>':1,'v':2,'<':3};
 function parseLevel(def){
   const rows=def.map, H=rows.length, W=Math.max(...rows.map(r=>r.length));
-  const type=new Uint8Array(W*H), r=new Uint8Array(W*H), grp=new Uint8Array(W*H), adir=new Int8Array(W*H).fill(-1), ice=[];
+  const type=new Uint8Array(W*H), r=new Uint8Array(W*H), grp=new Uint8Array(W*H), adir=new Int8Array(W*H).fill(-1), ice=[], em=[];
   let start=-1, exit=-1, gemsTotal=0;
   for(let y=0;y<H;y++)for(let x=0;x<W;x++){
     const ch=rows[y][x]||'#', i=y*W+x;
@@ -216,22 +216,37 @@ function parseLevel(def){
       case 'X': type[i]=T.PILLAR; break;
       case '~': type[i]=T.WATER; break;
       case 'K': type[i]=T.LEVER; break;
-      case 'a': type[i]=T.ELEC; r[i]=1; grp[i]=0; break;
-      case 'b': type[i]=T.ELEC; r[i]=1; grp[i]=1; break;
+      case 'Z': type[i]=T.EMIT; em.push(i); break;
       case '$': type[i]=T.SECRET; r[i]=1; gemsTotal++; break;
       case '^': case '>': case 'v': case '<': type[i]=T.ARROW; r[i]=1; adir[i]=ARROWS[ch]; break;
     }
   }
-  return {W,H,start,exit,grp,adir,gemsTotal,def,init:{p:start,type,r,ice,keys:0,sw:false,ph:0,gems:0,win:false}};
+  // emitters: def.em lists "<dir><group>" for each Z in reading order (dir URDL, group 0/1 = lever side, 2 = always on)
+  const ems=em.map((i,k)=>{const c=(def.em||[])[k]||'R2';return {i,d:'URDL'.indexOf(c[0]),g:+c[1]};});
+  return {W,H,start,exit,grp,adir,ems,gemsTotal,def,init:{p:start,type,r,ice,keys:0,sw:false,ph:0,gems:0,win:false}};
 }
 function cloneState(s){return {p:s.p,type:s.type.slice(),r:s.r.slice(),ice:s.ice.slice(),keys:s.keys,sw:s.sw,ph:s.ph,gems:s.gems,win:s.win};}
-function remaining(s){let n=0;for(let i=0;i<s.r.length;i++) if(s.r[i]>0&&REQ.has(s.type[i])) n++; return n;}
-function elecLive(L,s,i){return s.type[i]===T.ELEC&&L.grp[i]===s.ph;}
+// a tile covered by a resting ice block doesn't need to be stepped
+function remaining(s){let n=0;for(let i=0;i<s.r.length;i++) if(s.r[i]>0&&REQ.has(s.type[i])&&s.ice.indexOf(i)<0) n++; return n;}
+// beams: each emitter shoots a ray until a pillar, lever, emitter, gate, lock, chest, ice block or the edge
+const BEAM_STOP=new Set([T.PILLAR,T.LEVER,T.EMIT,T.GATE,T.LOCK,T.CHEST]);
+function beams(L,s,all){
+  const out=[];
+  for(const e of L.ems){
+    const on=e.g===2||e.g===s.ph; if(!on&&!all) continue;
+    const cells=[]; let x=e.i%L.W, y=(e.i/L.W)|0;
+    for(;;){x+=DIRS[e.d][0]; y+=DIRS[e.d][1];
+      if(x<0||y<0||x>=L.W||y>=L.H) break;
+      const i=y*L.W+x; if(BEAM_STOP.has(s.type[i])||s.ice.indexOf(i)>=0) break; cells.push(i);}
+    out.push({i:e.i,d:e.d,g:e.g,on,cells});
+  }
+  return out;
+}
+function zapped(L,s,i){if(!L.ems.length) return false; for(const b of beams(L,s)) if(b.cells.indexOf(i)>=0) return true; return false;}
 function canEnter(L,s,i){
   const t=s.type[i];
   if(t===T.EXIT) return remaining(s)===0;
   if(t===T.FLOOR||t===T.CHEST||t===T.SWITCH||t===T.SECRET||t===T.ARROW) return s.r[i]>0;
-  if(t===T.ELEC) return s.r[i]>0&&!elecLive(L,s,i);
   if(t===T.LOCK) return s.keys>0;
   return false;
 }
@@ -246,9 +261,9 @@ function tryMove(L,s,d){
   const ni=ny*L.W+nx, n=cloneState(s), ev=[];
   if(n.type[ni]===T.ARROW&&n.r[ni]>0&&L.adir[ni]!==d&&n.ice.indexOf(ni)<0){tryMove.why='arrowIn';return null;}
   if(n.type[ni]===T.LEVER){
-    const nph=1-n.ph;
-    if(n.type[n.p]===T.ELEC&&L.grp[n.p]===nph){tryMove.why='zap';return null;}
-    n.ph=nph; ev.push({k:'lever',i:ni}); return {s:n,ev};
+    n.ph=1-n.ph;
+    if(zapped(L,n,n.p)){tryMove.why='zap';return null;}
+    ev.push({k:'lever',i:ni}); return {s:n,ev};
   }
   const k=n.ice.indexOf(ni);
   if(k>=0){
@@ -261,7 +276,7 @@ function tryMove(L,s,d){
       const tt=n.type[ti];
       if(tt===T.FIRE){ci=ti;end='melt';break;}
       if(tt===T.WATER){ci=ti;end='sink';break;}
-      if((tt===T.FLOOR||tt===T.SWITCH||tt===T.ELEC||tt===T.ARROW)&&n.r[ti]>0){cx=tx;cy=ty;ci=ti;continue;}
+      if((tt===T.FLOOR||tt===T.SWITCH||tt===T.ARROW)&&n.r[ti]>0){cx=tx;cy=ty;ci=ti;continue;}
       break;
     }
     if(ci===ni){tryMove.why='ice';return null;}
@@ -271,9 +286,10 @@ function tryMove(L,s,d){
   }
   if(!canEnter(L,n,ni)){
     const t=n.type[ni];
-    tryMove.why=t===T.EXIT?'exit':t===T.LOCK?'lock':t===T.ELEC&&n.r[ni]>0?'elec':t===T.GATE?'gate':t===T.FIRE?'fire':t===T.WATER?'water':'';
+    tryMove.why=t===T.EXIT?'exit':t===T.LOCK?'lock':t===T.GATE?'gate':t===T.FIRE?'fire':t===T.WATER?'water':'';
     return null;
   }
+  if(zapped(L,n,ni)){tryMove.why='beam';return null;}
   const t=n.type[ni];
   ev.push({k:'step',from:s.p,to:ni});
   if(t===T.EXIT){n.p=ni;n.win=true;ev.push({k:'win',i:ni});return {s:n,ev};}
@@ -301,7 +317,7 @@ const BIOMES=[
   {name:'CÁMARAS FRÍAS', stage:'#0f2234', top:'#bff3e6',hi:'#f0fffb',side:'#5fa59a',sideD:'#356a62',crack:'#5a9d91',pressed:'#93d3c4',dbl:'#6fe6c9'},
   {name:'EL NÚCLEO', stage:'#1e1030', top:'#d8c8ff',hi:'#f6f1ff',side:'#7c63c9',sideD:'#46368a',crack:'#7a64c4',pressed:'#b3a0ee',dbl:'#a98cff'},
 ];
-const GROUP=['#4be3ff','#ff5ec8'];
+const GROUP=['#4be3ff','#ffb03b','#ff4d6a'];
 const off=document.createElement('canvas'); let o=off.getContext('2d');
 function P(x,y,w,h,c){o.fillStyle=c;o.fillRect(x|0,y|0,w,h);}
 function spr(x,y,rows,pal,flip){
@@ -338,8 +354,16 @@ function drawPlayer(x,y,face,t,blink){
   P(x+4,y+13,2,1,d);P(x+10,y+13,2,1,d);
 }
 function drawIce(x,y){
-  P(x+1,y+1,14,13,'#5fbde2'); P(x+1,y+1,14,10,'#bdeeff'); P(x+2,y+2,12,8,'#d9f6ff');
-  P(x+3,y+3,4,1,'#ffffff'); P(x+3,y+4,1,2,'#ffffff'); P(x+1,y+13,14,1,'#3a8db3');
+  // a raised, translucent cube: shadow, front face, top face, outline and glints
+  o.globalAlpha=.35; P(x+2,y+13,13,2,'#06121c'); o.globalAlpha=1;
+  P(x+1,y-5,14,19,'#1d5a80');                     // outline
+  P(x+2,y+4,12,9,'#5fb8e6'); P(x+2,y+10,12,3,'#3f93c4'); // front face
+  P(x+2,y-4,12,8,'#d4f5ff'); P(x+3,y-3,10,6,'#b7eafc'); // top face
+  P(x+2,y-4,12,1,'#ffffff'); P(x+2,y-4,1,8,'#ffffff');  // top rim light
+  P(x+2,y+4,12,1,'#eafbff');                      // edge between faces
+  P(x+4,y-2,3,1,'#ffffff'); P(x+4,y-1,1,1,'#ffffff');   // top glint
+  P(x+4,y+6,1,4,'#bfefff'); P(x+5,y+6,1,2,'#bfefff'); P(x+11,y+7,1,3,'#8fd6f5'); // front glints
+  P(x+13,y+5,1,8,'#2f7fae');                      // right side shade
 }
 function drawExit(x,y,t,open){
   if(open){
@@ -357,18 +381,36 @@ function drawLever(x,y,ph){
   for(let k=0;k<6;k++){const sx=ph===0? x+8-Math.floor(k/2): x+7+Math.floor(k/2); P(sx,y+10-k,1,1,'#c9c3e0');}
   const kx=ph===0? x+4: x+9; P(kx,y+2,3,3,GROUP[ph]); P(kx,y+2,1,1,'#ffffff');
 }
-function drawElec(x,y,i,live,t,g){
+function drawEmitter(x,y,d,g,on,t){
   const c=GROUP[g];
-  if(live){
-    slab(x,y,'#2b2a44','#3d3b5c',c,'#1a1930');
-    P(x+2,y+2,12,9,'#16152a');
-    const f=Math.floor(t/90+i)%4;
-    for(let k=0;k<5;k++){const px=x+3+((k*3+f*2)%10), py=y+3+((k*5+f)%7); P(px,py,1,2,c); P(px+1,py+1,1,1,'#ffffff');}
-  }else{
-    slab(x,y,'#55537a','#77749e','#33314f','#1f1e33');
-    P(x+3,y+3,10,1,c);P(x+3,y+9,10,1,c);P(x+3,y+3,1,7,c);P(x+12,y+3,1,7,c);
-    P(x+4,y+4,8,5,'#47456a');
+  P(x+2,y-3,12,16,'#3a3552'); P(x+2,y-3,12,3,'#6f6892'); P(x+2,y-3,12,1,'#9a93bd');
+  P(x+3,y,1,12,'#544d73'); P(x+13,y,1,12,'#221e35'); P(x+2,y+13,12,1,'#15121f');
+  // lens on the side it fires to
+  const lc=on?c:'#2a2640', L2=on?'#ffffff':'#3a3552';
+  const pos=[[6,-3,4,2],[12,3,2,5],[6,10,4,3],[2,3,2,5]][d];
+  P(x+pos[0],y+pos[1],pos[2],pos[3],lc);
+  if(on&&Math.floor(t/140)%2) P(x+pos[0]+(pos[2]>2?1:0),y+pos[1]+(pos[3]>2?1:0),1,1,L2);
+  // group dot on top
+  P(x+7,y+3,2,2,on?c:'#5a5478');
+}
+function drawBeam(b,t){
+  const c=GROUP[b.g], horiz=b.d===1||b.d===3;
+  if(!b.on){ // faint dotted preview
+    o.globalAlpha=.45;
+    for(const i of b.cells){const X=(i%L.W)*CELL, Y=((i/L.W)|0)*CELL;
+      for(let k=1;k<16;k+=4){ if(horiz) P(X+k,Y+7,2,1,c); else P(X+7,Y+k,1,2,c);} }
+    o.globalAlpha=1; return;
   }
+  for(const i of b.cells){const X=(i%L.W)*CELL, Y=((i/L.W)|0)*CELL;
+    o.globalAlpha=.35; if(horiz) P(X,Y+4,16,7,c); else P(X+4,Y,8,16,c); o.globalAlpha=1;
+    if(horiz){P(X,Y+6,16,3,c); P(X,Y+7,16,1,'#ffffff');} else {P(X+6,Y,3,16,c); P(X+7,Y,1,16,'#ffffff');}
+    // crackle
+    const f=Math.floor(t/70+i*7)%16;
+    if(horiz){P(X+f,Y+5,1,1,'#ffffff');P(X+((f+7)%16),Y+9,1,1,c);} else {P(X+5,Y+f,1,1,'#ffffff');P(X+9,Y+((f+7)%16),1,1,c);}
+  }
+  // sparks where it hits
+  const last=b.cells.length?b.cells[b.cells.length-1]:b.i, X=(last%L.W)*CELL+8+DIRS[b.d][0]*8, Y=((last/L.W)|0)*CELL+7+DIRS[b.d][1]*8;
+  if(b.cells.length) for(let k=0;k<3;k++){const a=(t/60+k*2.1); P(X+Math.round(Math.cos(a)*2),Y+Math.round(Math.sin(a*1.3)*2),1,1,k?c:'#ffffff');}
 }
 function drawWater(x,y,t,i){
   P(x,y+1,16,14,'#2457c9'); P(x,y+1,16,2,'#3b74e6');
@@ -536,9 +578,9 @@ function setTip(s,warn){
   clearTimeout(tipTimer);
   if(warn) tipTimer=setTimeout(()=>{$('tip').textContent=baseTip;$('tip').classList.remove('warn');},2600);
 }
-const WHY={zap:'Estás sobre el suelo que se va a encender. Muévete antes de usar la palanca.',
+const WHY={zap:'El rayo te alcanzaría. Muévete antes de usar la palanca.',beam:'Hay un rayo. Apágalo con la palanca o córtalo con un bloque de hielo.',
   exit:'La trampilla se abre cuando hayas pisado todas las baldosas.',lock:'Necesitas una llave. Búscala en un cofre.',
-  elec:'Ese suelo tiene corriente. Camina contra la palanca para apagarlo.',gate:'Compuerta cerrada. Pisa el interruptor rojo.',
+gate:'Compuerta cerrada. Pisa el interruptor rojo.',
   fire:'Hay fuego. Empuja un bloque de hielo hasta él.',arrowIn:'Las flechas solo se cruzan en su dirección.',arrowOut:'Desde una flecha solo puedes seguir hacia donde apunta.',water:'Agua. Empuja un bloque de hielo dentro para cruzar.',ice:'El hielo no puede resbalar hacia ahí.'};
 
 function act(d){
@@ -679,7 +721,7 @@ function timeOut(){
 function shareText(stars){
   const g=[];
   for(let y=0;y<L.H;y++){let row='';for(let x=0;x<L.W;x++){const i=y*L.W+x,ty=L.init.type[i];
-    row+= i===L.exit?'🚪': ty===T.SECRET?(S.r[i]===0?'💎':'⬛'): ty===T.VOID?'⬛': ty===T.PILLAR?'⬜': ty===T.LEVER?'🕹': ty===T.WATER?'🟦': ty===T.FIRE?'🔥': ty===T.ELEC?'⚡': ty===T.ARROW?['⬆️','➡️','⬇️','⬅️'][L.adir[i]]:'🟧';}
+    row+= i===L.exit?'🚪': ty===T.SECRET?(S.r[i]===0?'💎':'⬛'): ty===T.VOID?'⬛': ty===T.PILLAR?'⬜': ty===T.LEVER?'🕹': ty===T.WATER?'🟦': ty===T.FIRE?'🔥': ty===T.EMIT?'⚡': ty===T.ARROW?['⬆️','➡️','⬇️','⬅️'][L.adir[i]]:'🟧';}
     g.push(row);}
   const st=streakNow();
   return `Torre de Baldosas · Planta ${floorLabel(cur)}\n${'⭐'.repeat(stars)}${'☆'.repeat(3-stars)}  👣 ${moves}${L.gemsTotal?'  💎 '+S.gems+'/'+L.gemsTotal:''}\n${g.join('\n')}\n🔥 Racha: ${st} ${st===1?'día':'días'}`;
@@ -714,7 +756,8 @@ const MECH=[
   {k:'F',test:m=>m.includes('F'),title:'Hielo y fuego',text:'Empuja el hielo caminando contra él: resbala hasta chocar. Si llega al fuego, lo apaga y esa baldosa se puede pisar.',icon:()=>drawIce(0,0)},
   {k:'~',test:m=>m.includes('~'),title:'Agua',text:'No se puede pisar. Empuja un bloque de hielo dentro y se convierte en una baldosa más.',icon:()=>drawWater(0,0,0,0)},
   {k:'o',test:m=>m.includes('o'),title:'Interruptor',text:'Písalo para abrir todas las compuertas enrejadas.',icon:()=>{slab(0,0,B.top,B.hi,B.side,B.sideD);drawSwitch(0,0,false);}},
-  {k:'K',test:m=>m.includes('K'),title:'Palanca y suelo eléctrico',text:'Hay dos suelos eléctricos, azul y rosa, y solo uno tiene corriente a la vez. Camina contra la palanca para cambiarlo, pero nunca mientras estés encima del que se va a encender.',icon:()=>drawLever(0,0,0)},
+  {k:'Z',test:m=>m.includes('Z'),title:'Rayos',text:'Los emisores lanzan un rayo que no se puede cruzar. Las baldosas de debajo también hay que pisarlas: apaga el rayo con la palanca o córtalo con un bloque de hielo. La línea de puntos te enseña dónde aparecerá.',icon:()=>{slab(0,0,B.top,B.hi,B.side,B.sideD);P(0,6,16,3,GROUP[0]);P(0,7,16,1,'#ffffff');}},
+  {k:'K',test:m=>m.includes('K'),title:'Palanca',text:'Camina contra ella para cambiar qué rayos están encendidos: los azules o los naranjas. Nunca la uses si el rayo que se enciende te va a alcanzar.',icon:()=>drawLever(0,0,0)},
 ];
 function newMechanic(i){
   const m=LEVELS[i].map.join('');
@@ -762,6 +805,7 @@ function draw(t){
       if(ty===T.PILLAR){drawPillar(X,Y);continue;}
       if(ty===T.WATER){drawWater(X,Y,t,i);continue;}
       if(ty===T.LEVER){drawLever(X,Y,S.ph);continue;}
+      if(ty===T.EMIT) continue;
       if(ty===T.SECRET){ if(r>0){drawSecret(X,Y,t,i,revealed.has(i)); if(revealed.has(i)) drawGem(X,Y,t);} else if(here){slab(X,Y,'#2e2648','#3a3058','#1f1934','#110d1d');} continue;}
       if(ty===T.VOID) continue;
       if(r===0&&!here) continue;
@@ -769,7 +813,6 @@ function draw(t){
       if(ty===T.GATE){drawGate(X,Y);continue;}
       if(ty===T.ARROW){ if(r===0){slab(X,Y,B.pressed,B.top,B.side,B.sideD);cracks(X,Y,B.crack,true);} else {slab(X,Y,B.top,B.hi,B.side,B.sideD);} drawArrow(X,Y,L.adir[i],r===0?B.crack:'#e8764f'); continue;}
       if(ty===T.LOCK){slab(X,Y,'#a9a3bf','#d6d1e6','#6c6687','#4a4563');spr(X+4,Y+2,SPR.lock,{k:'#2b2540',g:'#ffd75e'});continue;}
-      if(ty===T.ELEC){ if(r===0){slab(X,Y,'#3b3957','#4b4970','#24223a','#14132a');cracks(X,Y,'#24223a',true);} else drawElec(X,Y,i,elecLive(L,S,i),t,L.grp[i]); continue;}
       if(r===0){slab(X,Y,B.pressed,B.top,B.side,B.sideD);cracks(X,Y,B.crack,true);if(ty===T.SWITCH)drawSwitch(X,Y,true);continue;}
       if(r===2){slab(X,Y,B.dbl,B.hi,B.side,B.sideD);P(X+5,Y+6,2,2,B.sideD);P(X+9,Y+6,2,2,B.sideD);}
       else{slab(X,Y,B.top,B.hi,B.side,B.sideD); if(L.init.r[i]===2) cracks(X,Y,B.crack,false);}
@@ -788,6 +831,9 @@ function draw(t){
     }
     o.globalAlpha=1;
   }
+  // beams and emitters
+  if(L.ems.length){ const bs=beams(L,S,true); bs.filter(b=>!b.on).forEach(b=>drawBeam(b,t)); bs.filter(b=>b.on).forEach(b=>drawBeam(b,t));
+    for(const b of bs){const X=(b.i%L.W)*CELL, Y=((b.i/L.W)|0)*CELL; drawEmitter(X,Y,b.d,b.g,b.on,t);} }
   // ice
   S.ice.forEach((i,k)=>{
     const a=iceAnim[k];
