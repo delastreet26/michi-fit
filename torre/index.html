@@ -500,12 +500,17 @@ const STORE='torre-baldosas-v2';
 const today=()=>{const d=new Date();return Math.floor((d.getTime()-d.getTimezoneOffset()*60000)/864e5);};
 let save={firstDay:today(),done:{},streak:0,lastWinDay:null,creator:false,sound:true,seen:[]};
 try{const raw=localStorage.getItem(STORE); if(raw) save=Object.assign(save,JSON.parse(raw));}catch(e){}
+// old saves used the floor number as key: move them to the level name
+{const d=save.done,nd={};for(const k in d){ if(/^\d+$/.test(k)){const l=LEVELS[+k]; if(l&&!nd[l.name]) nd[l.name]=d[k];} else nd[k]=d[k]; } save.done=nd;}
 function persist(){try{localStorage.setItem(STORE,JSON.stringify(save));}catch(e){}}
 persist();
 const FREE_START=3;
 const NO_DAY_LIMIT=true; // modo pruebas: sin límite diario
 function openByDay(){return (save.creator||NO_DAY_LIMIT)?LEVELS.length:Math.min(LEVELS.length,today()-save.firstDay+FREE_START);}
-function isOpen(i){return i<openByDay()&&(i===0||!!save.done[i-1]||save.creator);}
+// progress is keyed by level name, so inserting new floors never shifts it
+const lvKey=i=>LEVELS[i].name;
+const doneOf=i=>save.done[lvKey(i)];
+function isOpen(i){return i<openByDay()&&(i===0||!!doneOf(i-1)||save.creator);}
 function msToMidnight(){const d=new Date(),m=new Date(d);m.setHours(24,0,0,0);return m-d;}
 function fmtHMS(ms){const s=Math.max(0,Math.floor(ms/1000));return String(Math.floor(s/3600)).padStart(2,'0')+':'+String(Math.floor(s/60)%60).padStart(2,'0')+':'+String(s%60).padStart(2,'0');}
 function streakNow(){ if(save.lastWinDay==null) return 0; return today()-save.lastWinDay<=1?save.streak:0; }
@@ -525,12 +530,12 @@ let creatorTaps=0;
 $('logoTitle').addEventListener('click',()=>{ if(++creatorTaps>=5){creatorTaps=0;save.creator=!save.creator;persist();renderMap();toast(save.creator?'Modo creador: todas las plantas abiertas':'Modo creador desactivado');}});
 
 function renderMap(){
-  let stars=0,gems=0; for(const k in save.done){stars+=save.done[k].stars||0;gems+=save.done[k].gems||0;}
+  let stars=0,gems=0; LEVELS.forEach((_,i)=>{const d=doneOf(i); if(d){stars+=d.stars||0;gems+=d.gems||0;}});
   $('cStars').textContent=stars; $('cGems').textContent=gems; $('cStreak').textContent=streakNow();
   const tin=$('towerIn'); [...tin.querySelectorAll('.band')].forEach(n=>n.remove());
   const X=[50,22,50,78];
   const openN=openByDay(); let curIdx=-1;
-  for(let i=0;i<LEVELS.length;i++) if(isOpen(i)&&!save.done[i]){curIdx=i;break;}
+  for(let i=0;i<LEVELS.length;i++) if(isOpen(i)&&!doneOf(i)){curIdx=i;break;}
   let band=null;
   for(let i=0;i<LEVELS.length;i++){
     if(i%10===0){band=document.createElement('div');band.className='band';
@@ -540,7 +545,7 @@ function renderMap(){
     const row=document.createElement('div'); row.className='row';
     const b=document.createElement('button'); b.type='button'; b.className='node';
     b.style.left=X[i%4]+'%';
-    const d=save.done[i], open=isOpen(i);
+    const d=doneOf(i), open=isOpen(i);
     b.innerHTML='<span>'+floorLabel(i)+'</span>';
     if(d){b.classList.add('done');const st=document.createElement('span');st.className='st';st.textContent='★'.repeat(d.stars)+'☆'.repeat(3-d.stars);b.appendChild(st);}
     if(i===curIdx) b.classList.add('cur');
@@ -569,7 +574,7 @@ function drawPath(){
 }
 function updateFoot(){
   const n=openByDay();
-  const allDone=LEVELS.every((_,i)=>save.done[i]);
+  const allDone=LEVELS.every((_,i)=>doneOf(i));
   let txt;
   if(save.creator) txt='Modo creador activo · todas las plantas abiertas';
   else if(n>=LEVELS.length) txt=allDone?'¡Has llegado al fondo de la torre! Pronto, más plantas.':'Todas las plantas están abiertas';
@@ -736,8 +741,8 @@ function winLevel(){
   over=true; playing=false;
   const s2=undos===0, s3=L.gemsTotal?S.gems===L.gemsTotal:attempts===1;
   const stars=1+(s2?1:0)+(s3?1:0);
-  const prev=save.done[cur], first=!prev;
-  save.done[cur]={stars:Math.max(prev?prev.stars:0,stars),best:prev&&prev.best!=null?Math.min(prev.best,moves):moves,gems:Math.max(prev?prev.gems||0:0,S.gems)};
+  const prev=doneOf(cur), first=!prev;
+  save.done[lvKey(cur)]={stars:Math.max(prev?prev.stars:0,stars),best:prev&&prev.best!=null?Math.min(prev.best,moves):moves,gems:Math.max(prev?prev.gems||0:0,S.gems)};
   const d=today();
   if(save.lastWinDay!==d){save.streak=(save.lastWinDay===d-1?save.streak:0)+1;save.lastWinDay=d;}
   persist();
@@ -756,7 +761,7 @@ function winLevel(){
   modal(`<h2>Planta ${floorLabel(cur)} superada</h2>
     <div class="stars" id="starRow"><span>⭐</span><span>⭐</span><span>⭐</span></div>
     <div class="starlist">${rows.map(r=>`<span class="${r[1]?'ok':'no'}">${r[1]?'★':'☆'}</span><span>${r[0]}</span>`).join('')}</div>
-    <p class="sub">${moves} pasos · 🔥 racha de ${st} ${st===1?'día':'días'}${first?'':' · mejor: '+save.done[cur].best+' pasos'}</p>
+    <p class="sub">${moves} pasos · 🔥 racha de ${st} ${st===1?'día':'días'}${first?'':' · mejor: '+doneOf(cur).best+' pasos'}</p>
     <div class="btnrow"><button type="button" class="gold" data-a="share">Compartir</button>${nextBtn}</div>
     <div class="btnrow"><button type="button" data-a="retry">Repetir</button><button type="button" data-a="map">Mapa</button></div>
     ${!hasNext?'<p class="sub">Has llegado al fondo de la torre. Vuelve pronto: habrá más plantas.</p>':''}`,
