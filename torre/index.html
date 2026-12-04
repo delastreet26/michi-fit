@@ -166,12 +166,19 @@ const LEVELS = [
   {"name": "Contracorriente", "tip": "Dos flechas que se miran. ¿Por cuál empiezas?", "map": ["..S..", ".>...", ".....", "...<.", "....E"], "par": 30},
   {"name": "Doble sentido", "tip": "Una baldosa doble pegada a una flecha.", "map": [".E...", "..2>.", ".....", ".X...", "...S."], "par": 30},
   {"name": "Jefe de oficinas", "tip": "Dos pasadizos y una salida al lado. El orden lo es todo.", "map": ["...$$", ".X...", "E.2>.", "S..X.", "$$..."], "par": 30},
+  {"name": "Pista de hielo", "tip": "El hielo te hace resbalar hasta la primera baldosa que no es hielo.", "map": ["SE.#", "....", ".===", "...."], "par": 30},
+  {"name": "Una más allá", "tip": "Mira bien dónde termina el hielo antes de pisarlo.", "map": ["....", ".==.", "#...", "#.SE"], "par": 30},
+  {"name": "Cruce helado", "tip": "Por dónde entras en la cruz decide dónde sales.", "map": [".=..E", ".=...", "====S", ".=...", ".=..#"], "par": 30},
+  {"name": "Ida y vuelta", "tip": "El hielo no se rompe: puedes cruzarlo tantas veces como quieras.", "map": ["S#...", "=....", "====.", "E...."], "par": 30},
+  {"name": "Bloque y llama", "tip": "Empuja el bloque contra el fuego para apagarlo.", "map": ["....E", ".==F.", "...I.", "...S#"], "par": 30},
+  {"name": "Carambola", "tip": "Si un bloque choca con otro, el otro sale disparado.", "map": ["..SE.", ".I#..", ".I...", "..F.."], "par": 30},
+  {"name": "Patinaje", "tip": "Los bloques también resbalan sobre el hielo.", "map": [".....", ".I..S", ".=..#", ".=.#E", ".=.F."], "par": 30},
+  {"name": "Cadena", "tip": "Tres bloques en fila. ¿Cuál sale disparado?", "map": ["....FE", "..#...", "SIII..", ".....#"], "par": 30},
+  {"name": "Escarcha", "tip": "Algo brilla entre el hielo.", "map": ["S..E.", ".==$.", "...$#", ".===.", "....."], "par": 30},
+  {"name": "Cámara frigorífica", "tip": "Cruz de hielo, dos bloques y una llama.", "map": ["...=.#", ".E===$", "S..=.$", "...=..", "..I.IF"], "par": 30},
   {"name":"La llave","tip":"Primero el cofre, después el candado.","map":[".....","C#E..",".##L.","....S"],"par":35},
   {"name":"El archivo","tip":"Cofre, candado, doble y un pasadizo escondido.","map":["..C..","....S","E..2.","$$XL.","###.."],"par":40},
-  {"name":"Hielo y fuego","tip":"Empuja el hielo hacia el fuego antes de quemar el camino.","map":[".I.F.",".#E..",".##..","....S"],"par":35},
-  {"name":"Pasillo helado","tip":"El hielo resbala hasta chocar. Calcula dónde para.","map":["F.X$E","...$.",".....","...I.","...S."],"par":40},
   {"name":"Charco","tip":"Rellena el agua con el hielo para crear una baldosa.","map":["~.I..",".E##.","...#.","...S."],"par":35},
-  {"name":"Témpanos","tip":"Un bloque para el fuego, otro para el agua. ¿Cuál primero?","map":[".F...",".....","..I..","..I.~","E...S"],"par":45},
   {"name":"Compuertas","tip":"Las rejas se abren al pisar el interruptor rojo.","map":[".....","..E#.",".G##.","oG##.","S...."],"par":40},
   {"name":"Cámara acorazada","tip":"Interruptor, cofre y candado. El orden importa.","map":["G.#$E","...$.",".L..G",".o..C","...S."],"par":40},
   {"name": "Corriente", "tip": "Un rayo corta el paso. Camina contra la palanca para apagarlo.", "map": ["...Z", "....", "..#.", ".EKS"], "em": ["L0"], "par": 40},
@@ -193,7 +200,7 @@ const LEVELS = [
 ];
 // LOGIC CORE
 const DIRS=[[0,-1],[1,0],[0,1],[-1,0]];
-const T={VOID:0,FLOOR:1,FIRE:2,LOCK:3,CHEST:4,SWITCH:5,GATE:6,EXIT:7,PILLAR:8,WATER:9,LEVER:10,ELEC:11,SECRET:12,ARROW:13,EMIT:14};
+const T={VOID:0,FLOOR:1,FIRE:2,LOCK:3,CHEST:4,SWITCH:5,GATE:6,EXIT:7,PILLAR:8,WATER:9,LEVER:10,ELEC:11,SECRET:12,ARROW:13,EMIT:14,ICEFLOOR:15};
 const REQ=new Set([T.FLOOR,T.FIRE,T.LOCK,T.CHEST,T.SWITCH,T.GATE,T.ARROW]);
 const ARROWS={'^':0,'>':1,'v':2,'<':3};
 function parseLevel(def){
@@ -217,6 +224,7 @@ function parseLevel(def){
       case '~': type[i]=T.WATER; break;
       case 'K': type[i]=T.LEVER; break;
       case 'Z': type[i]=T.EMIT; em.push(i); break;
+      case '=': type[i]=T.ICEFLOOR; break;
       case '$': type[i]=T.SECRET; r[i]=1; gemsTotal++; break;
       case '^': case '>': case 'v': case '<': type[i]=T.ARROW; r[i]=1; adir[i]=ARROWS[ch]; break;
     }
@@ -225,7 +233,7 @@ function parseLevel(def){
   const ems=em.map((i,k)=>{const c=(def.em||[])[k]||'R2';return {i,d:'URDL'.indexOf(c[0]),g:+c[1]};});
   return {W,H,start,exit,grp,adir,ems,gemsTotal,def,init:{p:start,type,r,ice,keys:0,sw:false,ph:0,gems:0,win:false}};
 }
-function cloneState(s){return {p:s.p,type:s.type.slice(),r:s.r.slice(),ice:s.ice.slice(),keys:s.keys,sw:s.sw,ph:s.ph,gems:s.gems,win:s.win};}
+function cloneState(s){return {p:s.p,type:s.type.slice(),r:s.r.slice(),ice:s.ice.slice(),keys:s.keys,sw:s.sw,ph:s.ph,gems:s.gems,win:s.win,dead:s.dead};}
 // a tile covered by a resting ice block doesn't need to be stepped
 function remaining(s){let n=0;for(let i=0;i<s.r.length;i++) if(s.r[i]>0&&REQ.has(s.type[i])&&s.ice.indexOf(i)<0) n++; return n;}
 // beams: each emitter shoots a ray until a pillar, lever, emitter, gate, lock, chest, ice block or the edge
@@ -246,6 +254,7 @@ function zapped(L,s,i){if(!L.ems.length) return false; for(const b of beams(L,s)
 function canEnter(L,s,i){
   const t=s.type[i];
   if(t===T.EXIT) return remaining(s)===0;
+  if(t===T.ICEFLOOR) return true;
   if(t===T.FLOOR||t===T.CHEST||t===T.SWITCH||t===T.SECRET||t===T.ARROW) return s.r[i]>0;
   if(t===T.LOCK) return s.keys>0;
   return false;
@@ -253,12 +262,12 @@ function canEnter(L,s,i){
 // returns {s,ev} or null. When blocked for a reason worth explaining, sets tryMove.why
 function tryMove(L,s,d){
   tryMove.why='';
-  if(s.win) return null;
+  if(s.win||s.dead) return null;
   const x=s.p%L.W, y=(s.p/L.W)|0, dx=DIRS[d][0], dy=DIRS[d][1];
   const nx=x+dx, ny=y+dy;
   if(nx<0||ny<0||nx>=L.W||ny>=L.H) return null;
   if(s.type[s.p]===T.ARROW&&L.adir[s.p]!==d){tryMove.why='arrowOut';return null;}
-  const ni=ny*L.W+nx, n=cloneState(s), ev=[];
+  let ni=ny*L.W+nx; const n=cloneState(s), ev=[];
   if(n.type[ni]===T.ARROW&&n.r[ni]>0&&L.adir[ni]!==d&&n.ice.indexOf(ni)<0){tryMove.why='arrowIn';return null;}
   if(n.type[ni]===T.LEVER){
     n.ph=1-n.ph;
@@ -267,22 +276,12 @@ function tryMove(L,s,d){
   }
   const k=n.ice.indexOf(ni);
   if(k>=0){
-    let cx=nx, cy=ny, ci=ni, end='';
-    for(;;){
-      const tx=cx+dx, ty=cy+dy;
-      if(tx<0||ty<0||tx>=L.W||ty>=L.H) break;
-      const ti=ty*L.W+tx;
-      if(n.ice.indexOf(ti)>=0) break;
-      const tt=n.type[ti];
-      if(tt===T.FIRE){ci=ti;end='melt';break;}
-      if(tt===T.WATER){ci=ti;end='sink';break;}
-      if((tt===T.FLOOR||tt===T.SWITCH||tt===T.ARROW)&&n.r[ti]>0){cx=tx;cy=ty;ci=ti;continue;}
-      break;
+    const moved=slideIce(L,n,k,dx,dy,ev);
+    if(!moved){tryMove.why='ice';return null;}
+    if(n.ice[k]===ni){ // our block stayed put but knocked another one away
+      if(zapped(L,n,n.p)){tryMove.why='zap';return null;}
+      return {s:n,ev};
     }
-    if(ci===ni){tryMove.why='ice';return null;}
-    if(end==='melt'){n.ice[k]=-1;n.type[ci]=T.FLOOR;ev.push({k:'melt',ice:k,from:ni,to:ci});}
-    else if(end==='sink'){n.ice[k]=-1;n.type[ci]=T.FLOOR;n.r[ci]=1;ev.push({k:'sink',ice:k,from:ni,to:ci});}
-    else{n.ice[k]=ci;ev.push({k:'slide',ice:k,from:ni,to:ci});}
   }
   if(!canEnter(L,n,ni)){
     const t=n.type[ni];
@@ -290,6 +289,23 @@ function tryMove(L,s,d){
     return null;
   }
   if(zapped(L,n,ni)){tryMove.why='beam';return null;}
+  if(n.type[ni]===T.ICEFLOOR){
+    // slide across the ice until the first non-ice tile; a hole there means a fall
+    let c=ni;
+    for(;;){
+      const cx=c%L.W+dx, cy=((c/L.W)|0)+dy;
+      if(cx<0||cy<0||cx>=L.W||cy>=L.H) break;
+      const ti=cy*L.W+cx, tt=n.type[ti];
+      if(n.ice.indexOf(ti)>=0||zapped(L,n,ti)) break;
+      if(tt===T.ICEFLOOR){c=ti;continue;}
+      if(tt===T.VOID||(n.r[ti]===0&&(tt===T.FLOOR||tt===T.SWITCH||tt===T.ARROW||tt===T.SECRET))){
+        ev.push({k:'step',from:s.p,to:ti}); ev.push({k:'fall',i:ti}); n.p=ti; n.dead=true; return {s:n,ev};}
+      if(canEnter(L,n,ti)&&!(tt===T.ARROW&&L.adir[ti]!==d)){c=ti;}
+      break;
+    }
+    if(n.type[c]===T.ICEFLOOR){ev.push({k:'step',from:s.p,to:c});n.p=c;return {s:n,ev};}
+    ni=c;
+  }
   const t=n.type[ni];
   ev.push({k:'step',from:s.p,to:ni});
   if(t===T.EXIT){n.p=ni;n.win=true;ev.push({k:'win',i:ni});return {s:n,ev};}
@@ -305,6 +321,27 @@ function tryMove(L,s,d){
   n.p=ni;
   return {s:n,ev};
 }
+// slides ice block k; a block that hits another stops there and the other one shoots on (chains).
+// returns true if anything moved
+function slideIce(L,n,k,dx,dy,ev){
+  const from=n.ice[k]; let c=from, end='', hit=false;
+  for(;;){
+    const cx=c%L.W+dx, cy=((c/L.W)|0)+dy;
+    if(cx<0||cy<0||cx>=L.W||cy>=L.H) break;
+    const ti=cy*L.W+cx, k2=n.ice.indexOf(ti);
+    if(k2>=0){ hit=slideIce(L,n,k2,dx,dy,ev); break; }
+    const tt=n.type[ti];
+    if(tt===T.FIRE){c=ti;end='melt';break;}
+    if(tt===T.WATER){c=ti;end='sink';break;}
+    if(tt===T.ICEFLOOR||((tt===T.FLOOR||tt===T.SWITCH||tt===T.ARROW)&&n.r[ti]>0)){c=ti;continue;}
+    break;
+  }
+  if(c===from) return hit;
+  if(end==='melt'){n.ice[k]=-1;n.type[c]=T.FLOOR;ev.push({k:'melt',ice:k,from,to:c});}
+  else if(end==='sink'){n.ice[k]=-1;n.type[c]=T.FLOOR;n.r[c]=1;ev.push({k:'sink',ice:k,from,to:c});}
+  else{n.ice[k]=c;ev.push({k:'slide',ice:k,from,to:c});}
+  return true;
+}
 function hasMove(L,s){for(let d=0;d<4;d++) if(tryMove(L,s,d)) return true; return false;}
 // LOGIC END
 
@@ -314,7 +351,8 @@ function hasMove(L,s){for(let d=0;d<4;d++) if(tryMove(L,s,d)) return true; retur
 const CELL=16, PADX=4, PADT=10, PADB=4;
 const BIOMES=[
   {name:'OFICINAS',  stage:'#1d1636', top:'#ffd98a',hi:'#fff1c9',side:'#c98a4a',sideD:'#7d4f25',crack:'#b07a3f',pressed:'#e3b26a',dbl:'#ffb84d'},
-  {name:'CÁMARAS FRÍAS', stage:'#0f2234', top:'#bff3e6',hi:'#f0fffb',side:'#5fa59a',sideD:'#356a62',crack:'#5a9d91',pressed:'#93d3c4',dbl:'#6fe6c9'},
+  {name:'CÁMARAS FRÍAS', stage:'#0f2234', top:'#c7cfdf',hi:'#eef2fa',side:'#7b86a3',sideD:'#4a5470',crack:'#7f8aa6',pressed:'#a7b1c7',dbl:'#ffc56b'},
+  {name:'ALMACÉN', stage:'#1b1a12', top:'#d9cfa8',hi:'#f6f0d8',side:'#8f7f4e',sideD:'#584b28',crack:'#9a8a58',pressed:'#bdb18a',dbl:'#ff9f5a'},
   {name:'EL NÚCLEO', stage:'#1e1030', top:'#d8c8ff',hi:'#f6f1ff',side:'#7c63c9',sideD:'#46368a',crack:'#7a64c4',pressed:'#b3a0ee',dbl:'#a98cff'},
 ];
 const GROUP=['#4be3ff','#ffb03b','#ff4d6a'];
@@ -364,6 +402,12 @@ function drawIce(x,y){
   P(x+4,y-2,3,1,'#ffffff'); P(x+4,y-1,1,1,'#ffffff');   // top glint
   P(x+4,y+6,1,4,'#bfefff'); P(x+5,y+6,1,2,'#bfefff'); P(x+11,y+7,1,3,'#8fd6f5'); // front glints
   P(x+13,y+5,1,8,'#2f7fae');                      // right side shade
+}
+function drawIceFloor(x,y,t,i){
+  P(x+1,y+1,14,13,'#7fd3f5'); P(x+1,y+1,14,1,'#e6fbff'); P(x+1,y+13,14,1,'#3d97c7'); P(x+1,y+14,14,1,'#2a6f99');
+  P(x+2,y+2,12,10,'#a6e6fb');
+  for(const [ox,oy,l] of [[3,9,4],[8,5,5],[10,10,3]]) for(let k=0;k<l;k++) P(x+ox+k,y+oy-k,1,1,'#ffffff');
+  const f=(Math.floor(t/150)+i*7)%30; if(f<3) P(x+4+((i*5)%8),y+3+((i*3)%6),1,1,'#ffffff');
 }
 function drawExit(x,y,t,open){
   if(open){
@@ -641,8 +685,10 @@ function playEvents(prev,ev){
   const t=now();
   for(const e of ev){
     if(e.k==='step'){
-      anim={from:e.from,to:e.to,t0:t,dur:115};
-      if(S.r[e.from]===0) crumbles.push({i:e.from,t0:t+50});
+      const [fx,fy]=cxy(e.from),[tx2,ty2]=cxy(e.to), dist=Math.abs(fx-tx2)+Math.abs(fy-ty2);
+      anim={from:e.from,to:e.to,t0:t,dur:dist>1?60+dist*65:115,slide:dist>1};
+      if(S.r[e.from]===0&&S.type[e.from]!==T.ICEFLOOR) crumbles.push({i:e.from,t0:t+50});
+      if(dist>1) sfx('ice');
       sfx('step');
     }
     if(e.k==='slide'||e.k==='melt'||e.k==='sink'){
@@ -659,9 +705,10 @@ function playEvents(prev,ev){
     if(e.k==='switch'){sfx('switch');shake=5;}
     if(e.k==='lever'){sfx('lever');shake=3;burst(e.i,[GROUP[S.ph],'#ffffff'],10);}
     if(e.k==='win'){falling={t0:t+120};sfx('fall');}
+    if(e.k==='fall'){falling={t0:t+(anim?anim.dur:0),dead:true};setTimeout(()=>sfx('fall'),anim?anim.dur:0);}
   }
   if(!S.win&&remaining(S)===0&&remaining(prev)>0){flashes.push({i:L.exit,t0:t});sfx('open');setTip('¡Trampilla abierta! Ve hacia ella.',true);}
-  if(!S.win&&!hasMove(L,S)){
+  if(!S.win&&!S.dead&&!hasMove(L,S)){
     setTimeout(()=>{ if(over||S.win||hasMove(L,S)||$('gameScreen').hidden) return;
       sfx('fail'); try{navigator.vibrate&&navigator.vibrate(60);}catch(e){}
       modal(`<h2>Sin salida</h2><p class="sub">No puedes moverte. Deshaz el último paso o empieza la planta de nuevo.</p>
@@ -679,6 +726,12 @@ function burst(i,cols,n,steam){
 }
 
 /* win / fail */
+function loseFall(){
+  over=true; playing=false;
+  sfx('fail'); try{navigator.vibrate&&navigator.vibrate(80);}catch(e){}
+  modal(`<h2>¡Al vacío!</h2><p class="sub">Resbalaste por el hielo hasta un agujero. Al salir del hielo siempre acabas una baldosa más allá.</p>
+    <div class="btnrow"><button type="button" class="primary" data-a="restart">Reiniciar</button></div>`,{restart:()=>restart()});
+}
 function winLevel(){
   over=true; playing=false;
   const s2=undos===0, s3=L.gemsTotal?S.gems===L.gemsTotal:attempts===1;
@@ -721,7 +774,7 @@ function timeOut(){
 function shareText(stars){
   const g=[];
   for(let y=0;y<L.H;y++){let row='';for(let x=0;x<L.W;x++){const i=y*L.W+x,ty=L.init.type[i];
-    row+= i===L.exit?'🚪': ty===T.SECRET?(S.r[i]===0?'💎':'⬛'): ty===T.VOID?'⬛': ty===T.PILLAR?'⬜': ty===T.LEVER?'🕹': ty===T.WATER?'🟦': ty===T.FIRE?'🔥': ty===T.EMIT?'⚡': ty===T.ARROW?['⬆️','➡️','⬇️','⬅️'][L.adir[i]]:'🟧';}
+    row+= i===L.exit?'🚪': ty===T.SECRET?(S.r[i]===0?'💎':'⬛'): ty===T.VOID?'⬛': ty===T.PILLAR?'⬜': ty===T.LEVER?'🕹': ty===T.WATER?'🟦': ty===T.FIRE?'🔥': ty===T.EMIT?'⚡': ty===T.ICEFLOOR?'🧊': ty===T.ARROW?['⬆️','➡️','⬇️','⬅️'][L.adir[i]]:'🟧';}
     g.push(row);}
   const st=streakNow();
   return `Torre de Baldosas · Planta ${floorLabel(cur)}\n${'⭐'.repeat(stars)}${'☆'.repeat(3-stars)}  👣 ${moves}${L.gemsTotal?'  💎 '+S.gems+'/'+L.gemsTotal:''}\n${g.join('\n')}\n🔥 Racha: ${st} ${st===1?'día':'días'}`;
@@ -753,6 +806,8 @@ const MECH=[
   {k:'arrow',test:m=>/[\^<>v]/.test(m),title:'Flechas',text:'Una baldosa con flecha solo se cruza en esa dirección: entras y sales hacia donde apunta.',icon:()=>{slab(0,0,B.top,B.hi,B.side,B.sideD);drawArrow(0,0,1,'#e8764f');}},
   {k:'X',test:m=>m.includes('X'),title:'Pilares',text:'No se pueden pisar ni atravesar. El hielo también choca contra ellos.',icon:()=>drawPillar(0,4)},
   {k:'C',test:m=>m.includes('C'),title:'Cofres y candados',text:'Pisa el cofre para coger una llave. Con ella abres una baldosa con candado.',icon:()=>{slab(0,0,'#a9a3bf','#d6d1e6','#6c6687','#4a4563');spr(4,2,SPR.lock,{k:'#2b2540',g:'#ffd75e'});}},
+  {k:'=',test:m=>m.includes('='),title:'Suelo de hielo',text:'Al pisarlo resbalas hasta la primera baldosa que no es hielo. El hielo no se rompe ni hace falta pisarlo, y puedes cruzarlo las veces que quieras. Cuidado: si al final hay un agujero, te caes.',icon:()=>drawIceFloor(0,0,0,0)},
+  {k:'I2',test:m=>(m.match(/I/g)||[]).length>=2,title:'Choque de bloques',text:'Si un bloque de hielo choca con otro, se para en seco y el otro sale disparado en la misma dirección.',icon:()=>drawIce(0,2)},
   {k:'F',test:m=>m.includes('F'),title:'Hielo y fuego',text:'Empuja el hielo caminando contra él: resbala hasta chocar. Si llega al fuego, lo apaga y esa baldosa se puede pisar.',icon:()=>drawIce(0,0)},
   {k:'~',test:m=>m.includes('~'),title:'Agua',text:'No se puede pisar. Empuja un bloque de hielo dentro y se convierte en una baldosa más.',icon:()=>drawWater(0,0,0,0)},
   {k:'o',test:m=>m.includes('o'),title:'Interruptor',text:'Písalo para abrir todas las compuertas enrejadas.',icon:()=>{slab(0,0,B.top,B.hi,B.side,B.sideD);drawSwitch(0,0,false);}},
@@ -808,6 +863,7 @@ function draw(t){
       if(ty===T.EMIT) continue;
       if(ty===T.SECRET){ if(r>0){drawSecret(X,Y,t,i,revealed.has(i)); if(revealed.has(i)) drawGem(X,Y,t);} else if(here){slab(X,Y,'#2e2648','#3a3058','#1f1934','#110d1d');} continue;}
       if(ty===T.VOID) continue;
+      if(ty===T.ICEFLOOR){drawIceFloor(X,Y,t,i);continue;}
       if(r===0&&!here) continue;
       if(ty===T.FIRE){slab(X,Y,'#5c1f2e','#7a2b3d','#341020','#1c0810');spr(X+4,Y+2,SPR.flame,{r:'#ff4d3d',o:'#ff9a3d',y:'#ffe07a'},Math.floor(t/160)%2===1);continue;}
       if(ty===T.GATE){drawGate(X,Y);continue;}
@@ -859,7 +915,7 @@ function draw(t){
   if(falling){
     const u=Math.max(0,(t-falling.t0)/650);
     if(u<1){o.save();o.translate(Math.round(px)+8,Math.round(py)+6);o.rotate(u*5);o.scale(1-u,1-u);drawPlayer(-8,-8,facing,t,false);o.restore();}
-    if(u>=1.2&&!over) winLevel();
+    if(u>=1.2&&!over){ if(falling.dead) loseFall(); else winLevel(); }
   }else drawPlayer(Math.round(px),Math.round(py)-4-hop+bob,facing,t,blink);
   // particles
   parts=parts.filter(p=>p.life>0);
