@@ -49,7 +49,9 @@ button:disabled{opacity:.45;cursor:default;transform:none}
 .chips{display:flex;gap:8px;flex-wrap:wrap}
 .chip{font-family:var(--pix);font-size:10px;background:var(--panel);border:3px solid var(--line);border-radius:6px;padding:7px 9px;display:flex;gap:6px;align-items:center;font-variant-numeric:tabular-nums}
 .chip b{font-weight:400;color:var(--gold)}
-button.chip.snd{color:var(--ink,#fff);cursor:pointer;font-size:13px;padding:5px 9px}
+button.chip.snd{color:var(--ink,#fff);cursor:pointer;font-size:15px;padding:4px 10px;position:relative}
+button.chip.snd.off{opacity:.45}
+button.chip.snd.off::after{content:'';position:absolute;left:8px;right:8px;top:50%;height:3px;background:#ff4d5e;transform:rotate(-35deg);border-radius:2px}
 #tower{flex:1;min-height:0;overflow-y:auto;touch-action:pan-y;position:relative;-webkit-overflow-scrolling:touch}
 .towerIn{position:relative;padding-block:16px 60px}
 .band{position:relative;padding-block:8px}
@@ -140,7 +142,8 @@ textarea.share{width:100%;box-sizing:border-box;height:150px;font:13px/1.35 ui-m
       <div class="chip">BALDOSAS <b id="left">0</b></div>
       <div class="chip" id="gemChip">💎 <b id="gems">0/0</b></div>
       <div class="chip" id="keyChip">🗝 <b id="keys">0</b></div>
-      <button class="chip snd" id="bSound" type="button" aria-label="Música y sonido">🎵</button>
+      <button class="chip snd" id="bMusic" type="button" aria-label="Música" aria-pressed="true">🎵</button>
+      <button class="chip snd" id="bSfx" type="button" aria-label="Efectos de sonido" aria-pressed="true">🔊</button>
     </div>
     <div id="stage"><canvas id="cv"></canvas></div>
     <div class="tip" id="tip"></div>
@@ -683,13 +686,15 @@ window.addEventListener('keydown',e=>{
   else if(e.code==='KeyR') restart();
 });
 $('bUndo').onclick=undo;
-// sound button cycles: music + effects → effects only → silence
-function sndLabel(){ $('bSound').textContent=save.music&&save.sound?'🎵':save.sound?'🔊':'🔇'; }
-$('bSound').onclick=()=>{ audioInit();
-  if(save.music&&save.sound){save.music=false;MUS.stop();toast('Música apagada');}
-  else if(save.sound){save.sound=false;toast('Sonido apagado');}
-  else {save.sound=true;save.music=true;MUS.start(BIOMES.indexOf(B),cur%10);toast('Música y sonido');}
-  persist(); sndLabel(); };
+// two toggles: music and sound effects, each on its own
+function sndLabel(){
+  $('bMusic').classList.toggle('off',!save.music); $('bMusic').setAttribute('aria-pressed',save.music);
+  $('bSfx').classList.toggle('off',!save.sound); $('bSfx').textContent=save.sound?'🔊':'🔇'; $('bSfx').setAttribute('aria-pressed',save.sound);
+}
+$('bMusic').onclick=()=>{ audioInit(); save.music=!save.music;
+  if(save.music) MUS.start(BIOMES.indexOf(B),cur%10); else MUS.stop();
+  toast(save.music?'Música activada':'Música desactivada'); persist(); sndLabel(); };
+$('bSfx').onclick=()=>{ audioInit(); save.sound=!save.sound; toast(save.sound?'Efectos activados':'Efectos desactivados'); persist(); sndLabel(); };
 sndLabel();
 $('bRestart').onclick=restart;
 $('bMap').onclick=()=>{playing=false;show('map');renderMap();};
