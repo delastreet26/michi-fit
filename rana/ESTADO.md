@@ -60,6 +60,10 @@ node video/generar.js video/listas/ribbit-01.json          # vídeo → salida/v
   `escucha/aventura/`. Esperando la elección del usuario.
 - Pasos siguientes: elegir tema → definir cada movimiento (modo, tempo, instrumentos, escena) → componer secciones largas
   (~10 min cada una) → unir → vídeo (escenas de aventura, Pip de viajero) → subir. Probablemente en un canal aparte del lofi.
+- **Referencia del usuario:** *Set Sail!* (Golden Sun: The Lost Age, Motoi Sakuraba). Le inspira cómo va **in crescendo**:
+  instrumentos que se suman por capas, el ritmo que entra tarde, contramelodías, subida de tono, «oda a la aventura».
+  Se toma la TÉCNICA de construcción, no ninguna nota. Cada movimiento debe crecer por dentro, y la pieza entera también.
+  (Claude no puede oír el vídeo: pedir al usuario que describa el momento que más le gusta.)
 - Calibración: la melodía debe quedar 4–6,5 dB por debajo del acompañamiento (`balance.js`); la flauta/ocarina con sierra
   de fondo necesita vel ≈ .15–.19, los metales ≈ .42.
 
