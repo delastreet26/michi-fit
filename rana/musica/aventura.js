@@ -209,11 +209,11 @@ const MOV6B = {
     { s: 'B', trans: 2, oct: -1, bajo: tubaB, lead: viol(.32), terceras: { inst: 'flauta', vel: .14 }, contra: cc, bateria: J(.56), pad: viol(.08) },
     { s: 'A', trans: 2, oct: 1, bajo: tubaB, lead: metales, terceras: pic, contra: cc, bateria: J(.6), pad: viol(.09), arp: chispas },
     { s: 'puente', trans: 2, ...SOLO, lead: 0, arp: { vel: .17 }, pad: viol(.11) },
-    // ola 3 · tormenta de gloria: do sostenido mayor, el clímax de toda la pieza
-    { s: 'A', trans: 4, bajo: tubaB, terceras: pic, contra: cc, bateria: kit('marcha', .62), pad: viol(.09), arp: chispas },
-    { s: 'B', trans: 4, oct: -1, bajo: tubaB, lead: metales, terceras: { ...graveD, vel: .24 }, contra: cc, bateria: kit('marcha', .66), pad: viol(.1), arp: chispas },
-    { s: 'A', trans: 4, oct: 1, bajo: { ...tubaB, vel: .44 }, lead: metales, terceras: pic, contra: cc, bateria: kit('marcha', .7), pad: viol(.12), arp: chispas },
-    { s: 'fin', trans: 4, terceras: pic, contra: cc, bajo: tubaB, bateria: kit('marcha', .66), pad: viol(.12) },
+    // ola 3 · tormenta de gloria: do mayor, el clímax de toda la pieza
+    { s: 'A', trans: 3, bajo: tubaB, terceras: pic, contra: cc, bateria: kit('marcha', .62), pad: viol(.09), arp: chispas },
+    { s: 'B', trans: 3, oct: -1, bajo: tubaB, lead: metales, terceras: { ...graveD, vel: .24 }, contra: cc, bateria: kit('marcha', .66), pad: viol(.1), arp: chispas },
+    { s: 'A', trans: 3, oct: 1, bajo: { ...tubaB, vel: .44 }, lead: metales, terceras: pic, contra: cc, bateria: kit('marcha', .7), pad: viol(.12), arp: chispas },
+    { s: 'fin', trans: 3, terceras: pic, contra: cc, bajo: tubaB, bateria: kit('marcha', .66), pad: viol(.12) },
   ],
 };
 

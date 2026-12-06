@@ -88,6 +88,13 @@ node video/generar.js video/listas/ribbit-01.json          # vídeo → salida/v
   Festival) · V Enemigos (Shadows Gather, Battle!, Dungeon Depths, Boss, Victory) · VI Zarpar (The March, Open Sea, Horizon,
   Home from Afar: cierra la pieza). El final es la parte MÁS MOVIDA: marcha casi militar para subir al barco y zarpar.
 - **Hechas:** mov1 Home, mov2 The Road, mov6a The March, mov6b Open Sea (`aventura.js`; página `escucha/aventura-minis/`).
+- **PIEZA COMPLETA MONTADA (las 23 mini canciones):** `aventura.js` (mov1, mov2, mov6a, mov6b) + `aventura2.js` (las otras 19; constructor
+  `forma(pal, plan)`: tokens `i p A B f`, dígito = intensidad 0–4, `@N` = subir N semitonos, `^` = octava arriba).
+  Montaje: `node musica/herramientas/montar.js` → `musica/salida/aventura/la-gran-aventura.mp3` (+ capítulos) y el
+  **mapa de tiempos** `aventura/mapa-tiempos.md/.json` (minutos de cada canción, escena y nota de animación de Pip).
+  Enlace entre canciones: solape de 4,5 s (el final suena bajo la intro siguiente) y camino de tonalidades pensado para
+  que no choquen: do · sol · mi m · do · fa · re dórico · si♭ · sol m · mi♭ · si♭ · fa · do · sol · re · si m · mi m · la frigio · la m · do · fa · la→do · do · do.
+  Orden y notas por canción: lista `ORDEN` en `montar.js`.
 - **REGISTRO (ojo):** el grado 0 de la melodía suena en la nota `registro`. Para que la melodía esté en la tonalidad de los acordes,
   `registro` debe ser la tónica (en cualquier octava) o tónica+12. En `jr1`–`jr8` y `mov1` se puso tónica+7 por error y la melodía
   quedó en la tonalidad de la quinta (en mov1 suena a «do lidio»); el usuario aprobó ese sonido, así que se mantiene en mov1.
