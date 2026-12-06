@@ -126,6 +126,52 @@ const CANCIONES = {
     forma: ['intro', 'A', { s: 'A', terceras: 1 }, { s: 'B', parada: 1 }, { s: 'A', lead: 'shaku', bateria: 0 },
       { s: 'B', contra: 1 }, { s: 'A', terceras: 1, contra: 1 }, 'fin'],
   },
+  // ── Favoritas de la segunda tanda (ganchos2.js), algo más rápidas que el boceto ──
+  aldea: {
+    titulo: 'Sleepy Village', tituloEs: 'Aldea dormida', escena: 'sakura', variante: 'piano',
+    tonica: 53, escala: 'MAY', compas: '6/8', bpm: 68, registro: 65,
+    secciones: {
+      intro: { acordes: ['Imaj7', 'IVmaj7'], bateria: 0, lead: 0 },
+      A: {
+        melodia: '4 - - 2 - 4 | 5 - - 3 - - | 4 - - 2 - 4 | 7 - - - - - |' +
+                 '8 - 7 5 - 4 | 4 - - 3 - 1 | 2 - 3 5 - 4 | 2 - - - - -',
+        acordes: ['Imaj7', 'IVmaj7', 'iii7', 'vi7', 'ii9', 'V7sus4', 'IVmaj7', 'Imaj7'],
+      },
+      // B: pasa al relativo menor y sube; el re♭ mayor prestado del 7.º compás es el momento mágico
+      B: {
+        melodia: '9 - - 7 - 5 | 6 - - 4 - - | 5 - - 7 - 9 | 9 - - 8 - - |' +
+                 '8 - - 7 - 5 | 6 - - 4 - 2 | 4 - - 7 - - | 8 - - - 7 -',
+        acordes: ['vi9', 'iii7', 'IVmaj7', 'Imaj7', 'ii9', 'iii7', 'bVImaj7', 'V7sus4'],
+      },
+      fin: { melodia: '4 - 3 2 - 1 | 0 - - - - - | 0 - - - - -', acordes: ['V7sus4', 'Imaj9', 'Imaj9'], rit: .35, final: 1 },
+    },
+    forma: ['intro', 'A', { s: 'A', terceras: 1 }, 'B', { s: 'A', contra: 1 }, { s: 'B', terceras: 1 },
+      { s: 'A', contra: 1, parada: 1 }, { s: 'A', lead: { inst: 'guitarraBrillante', vel: .6 }, bateria: 0 }, { s: 'A', bateria: 0, oct: 1 },
+      'B', { s: 'A', terceras: 1 }, { s: 'A', terceras: 1, contra: 1 }, 'fin'],
+  },
+
+  fideos: {
+    titulo: 'Neon Noodles', tituloEs: 'Fideos de neón', escena: 'neon', variante: 'neon',
+    tonica: 48, escala: 'DOR', compas: '4/4', bpm: 74, registro: 60,
+    variantes: { neon: { lead: { inst: 'guitarraBrillante', vel: .7 }, arp: { modo: 'harp', inst: 'piano', vel: .045 } } },
+    secciones: {
+      intro: { acordes: ['i9', 'IV13'], bateria: 0, lead: 0 },
+      A: {
+        melodia: '2 - 4 - 6 - 7 - | 8 - - - 7 - 5 - | 6 - 5 - 4 - 3 - | 4 - - - _ _ _ _ |' +
+                 '2 - 4 - 6 - 7 9 | 8 - - - 7 - 5 - | 6 - 4 - 2 - 4 - | 3 - - - 1 - - -',
+        acordes: ['i9', 'IV13', 'bVIImaj7', 'v9', 'i9', 'IV13', 'bVImaj7', 'V7sus4'],
+      },
+      // B: más aguda y luminosa (mi♭ mayor), baja por la bemol mayor prestado y vuelve al tema
+      B: {
+        melodia: '9 - - - 8 - 6 - | 8 - - - 7 - 5 - | 9 - - - 11 - 9 - | 7 - - - _ _ _ _ |' +
+                 '9 - - - 7 - 4 - | 6 - - - 4 - 3 - | 2 - 3 - 4 - 6 - | 4 - - - _ _ _ _',
+        acordes: ['bIIImaj7', 'bVIImaj7', 'bIIImaj7', 'IV9', 'bVImaj7', 'v9', 'iv9', 'V7sus4'],
+      },
+      fin: { melodia: '2 - 1 - 0 - - - | 0 - - - - - - -', acordes: ['bVImaj7', 'i9'], rit: .3, final: 1 },
+    },
+    forma: ['intro', 'A', { s: 'A', terceras: 1 }, 'B', { s: 'A', contra: 1 }, { s: 'B', terceras: 1, parada: 1 },
+      { s: 'A', lead: 'koto', bateria: 0 }, { s: 'A', terceras: 1, contra: 1 }, 'fin'],
+  },
 };
 
 for (const [id, c] of Object.entries(CANCIONES)) c.id = id;
