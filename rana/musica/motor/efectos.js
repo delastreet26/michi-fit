@@ -185,4 +185,57 @@ function fundidos(bus, entrada = 1, salida = 3, finSalida = bus.n / SR) {
   return bus;
 }
 
-module.exports = { reverb, eco, biquad, cinta, vinilo, lluvia, comprimir, pico, ganancia, sumar, fundidos };
+// --- Chorus: dos líneas de retardo moduladas (izq./der. en cuadratura) ------------------------------
+function chorus(bus, { retardo = .014, prof = .0028, vel = .55, mezcla = .45 } = {}) {
+  const n = bus.n, L = Float32Array.from(bus.L), R = Float32Array.from(bus.R);
+  const lee = (x, p) => { const i = Math.floor(p), f = p - i; return i >= 0 && i + 1 < n ? x[i] + (x[i + 1] - x[i]) * f : 0; };
+  for (let k = 0; k < n; k++) {
+    const ph = TAU * vel * k / SR;
+    const dl = (retardo + prof * Math.sin(ph)) * SR, dr = (retardo + prof * Math.cos(ph)) * SR;
+    bus.L[k] = L[k] * (1 - mezcla * .5) + lee(R, k - dl) * mezcla;
+    bus.R[k] = R[k] * (1 - mezcla * .5) + lee(L, k - dr) * mezcla;
+  }
+  return bus;
+}
+
+// --- Sidechain: curva de ganancia que se hunde con cada bombo y vuelve despacio ---------------------
+// golpes = [[tiempo, fuerza 0..1], ...]
+function curvaDuck(n, golpes, { prof = .35, ataque = .006, suelta = .2 } = {}) {
+  const g = new Float32Array(n).fill(0);
+  for (const [t, f] of golpes) {
+    const i0 = Math.round(t * SR), nA = Math.round(ataque * SR), nT = Math.round(suelta * 6 * SR);
+    for (let k = 0; k < nA + nT; k++) {
+      const idx = i0 + k; if (idx < 0) continue; if (idx >= n) break;
+      const v = (k < nA ? k / nA : Math.exp(-(k - nA) / (suelta * SR))) * f;
+      if (v > g[idx]) g[idx] = v;
+    }
+  }
+  for (let k = 0; k < n; k++) g[k] = 1 - prof * g[k];
+  return g;
+}
+function aplicarCurva(bus, curva, profRel = 1) {
+  for (let k = 0; k < bus.n; k++) { const g = 1 - (1 - curva[k]) * profRel; bus.L[k] *= g; bus.R[k] *= g; }
+  return bus;
+}
+
+// --- Barrido de filtro paso bajo (intro que se abre) ---------------------------------------------------
+function barrido(bus, t0, t1, f0, f1) {
+  const i0 = Math.round(t0 * SR), i1 = Math.min(bus.n, Math.round(t1 * SR));
+  for (const x of [bus.L, bus.R]) {
+    let y1 = x[0], y2 = x[0], c = 0;
+    for (let k = 0; k < i1; k++) {
+      if ((k & 31) === 0) {
+        const u = Math.max(0, Math.min(1, (k - i0) / (i1 - i0)));
+        const f = f0 * Math.pow(f1 / f0, u * u); // exponencial y lenta al principio
+        c = 1 - Math.exp(-TAU * f / SR);
+      }
+      y1 += c * (x[k] - y1); y2 += c * (y1 - y2);
+      // mezcla final hacia la señal sin filtrar para que no haya salto al terminar
+      const u = Math.max(0, (k - (i1 - 2205)) / 2205);
+      x[k] = y2 * (1 - u) + x[k] * u;
+    }
+  }
+  return bus;
+}
+
+module.exports = { chorus, curvaDuck, aplicarCurva, barrido, reverb, eco, biquad, cinta, vinilo, lluvia, comprimir, pico, ganancia, sumar, fundidos };

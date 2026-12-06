@@ -54,6 +54,11 @@ const INST = {
   // sintetizador de sierra suave para lo cyberpunk (pulso ancho muy filtrado, dos voces)
   neonPad:  { osc: 'pulso', w: .42, a: .5, d: 1, s: 1, r: 1.2, lp: 1700, desafina: 12, voces: 2 },
   neonLead: { osc: 'pulso', w: .3, a: .02, d: .3, s: .75, r: .15, lp: 2100, vib: [.2, .25, 5.8] },
+  // — lofi —
+  // piano eléctrico tipo Rhodes: cuerpo FM suave + «tine» metálico al atacar + ladrido con la fuerza
+  rhodes:   { osc: 'rhodes', ratio: 1, indice: .9, idxDec: .28, tine: [14.2, .22, .012], a: .002, d: 2.2, s: .22, r: .35, lp: 3200, trem: [.16, 4.3], drive: 1.8 },
+  // bajo redondo: seno con segundo armónico y algo de saturación; ataque con un poco de «dedo»
+  bajoSub:  { osc: 'seno', a: .006, d: .45, s: .62, r: .08, lp: 700, arm2: .32, drive: 1.6, aliento: .04 },
 };
 
 // escribe una nota en uno o varios buses: destinos = [[bus, ganancia], ...]
@@ -119,6 +124,15 @@ function nota(destinos, ev, rnd) {
         }
         case 'tri': x = 1 - 4 * Math.abs(p - .5); break;
         case 'seno': x = Math.sin(TAU * p); break;
+        case 'rhodes': {
+          // la fuerza de la nota abre el índice (más brillo y «ladrido» al tocar fuerte)
+          const idxM = I.indice * (.6 + vel * 4) * (.3 + .7 * Math.exp(-t / I.idxDec));
+          fmPh += d * I.ratio; if (fmPh >= 1) fmPh -= 1;
+          x = Math.sin(TAU * p + idxM * Math.sin(TAU * fmPh));
+          const [tr, ta, td] = I.tine;
+          x += ta * Math.sin(TAU * p * tr) * Math.exp(-t / td);
+          break;
+        }
         case 'fm': {
           const idxM = I.indice * (.25 + .75 * Math.exp(-t / I.idxDec));
           fmPh += d * I.ratio; if (fmPh >= 1) fmPh -= 1;
@@ -131,6 +145,7 @@ function nota(destinos, ev, rnd) {
       p += d; if (p >= 1) p -= 1; ph[v] = p;
     }
     s /= Math.sqrt(voces);
+    if (I.drive) s = Math.tanh(s * I.drive) / Math.tanh(I.drive);
     if (I.aliento && rnd) s += (rnd() * 2 - 1) * I.aliento * Math.exp(-t * 6);
     if (I.soplo && rnd) s += (rnd() * 2 - 1) * I.soplo;
     if (I.trem) s *= 1 - I.trem[0] * (.5 + .5 * Math.sin(TAU * I.trem[1] * t));
@@ -153,12 +168,14 @@ function golpe(destinos, ev, rnd) {
   const gL = Math.cos((pan + 1) * Math.PI / 4), gR = Math.sin((pan + 1) * Math.PI / 4);
   const P = {
     k: { len: .28, f0: 120, f1: 46, barr: .09, dec: .16, ruido: 0, tono: 1 },
-    K: { len: .42, f0: 95, f1: 42, barr: .12, dec: .24, ruido: .05, tono: 1, lpR: 900 },
+    // bombo lofi: barrido grave largo, clic de mazo y saturación (se oye en altavoces pequeños)
+    K: { len: .5, f0: 120, f1: 47, barr: .1, dec: .3, ruido: .05, tono: 1.15, lpR: 900, clic: .5, sat: 2.2 },
     t: { len: .3, f0: 190, f1: 85, barr: .14, dec: .16, ruido: .04, tono: .9, lpR: 1500 },
     s: { len: .18, f0: 210, f1: 170, barr: .05, dec: .05, ruido: .7, tono: .35, decR: .07, hpR: 900, lpR: 4200 },
-    S: { len: .3, f0: 190, f1: 160, barr: .06, dec: .06, ruido: .65, tono: .3, decR: .11, hpR: 350, lpR: 2600 },
+    // caja lofi: cuerpo a ~190 Hz, ruido polvoriento con cola, algo de saturación
+    S: { len: .38, f0: 205, f1: 178, barr: .04, dec: .075, ruido: .75, tono: .45, decR: .13, hpR: 380, lpR: 3300, clic: .25, sat: 1.7 },
     r: { len: .08, f0: 820, f1: 760, barr: .01, dec: .018, ruido: .3, tono: .6, decR: .015, hpR: 1500, lpR: 5000 },
-    h: { len: .07, ruido: 1, tono: 0, decR: .022, hpR: 6500, lpR: 10500 },
+    h: { len: .07, ruido: 1, tono: 0, decR: .02, hpR: 6000, lpR: 9000 },
     o: { len: .3, ruido: 1, tono: 0, decR: .13, hpR: 6000, lpR: 10000 },
     z: { len: .09, ruido: 1, tono: 0, decR: .03, hpR: 3500, lpR: 7500, ataque: .012 },
   }[tipo];
@@ -184,6 +201,8 @@ function golpe(destinos, ev, rnd) {
       const at = P.ataque ? Math.min(1, t / P.ataque) : 1;
       s += P.ruido * lp2 * Math.exp(-t / (P.decR || .05)) * at;
     }
+    if (P.clic) s += P.clic * (rnd() * 2 - 1) * Math.exp(-t / .0012);
+    if (P.sat) s = Math.tanh(s * P.sat) / Math.tanh(P.sat);
     const out = s * vel;
     for (const [bus, g] of destinos) { bus.L[idx] += out * g * gL; bus.R[idx] += out * g * gR; }
   }

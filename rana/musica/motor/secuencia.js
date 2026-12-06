@@ -1,6 +1,7 @@
 // Secuenciador: canción (formato de grados por secciones) + variante -> eventos.
 'use strict';
 const { azar } = require('./sinte');
+const { acorde, tono } = require('./acordes');
 const { VARIANTES, KITS } = require('../variantes');
 
 const ESCALAS = {
@@ -57,8 +58,11 @@ function construir(c, nombreVar, opciones = {}) {
   const marcas = [];
   let contraPrev = regLead - 5, voces = null;
 
-  for (const entrada of forma) {
+  for (let fi = 0; fi < forma.length; fi++) {
+    const entrada = forma[fi];
     const E = typeof entrada === 'string' ? { s: entrada } : entrada;
+    const sigE = forma[fi + 1], sigS = sigE && secciones[typeof sigE === 'string' ? sigE : sigE.s];
+    const primeroSiguiente = sigS ? acorde(sigS.acordes[0], escala) : null;
     const S = secciones[E.s];
     if (!S) throw new Error(`${c.id}: sección desconocida «${E.s}»`);
     let L = tokens(S.melodia);
@@ -88,7 +92,11 @@ function construir(c, nombreVar, opciones = {}) {
     const ultimoCompas = S.final ? N - meter : Infinity;
     const desv = i => (swing && i % 2 ? T[i + 1] - T[i] : 0) * swing + (hum ? (rnd() - .5) * .012 * hum : 0);
     const vh = () => hum ? 1 + (rnd() - .5) * .16 * hum : 1;
-    const acordeEn = i => S.acordes[Math.floor(i / chordLen)];
+    const ACS = S.acordes.map(a => acorde(a, escala));
+    const acordeEn = i => ACS[Math.floor(i / chordLen)];
+    // nota k del acorde A sobre la base dada (k: 0 fund., 1 3ª, 2 5ª, 3 7ª, 4 9ª, 5 ext.; +6 = octava)
+    const nt = (A, k, base) => base + tono(A, k);
+    const notaBajo = A => plegar(baseBajo + A.bajo, baseBajo - 4, baseBajo + 7);
 
     // --- melodía (y terceras) ---------------------------------------------------
     for (let i = 0; i < N; i++) {
@@ -116,12 +124,12 @@ function construir(c, nombreVar, opciones = {}) {
 
     // --- por acorde: contramelodía, pad, bajo dron, acorde final -------------------
     for (let j = 0; j < nAc; j++) {
-      const r = S.acordes[j], i0 = j * chordLen, i1 = i0 + chordLen;
+      const A = ACS[j], i0 = j * chordLen, i1 = i0 + chordLen;
       const tA = T[i0], tB = T[i1], span = tB - tA;
       const esFinal = S.final && i0 >= ultimoCompas;
       if (C.contra) {
         // notas guía: 3ª/5ª/7ª del acorde, siempre la más cercana a la anterior
-        const cand = [r + 2, r + 4, r + 6].flatMap(d => [-12, 0, 12].map(o => midi(d, escala, regLead - 12) + o))
+        const cand = [1, 2, 3].flatMap(k => [-12, 0, 12].map(o => nt(A, k, regLead - 12) + o))
           .filter(m => m >= regLead - 10 && m <= regLead + 7);
         cand.sort((a, b) => Math.abs(a - contraPrev) - Math.abs(b - contraPrev));
         const m1 = cand[0] === contraPrev && cand[1] != null && !esFinal && j % 2 ? cand[1] : cand[0];
@@ -135,65 +143,84 @@ function construir(c, nombreVar, opciones = {}) {
         contraPrev = m1;
       }
       if (C.pad) {
-        for (const d of [r, r + 2, r + 4]) {
-          const m = plegar(midi(d, escala, tonica), 55, 67);
-          ev.push({ t: tA, dur: span * 1.02 + (esFinal ? 3 : 0), f: hz(m), inst: C.pad.inst, vel: C.pad.vel, pan: (d - r - 2) * .15, rev: 1.3 });
+        for (const k of [0, 1, 2]) {
+          const m = plegar(nt(A, k, tonica), 55, 67);
+          ev.push({ t: tA, dur: span * 1.02 + (esFinal ? 3 : 0), f: hz(m), inst: C.pad.inst, vel: C.pad.vel, pan: (k - 1) * .3, rev: 1.3, g: 'arm' });
         }
       }
       if (C.bajo && (C.bajo.modo === 'drone' || esFinal)) {
         const larga = esFinal ? span + 3 : span * .97;
-        ev.push({ t: tA, dur: larga, f: hz(midi(r, escala, baseBajo)), inst: C.bajo.inst, vel: C.bajo.vel, rev: .3 });
-        if (!esFinal) ev.push({ t: tA, dur: larga, f: hz(midi(r + 4, escala, baseBajo)), inst: C.bajo.inst, vel: C.bajo.vel * .45, rev: .3 });
+        ev.push({ t: tA, dur: larga, f: hz(notaBajo(A)), inst: C.bajo.inst, vel: C.bajo.vel, rev: .3, g: 'bajo' });
+        if (!esFinal) ev.push({ t: tA, dur: larga, f: hz(notaBajo(A) + 7), inst: C.bajo.inst, vel: C.bajo.vel * .45, rev: .3, g: 'bajo' });
       }
       if (esFinal) {
         // acorde final arpegiado hacia arriba
         const inst = C.teclas ? C.teclas.inst : 'arpa';
-        const notas = C.teclas ? [r, r + 2, r + 4, r + 6, r + 8] : [r, r + 2, r + 4, r + 7, r + 9, r + 11];
-        notas.forEach((d, k) => ev.push({ t: tA + k * .07, dur: 3.5, f: hz(midi(d, escala, baseArpa)), inst, vel: (C.teclas ? C.teclas.vel * 1.1 : .16) * (1 - k * .06), pan: (k - 2.5) * .15, rev: 1.4 }));
+        const notas = C.teclas ? [0, 1, 2, 3, 4] : [0, 1, 2, 6, 7, 8];
+        notas.forEach((d, k) => ev.push({ t: tA + k * .07, dur: 3.5, f: hz(nt(A, d, baseArpa)), inst, vel: (C.teclas ? C.teclas.vel * 1.1 : .16) * (1 - k * .06), pan: (k - 2.5) * .15, rev: 1.4 }));
       }
     }
 
     // --- por paso: arpegios, acordes rítmicos, bajo, batería ---------------------------
     for (let i = 0; i < N; i++) {
       if (i >= ultimoCompas) break;
-      const b = i % meter, r = acordeEn(i), e = T[i + 1] - T[i], t0 = T[i] + desv(i);
+      const b = i % meter, A = acordeEn(i), e = T[i + 1] - T[i], t0 = T[i] + desv(i);
+      const compas = Math.floor(i / meter);
       if (C.arp && C.arp.modo === '16') {
-        const tri = [r, r + 2, r + 4, r + 7];
+        const tri = [0, 1, 2, 6];
         for (let k = 0; k < 2; k++)
-          ev.push({ t: t0 + k * e / 2, dur: e / 2 * .6, f: hz(midi(tri[(i * 2 + k) % 4], escala, baseArp)), inst: C.arp.inst, vel: C.arp.vel * vh(), pan: k ? .3 : -.1, rev: .8 });
+          ev.push({ t: t0 + k * e / 2, dur: e / 2 * .6, f: hz(nt(A, tri[(i * 2 + k) % 4], baseArp)), inst: C.arp.inst, vel: C.arp.vel * vh(), pan: k ? .3 : -.1, rev: .8, g: 'arm' });
       } else if (C.arp && C.arp.modo === 'harp') {
-        const seq = meter === 6 ? [r, r + 2, r + 4, r + 7, r + 9, r + 7] : [r, r + 2, r + 4, r + 7, r + 9, r + 7, r + 4, r + 2];
-        const d = seq[b];
-        ev.push({ t: t0, dur: e * 2.2, f: hz(midi(d, escala, baseArpa)), inst: C.arp.inst, vel: C.arp.vel * vh() * (b === 0 ? 1.15 : 1), pan: Math.max(-.5, Math.min(.5, (d - r - 4) * .1)), rev: 1.2 });
+        const seq = meter === 6 ? [0, 1, 2, 6, 7, 6] : [0, 1, 2, 6, 7, 6, 2, 1];
+        const k = seq[b], m = nt(A, k, baseArpa);
+        ev.push({ t: t0, dur: e * 2.2, f: hz(m), inst: C.arp.inst, vel: C.arp.vel * vh() * (b === 0 ? 1.15 : 1), pan: Math.max(-.5, Math.min(.5, (m - baseArpa - 9) * .05)), rev: 1.2, g: 'arm' });
       }
       if (C.teclas) {
         const pat = meter === 6 ? { 0: [2.7, 1], 3: [2.7, .8] } : { 0: [2.6, 1], 3: [4.4, .78] };
         if (pat[b]) {
-          const ds = C.teclas.novenas ? [r + 2, r + 4, r + 6, r + 8] : C.teclas.septimas ? [r, r + 2, r + 4, r + 6] : [r, r + 2, r + 4];
+          // sin fundamental (la da el bajo): 3ª 5ª 7ª 9ª; con extensión (11ª/13ª) en lugar de la 5ª
+          const ds = C.teclas.novenas ? [1, A.conExt ? 5 : 2, 3, 4] : C.teclas.septimas ? [0, 1, 2, 3] : [0, 1, 2];
           // voces que se mueven lo mínimo (conducción de voces)
-          let ms = ds.map(d => plegar(midi(d, escala, tonica), 55, 70)).sort((a, b) => a - b);
+          let ms = ds.map(k => plegar(nt(A, k, tonica), 55, 70)).sort((a, b) => a - b);
           if (voces) ms = ms.map((m, k) => { const p = voces[k] || m; return [m - 12, m, m + 12].filter(x => x >= 53 && x <= 74).sort((a, b) => Math.abs(a - p) - Math.abs(b - p))[0]; });
           voces = ms;
-          ms.forEach((m, k) => ev.push({ t: t0 + k * .012, dur: e * pat[b][0], f: hz(m), inst: C.teclas.inst, vel: C.teclas.vel * pat[b][1] * vh(), pan: (k - 1.5) * .2, rev: .9 }));
+          ms.forEach((m, k) => ev.push({ t: t0 + k * .012, dur: e * pat[b][0], f: hz(m), inst: C.teclas.inst, vel: C.teclas.vel * pat[b][1] * vh(), pan: (k - 1.5) * .2, rev: .9, g: 'arm' }));
         }
       }
       if (C.bajo && C.bajo.modo !== 'drone') {
-        const B = C.bajo, bm = midi(r, escala, baseBajo);
-        if (B.modo === 'bounce') ev.push({ t: t0, dur: e * .7, f: hz(bm + (i % 2 ? 12 : 0)), inst: B.inst, vel: B.vel * (i % 2 ? .8 : 1) * vh() });
-        else if (B.modo === 'arp6') ev.push({ t: t0, dur: e * .8, f: hz(midi(r + [0, 4, 7, 4, 0, 4][b % 6], escala, baseBajo)), inst: B.inst, vel: B.vel * vh() });
+        const B = C.bajo, bm = notaBajo(A), g = 'bajo';
+        // quinta del acorde por encima del bajo (con barra, la del acorde, no la del bajo)
+        const quinta = bm + (A.bajo === A.raiz ? A.t[2] : 7);
+        if (B.modo === 'bounce') ev.push({ t: t0, dur: e * .7, f: hz(bm + (i % 2 ? 12 : 0)), inst: B.inst, vel: B.vel * (i % 2 ? .8 : 1) * vh(), g });
+        else if (B.modo === 'arp6') ev.push({ t: t0, dur: e * .8, f: hz([bm, quinta, bm + 12, quinta, bm, quinta][b % 6]), inst: B.inst, vel: B.vel * vh(), g });
         else if (B.modo === 'lofi') {
-          const pat = meter === 6 ? { 0: [0, 2.7], 3: [4, 2.6] } : { 0: [0, 2.6], 3: [0, .9], 4: [4, 2.5], 7: [7, .8] };
-          if (pat[b]) ev.push({ t: t0, dur: e * pat[b][1], f: hz(midi(r + pat[b][0], escala, baseBajo)), inst: B.inst, vel: B.vel * vh() });
-        } else if (Array.isArray(B.modo)) ev.push({ t: t0, dur: e * .75, f: hz(midi(r + B.modo[b % B.modo.length], escala, baseBajo)), inst: B.inst, vel: B.vel * vh() });
+          const pat = meter === 6 ? { 0: [0, 2.7], 3: [1, 2.6] } : { 0: [0, 2.6], 3: [0, .9], 4: [1, 2.5], 7: [2, .8] };
+          if (pat[b]) {
+            let m = [bm, quinta, bm + 12][pat[b][0]];
+            // último paso del compás: nota de paso que lleva al bajo del siguiente acorde
+            const finCompas = b === meter - 1 && (i + 1) % chordLen === 0;
+            const prox = i + 1 < N ? acordeEn(i + 1) : primeroSiguiente;
+            if (finCompas && prox && B.aprox !== 0) {
+              const dest = notaBajo(prox);
+              if (dest !== bm) m = dest + (dest > bm ? -1 : 1);       // semitono hacia el destino
+              else if (rnd() < .5) m = bm + (rnd() < .5 ? -2 : 3);    // mismo acorde: bordadura
+            }
+            ev.push({ t: t0, dur: e * pat[b][1], f: hz(m), inst: B.inst, vel: B.vel * vh() * (finCompas ? .8 : 1), g });
+          }
+        } else if (Array.isArray(B.modo)) ev.push({ t: t0, dur: e * .75, f: hz(bm + [0, 7, 12, 3, 4, 5, 9][B.modo[b % B.modo.length] % 7]), inst: B.inst, vel: B.vel * vh(), g });
       }
       if (C.bateria) {
-        const pat = KITS[C.bateria.kit][meter];
-        const NIVEL = { k: .9, K: 1, s: .3, S: .42, r: .22, h: .1, o: .07, z: .1, t: .45 };
-        const PAN = { h: .25, o: .25, z: -.25, r: -.1 };
-        for (const g of (pat[b] || '').split(' ').filter(Boolean)) {
-          const m = g.match(/^(\d?)([a-zA-Z])$/); if (!m) continue;
+        const KIT = KITS[C.bateria.kit];
+        // cada 4 compases, el último lleva el patrón de variación (si el kit lo tiene)
+        const pat = (KIT['var' + meter] && compas % 4 === 3 ? KIT['var' + meter] : KIT[meter]);
+        const NIVEL = { k: .9, K: 1, s: .3, S: .42, g: .42, r: .22, h: .1, o: .07, z: .1, t: .45 };
+        const PAN = { h: .25, o: .25, z: -.25, r: -.1, g: .05 };
+        for (const tk of (pat[b] || '').split(' ').filter(Boolean)) {
+          // «5K» = bombo al 50 % · «2g+» = nota fantasma en la semicorchea siguiente
+          const m = tk.match(/^(\d?)([a-zA-Z])(\+?)$/); if (!m) continue;
           const vol = m[1] ? +m[1] / 10 : 1, tipo = m[2];
-          ev.push({ drum: tipo, t: t0, vel: C.bateria.vel * vol * NIVEL[tipo] * vh(), pan: PAN[tipo] || 0, rev: tipo === 's' || tipo === 'S' || tipo === 'r' ? .5 : .15 });
+          const td = m[3] ? t0 + e * (.5 + .12 * (C.bateria.swing16 != null ? C.bateria.swing16 : 1)) : t0;
+          ev.push({ drum: tipo === 'g' ? 'S' : tipo, t: td, vel: C.bateria.vel * vol * NIVEL[tipo] * vh(), pan: PAN[tipo] || 0, rev: 'sSrg'.includes(tipo) ? .5 : .15, g: 'bat' });
         }
       }
     }

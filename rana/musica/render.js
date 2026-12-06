@@ -24,14 +24,26 @@ function mezclar(c, variante, opciones = {}) {
   const { eventos, fin, mezcla, bpm, marcas } = construir(c, variante, opciones);
   const cola = opciones.cola != null ? opciones.cola : 5.5;
   const n = Math.ceil((fin + cola) * SR);
-  const seco = new Bus(n), envRev = new Bus(n), envEco = new Bus(n);
+  // buses por grupo: el sidechain y el chorus solo afectan a la armonía y al bajo
+  const seco = new Bus(n), arm = new Bus(n), baj = new Bus(n), bat = new Bus(n), envRev = new Bus(n), envEco = new Bus(n);
+  const BUS = { arm, bajo: baj, bat };
   const rnd = azar(1234);
+  const bombos = [];
   for (const e of eventos) {
-    const dest = [[seco, 1]];
+    const dest = [[BUS[e.g] || seco, 1]];
     if (e.rev) dest.push([envRev, e.rev * mezcla.rev]);
     if (e.eco) dest.push([envEco, e.eco * mezcla.eco]);
-    if (e.drum) golpe(dest, e, rnd); else nota(dest, e, rnd);
+    if (e.drum) { golpe(dest, e, rnd); if (e.drum === 'K' || e.drum === 'k') bombos.push([e.t, Math.min(1, e.vel / .6)]); }
+    else nota(dest, e, rnd);
   }
+  if (mezcla.chorus) FX.chorus(arm, { mezcla: mezcla.chorus });
+  if (mezcla.duck) {
+    const curva = FX.curvaDuck(n, bombos, { prof: mezcla.duck, suelta: mezcla.duckSuelta || .22 });
+    FX.aplicarCurva(arm, curva, 1); FX.aplicarCurva(baj, curva, .7);
+  }
+  // batería polvorienta: sin agudos de más y un poco de saturación
+  if (mezcla.lpBat) FX.biquad(bat, 'lp', mezcla.lpBat);
+  FX.sumar(seco, arm); FX.sumar(seco, baj); FX.sumar(seco, bat);
   // eco a corchea con puntillo (mismo tiempo que el eco del juego: 1,5 pasos)
   const paso = (c.compas === '6/8' ? 60 / bpm / 3 : 60 / bpm / 2);
   const ecoOut = FX.eco(envEco, { tiempo: paso * (c.compas === '6/8' ? 2 : 3), fb: mezcla.ecoFb || .3 });
@@ -42,6 +54,9 @@ function mezclar(c, variante, opciones = {}) {
   const m = seco;
   FX.biquad(m, 'hp', 32);
   FX.biquad(m, 'lp', mezcla.lp || 9000);
+  // la intro empieza como oída a través de una pared y se abre
+  const fIntro = marcas.find(x => x.seccion !== 'intro');
+  if (mezcla.abrir && marcas[0].seccion === 'intro' && fIntro) FX.barrido(m, marcas[0].t, fIntro.t, mezcla.abrir, 16000);
   if (mezcla.cinta) FX.cinta(m);
   // nivel de trabajo y compresión suave
   FX.ganancia(m, .5 / (FX.pico(m) || 1));
@@ -97,7 +112,7 @@ function renderizar(id, variante, modo) {
   escribirWav(crudo, bus);
   const V = VARIANTES[variante];
   masterizar(crudo, base + '.wav', base + '.mp3', {
-    title: `${c.titulo} (${V.nombre})`, artist: 'Rana pescadora', album: 'Lofi de la rana pescadora' });
+    title: `${c.titulo} (${V.nombre})`, artist: 'Ribbit Radio', album: 'Ribbit Radio' });
   fs.unlinkSync(crudo);
   const m = medir(base + '.mp3');
   const info = { id, variante, titulo: c.titulo, duracion: +duracion.toFixed(2), bpm, lufs: m.lufs, tp: m.tp, marcas };

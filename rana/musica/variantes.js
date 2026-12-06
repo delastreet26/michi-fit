@@ -5,10 +5,12 @@
 
 const BASE_LOFI = {
   tempo: 1,
-  teclas:  { inst: 'teclas', vel: .075, septimas: 1, novenas: 1 },
-  bajo:    { modo: 'lofi', inst: 'bajoLofi', vel: .5 },
-  bateria: { kit: 'boombap', vel: .62 },
+  teclas:  { inst: 'rhodes', vel: .085, septimas: 1, novenas: 1 },
+  bajo:    { modo: 'lofi', inst: 'bajoSub', vel: .42 },
+  bateria: { kit: 'lofi', vel: .66 },
 };
+// mezcla común del lofi: sidechain suave, chorus en las teclas, batería polvorienta, intro que se abre
+const MEZCLA_LOFI = { duck: .3, duckSuelta: .22, chorus: .4, lpBat: 6500, abrir: 380 };
 
 const VARIANTES = {
   // Estanque japonés: shakuhachi y koto sobre piano eléctrico, cinta y vinilo
@@ -19,7 +21,7 @@ const VARIANTES = {
     contra:   { inst: 'flauta', vel: .13, pan: -.3 },
     arp:      { modo: 'harp', inst: 'koto', vel: .075, pan: 'abierto' },
     pad:      null,
-    mezcla:   { rev: .26, sala: .78, amort: .55, eco: .2, ecoFb: .32, lp: 3800, swing: .28, humano: 1, cinta: 1, vinilo: .9 },
+    mezcla:   { ...MEZCLA_LOFI, rev: .26, sala: .78, amort: .55, eco: .2, ecoFb: .32, lp: 3800, swing: .28, humano: 1, cinta: 1, vinilo: .9 },
   }),
   // Neón: la charca cyberpunk. Pulso filtrado, pad desafinado, arpegio rápido, más eco
   neon: Object.assign({}, BASE_LOFI, {
@@ -29,7 +31,7 @@ const VARIANTES = {
     contra:   { inst: 'koto', vel: .12, pan: -.3 },
     arp:      { modo: '16', inst: 'chispa', vel: .05, pan: .3 },
     pad:      { inst: 'neonPad', vel: .045 },
-    mezcla:   { rev: .32, sala: .85, amort: .5, eco: .24, ecoFb: .38, lp: 4200, swing: .22, humano: .9, cinta: 1, vinilo: .6 },
+    mezcla:   { ...MEZCLA_LOFI, rev: .32, sala: .85, amort: .5, eco: .24, ecoFb: .38, lp: 4200, swing: .22, humano: .9, cinta: 1, vinilo: .6 },
   }),
 };
 VARIANTES.estanqueLluvia = Object.assign({}, VARIANTES.estanque, { nombre: 'Estanque con lluvia', base: 'estanque',
@@ -39,7 +41,14 @@ VARIANTES.neonLluvia = Object.assign({}, VARIANTES.neon, { nombre: 'Neón con ll
 // la torre usaba estas tres; se dejan por compatibilidad con el secuenciador
 VARIANTES.dia = VARIANTES.estanque; VARIANTES.noche = VARIANTES.estanque; VARIANTES.lofi = VARIANTES.estanque;
 
+// Patrones por corchea (8 pasos = un compás de 4/4). «5K» = bombo al 50 %, «2g+» = nota fantasma
+// de caja en la semicorchea siguiente. «var8» sustituye al patrón en el 4.º compás de cada 4 (remate).
 const KITS = {
+  lofi: {
+    8:    ['K 7h', '3h 2g+', 'S 6h', '4h 6K+', '6K 6h 2g+', '4h', 'S 6h', '4h 2g+'],
+    var8: ['K 7h', '3h 2g+', 'S 6h', '4h 6K+', '6K 6h', '4h 3g+', 'S 5h 3g+', '4o 4S+'],
+    6:    ['K 6h', '3h 2g+', '4h', 'S 6h', '4h', '5K 4h 2g+'],
+  },
   boombap: {
     8: ['K 6h', '4h', 'S 6h', '4h 3K', '5h', 'K 6h', 'S 6h', '3S 4h'],
     6: ['K 6h', '4h', '5h', 'S 6h', '4h', '3K 5h'],

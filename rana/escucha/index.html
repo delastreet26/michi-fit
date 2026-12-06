@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>La rana pescadora · Prueba</title>
+<title>Ribbit Radio · Prueba</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DotGothic16&family=Rubik:wght@400;500;700&display=swap">
@@ -28,7 +28,7 @@ h2{font:400 22px/1.3 var(--pix);color:var(--rana);margin:36px 0 12px}
 .tema{background:var(--panel);border:3px solid var(--line);border-radius:10px;padding:14px 16px;box-shadow:0 4px 0 var(--line)}
 .tema h3{margin:0 0 2px;font:700 19px/1.3 var(--body)}
 .tema p{margin:0 0 10px;color:var(--muted);font-size:14px}
-.tema.est{border-top:4px solid var(--torii)}.tema.neo{border-top:4px solid var(--neon)}
+.tema.est{border-top:4px solid var(--torii)}.tema.neo{border-top:4px solid var(--neon)}.tema.antes{border-top:4px solid #6b7690}.tema.ahora{border-top:4px solid var(--rana)}
 audio{width:100%;height:44px}
 ul{padding-left:20px;margin:0}li{margin-bottom:6px}
 .preg li{margin-bottom:10px}
@@ -39,13 +39,30 @@ b{color:#fff}
 </head>
 <body>
 <div class="wrap">
-  <h1>La rana <span>pescadora</span></h1>
-  <p class="sub">Tercera prueba: 2 minutos de vídeo con los textos en inglés, amanecer y atardecer, y muchos más sucesos. En el vídeo largo saldrán repartidos al azar; aquí están todos juntos para que los veas.</p>
+  <h1>Ribbit <span>Radio</span></h1>
+  <p class="sub">Cuarta prueba: el motor de sonido nuevo. Misma melodía de «First Catch of the Day», con más «beat lofi». Escucha las dos versiones, mejor con auriculares.</p>
+
+  <div class="temas">
+    <div class="tema antes"><h3>Antes</h3><p>Acordes de la escala, piano FM, batería sencilla.</p><audio controls preload="none" src="primerPez-antes.mp3"></audio></div>
+    <div class="tema ahora"><h3>Ahora</h3><p>Acordes de jazz, piano tipo Rhodes, batería boom-bap y bombeo.</p><audio controls preload="none" src="primerPez.mp3"></audio></div>
+  </div>
+
+  <h2>Qué ha cambiado</h2>
+  <ul>
+    <li><b>Acordes con más color</b>: novenas, oncenas y trecenas, como en el lofi y el jazz. Al final del puente suena un acorde «prestado» (si♭ mayor con séptima) que da un momento agridulce justo antes de volver al tema.</li>
+    <li><b>Piano tipo Rhodes</b>, el piano eléctrico del lofi: campanita metálica al atacar, suena más fuerte y con más «mordida» cuando se toca más fuerte, y tiene un ligero chorus que lo ensancha.</li>
+    <li><b>Batería boom-bap</b>: bombo más gordo y caja más polvorienta, golpecitos fantasma suaves entre medias y un pequeño remate cada cuatro compases.</li>
+    <li><b>Bombeo</b>: el piano y el bajo bajan un poco cada vez que suena el bombo. Es lo que hace que el lofi «respire».</li>
+    <li><b>Bajo más redondo</b>, con notas de paso que llevan de un acorde al siguiente.</li>
+    <li><b>La intro empieza apagada</b>, como si sonara en otra habitación, y se abre justo cuando entra la batería.</li>
+  </ul>
+
+  <h2>El vídeo de prueba</h2>
 
   <div class="video"><video controls playsinline preload="metadata" poster="poster.png" src="demo.mp4"></video></div>
-  <p class="nota">El vídeo real será igual, pero de 2 horas: unos 30 temas y 5 charcas distintas.</p>
+  <p class="nota">El vídeo todavía lleva la música de antes. El vídeo real será igual, pero de 2 horas: unos 30 temas y 5 charcas distintas.</p>
 
-  <h2>Los dos temas completos</h2>
+  <h2>Los dos temas con el motor nuevo</h2>
   <div class="temas">
     <div class="tema est"><h3>First Catch of the Day</h3><p>re dórico, escala «yo» japonesa · 78 bpm · 3:36 · charca: estanque</p><audio controls preload="none" src="primerPez.mp3"></audio></div>
     <div class="tema neo"><h3>Neon Pond</h3><p>la frigio, escala «in» japonesa · 74 bpm · 3:47 · charca: neón con lluvia</p><audio controls preload="none" src="charcaNeon.mp3"></audio></div>
@@ -63,9 +80,9 @@ b{color:#fff}
 
   <h2>Dime</h2>
   <ul class="preg">
-    <li>¿Te gusta cómo suena el lofi japonés? ¿Más o menos shakuhachi, más lento, más batería?</li>
-    <li>¿Te gusta la rana? ¿Le cambiarías algo: colores, tamaño, sombrero?</li>
-        <li>¿Un nombre para la rana y para el canal?</li>
+    <li>¿Te gusta más «Ahora» que «Antes»? ¿La batería está bien de volumen o la quieres más presente, o más escondida?</li>
+    <li>¿Se nota demasiado el bombeo, o te gusta?</li>
+    <li>Si te convence, lo siguiente es el <b>laboratorio de ganchos</b>: unas 10 ideas de melodía de 30 segundos para que votes tus favoritas, y esas las convertimos en temas completos.</li>
   </ul>
 </div>
 </body>

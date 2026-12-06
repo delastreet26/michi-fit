@@ -13,18 +13,19 @@ const CANCIONES = {
     escena: 'estanque', variante: 'estanque',
     tonica: 62, escala: 'DOR', compas: '4/4', bpm: 78, registro: 62,
     secciones: {
-      intro: { acordes: [0, 3], bateria: 0, lead: 0 },
+      // armonía: grados romanos con calidad (ver motor/acordes.js); la melodía sigue en grados de re dórico
+      intro: { acordes: ['i9', 'IV13'], bateria: 0, lead: 0 },
       A: {
         melodia: '4 - 5 4 3 - 1 - | 3 - - - _ _ 1 3 | 4 - 3 1 0 - - - | _ _ _ _ 0 1 3 4 |' +
                  '7 - 8 7 5 - 4 - | 5 - - - _ _ 4 5 | 7 - 5 4 3 - 1 - | 1 - - - _ _ _ _',
-        acordes: [0, 3, 6, 4, 0, 3, 6, 4],
+        acordes: ['i9', 'IV13', 'bVIImaj9', 'v9', 'i9', 'IV13', 'bVIImaj9', 'V7sus4'],
       },
       B: {
         melodia: '8 - - 7 8 - 10 - | 8 - - - - - 7 5 | 4 - 5 7 5 - 4 - | 4 - - - _ _ _ _ |' +
                  '8 - - 7 8 - 10 - | 11 - - 10 8 - 7 - | 8 - 7 5 4 - 5 - | 4 - - - _ _ _ _',
-        acordes: [2, 6, 3, 0, 2, 6, 3, 4],
+        acordes: ['bIIImaj7', 'bVIImaj9', 'IV9', 'i11', 'bIIImaj7', 'bVIImaj9', 'IV9', 'bVImaj7'],
       },
-      fin: { melodia: '4 - 5 4 3 - 1 - | 0 - - - - - - -', acordes: [3, 0], rit: .3, final: 1 },
+      fin: { melodia: '4 - 5 4 3 - 1 - | 0 - - - - - - -', acordes: ['IV9', 'i9'], rit: .3, final: 1 },
     },
     forma: ['intro', 'A', { s: 'A', terceras: 1 }, 'B', { s: 'A', contra: 1 }, { s: 'B', terceras: 1 },
       { s: 'A', lead: 'koto', bateria: 0 }, { s: 'A', terceras: 1, contra: 1 }, 'B', 'fin'],
