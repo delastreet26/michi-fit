@@ -76,11 +76,11 @@
   const ACENTO = { 'Á': 'A', 'É': 'E', 'Í': 'I', 'Ó': 'O', 'Ú': 'U', 'Ü': 'U', 'Ñ': 'N' };
   function glifo(ch) { const g = G[ch] || G['?']; return g.split('/'); }
   function anchoTexto(s) { let w = 0; for (const ch of s.toUpperCase()) w += glifo(ACENTO[ch] || (ch === '×' ? 'x' : ch))[0].length + 1; return w - 1; }
-  function texto(L, s, x, y, c, sombra) {
+  function texto(L, s, x, y, c, sombra, alfa = 1) {
     for (const ch0 of s.toUpperCase()) {
       const ch = ch0 === '×' ? 'x' : ch0, base = ACENTO[ch] || ch, filas = glifo(base), w = filas[0].length;
       const pinta = (dx, dy, col) => {
-        filas.forEach((f, j) => { for (let i = 0; i < w; i++) if (f[i] === '1') L.P(x + i + dx, y + j + dy, 1, 1, col); });
+        filas.forEach((f, j) => { for (let i = 0; i < w; i++) if (f[i] === '1') L.P(x + i + dx, y + j + dy, 1, 1, col, alfa); });
         if (ACENTO[ch]) {
           const m = x + dx + Math.floor(w / 2);
           if (ch === 'Ñ') { L.P(m - 2, y + dy - 2, 2, 1, col); L.P(m, y + dy - 3, 2, 1, col); }
@@ -242,6 +242,60 @@
       for (let k = 0; k < 14; k++) { const r2 = azar(k + 50), x = (r2() * W + Math.sin(t * .4 + k) * 10) % W, y = 40 + r2() * 60 + Math.sin(t * .7 + k * 2) * 4;
         if (Math.sin(t * 1.7 + k * 1.3) > 0) L.P(x, y, 1, 1, '#d8ff7a'); }
     },
+    // Ruinas de un santuario en el bosque: torii roto con musgo, escalones, linternas viejas y bambú
+    ruinas(L, t) {
+      cielo(L, ['#a8d0e8', '#d8ead8', '#f0ecd0'], HORIZ);
+      { const sy = 16 + Math.abs(TONO) * 22; L.disco(40, sy, 6, TONO > .3 ? '#ffb070' : '#fff6d8'); L.disco(40, sy, 10, '#fff6d8', .12); }
+      montes(L, HORIZ, 24, '#9cb8a8', 2.2); montes(L, HORIZ, 15, '#7fa08c', 5.3);
+      // escalones de piedra que suben al santuario (al fondo)
+      for (let k = 0; k < 6; k++) { const w = 26 - k * 3, y = HORIZ - 4 - k * 3; L.P(96 - w / 2, y, w, 3, k % 2 ? '#a8a49a' : '#9a968c'); L.P(96 - w / 2, y, w, 1, '#c4c0b4'); L.P(96 - w / 2 + 2, y, 3, 1, '#6f9a5a'); }
+      L.P(0, HORIZ - 4, W, 4, '#4f7a52');
+      for (let x = 1; x < W; x += 5) L.P(x, HORIZ - 6 - (x * 3 % 4), 3, 3, '#3f6a44');
+      // torii viejo: desconchado, con musgo y enredaderas; a su lado, un pilar caído en la orilla
+      const tc = '#a24a3a', mu = '#6aa04e';
+      torii(L, 140, 20, tc, '#6e3226');
+      for (const [x, y, w] of [[138, 18, 7], [151, 18, 5], [163, 19, 6], [145, 24, 3], [162, 24, 3], [145, 36, 3], [162, 42, 3], [145, 46, 3]]) L.P(x, y, w, 2, mu);
+      for (const [x, l] of [[141, 7], [150, 4], [157, 9], [168, 5]]) { const sw = Math.round(Math.sin(t * .7 + x) * .6); L.P(x + sw, 22, 1, l, '#4f8a3e'); L.P(x + sw, 22 + l, 1, 1, '#7fc05a'); }
+      L.P(176, HORIZ - 5, 14, 3, tc); L.P(176, HORIZ - 5, 14, 1, '#6e3226'); L.P(178, HORIZ - 6, 6, 1, mu);
+      // linternas de piedra apagadas, con musgo
+      for (const lx of [112, 180]) { linterna(L, lx, HORIZ - 18, false); L.P(lx, HORIZ - 18, 5, 1, mu); L.P(lx + 4, HORIZ - 10, 3, 1, mu); }
+      // bambú a la izquierda, que se mece
+      for (const [bx, h, f] of [[4, 50, 0], [10, 46, 1.3], [16, 52, 2.1], [24, 40, .7]]) {
+        const sw = Math.round(Math.sin(t * .6 + f) * 1.2);
+        L.P(bx + sw, HORIZ - h, 2, h, '#5f9a4a'); for (let y = HORIZ - h + 6; y < HORIZ; y += 8) L.P(bx + sw, y, 2, 1, '#3f6a34');
+        for (let k = 0; k < 3; k++) L.linea(bx + sw + 1, HORIZ - h + 4 + k * 9, bx + sw + 7 + k, HORIZ - h + 2 + k * 9, '#4f8a3e');
+      }
+      agua(L, '#4f8a78', .38, t);
+      nenufares(L, t, '#4f9a5a', '#ffffff');
+      // hojas que caen
+      const rnd = azar(13);
+      for (let k = 0; k < 8; k++) { const v = 4 + rnd() * 5, x = (rnd() * W + t * v + Math.sin(t + k) * 6) % W, y = (rnd() * H + t * v * .8) % H; L.P(x, y, 2, 1, k % 2 ? '#a8c86a' : '#d8b85a'); }
+    },
+    // Bosque de noche con luciérnagas: troncos altos, luna, juncos y luces que flotan sobre el agua
+    luciernagas(L, t) {
+      cielo(L, ['#08122a', '#122242', '#1c3050'], HORIZ);
+      L.disco(150, 14, 6, '#f6f0d8'); L.disco(153, 12, 5, '#122242'); L.disco(150, 14, 11, '#f6f0d8', .06); // luna creciente
+      const rs = azar(17);
+      for (let k = 0; k < 24; k++) { const x = rs() * W, y = rs() * 30; if (Math.sin(t * .8 + k * 2.3) > -.3) L.P(x, y, 1, 1, '#e8eeff', .8); }
+      montes(L, HORIZ, 16, '#0f1c30', 3.1);
+      // árboles: troncos y copas oscuras a los lados
+      for (const [x, w, c] of [[0, 7, '#0a1420'], [14, 5, '#0d1826'], [172, 8, '#0a1420'], [186, 6, '#0d1826'], [120, 4, '#101c2c']]) L.P(x, 0, w, HORIZ, c);
+      for (const [x, y, r] of [[4, 4, 14], [18, 10, 11], [176, 6, 15], [124, 12, 9], [100, 2, 8]]) L.disco(x, y, r, '#0b1a22');
+      L.P(0, HORIZ - 3, W, 3, '#0c1a1c');
+      // juncos en primer plano
+      for (let x = 150; x < W; x += 3) { const h = 10 + (x * 7 % 9), sw = Math.round(Math.sin(t * .9 + x) * 1); L.P(x + sw, H - h, 1, h, '#16302a'); if (x % 9 === 0) L.P(x + sw, H - h - 3, 1, 3, '#3a2a1a'); }
+      agua(L, '#0a1a2c', .3, t, .7);
+      nenufares(L, t, '#173a30', null);
+      // luciérnagas: cada una con su camino lento y su parpadeo; se reflejan en el agua
+      for (let k = 0; k < 34; k++) {
+        const r2 = azar(k * 31 + 7), x0 = r2() * W, y0 = 8 + r2() * 80, v = .15 + r2() * .25, ph = r2() * 6.28;
+        const x = (x0 + Math.sin(t * v + ph) * 14 + t * 1.5 * (r2() - .5)) % W, y = y0 + Math.sin(t * v * 1.7 + ph * 2) * 6;
+        const luz = .5 + .5 * Math.sin(t * (1.2 + r2()) + ph);
+        if (luz < .25) continue;
+        L.disco(x, y, 2, '#d8ff7a', .12 * luz); L.P(x, y, 1, 1, '#f0ffb0', luz);
+        if (y < HORIZ) { const ry = 2 * HORIZ - y; if (ry < H) L.P(x, ry, 1, 1, '#d8ff7a', .4 * luz); }
+      }
+    },
   };
 
   // ── capturas: peces y basura ─────────────────────────────────────────────────
@@ -302,7 +356,7 @@
   }
 
   // ── sucesos del cielo: globo y ovni ──────────────────────────────────────────────
-  const DUR = { barco: 18, mosca: 6, ovni: 8, globo: 34, sueno: 9.5 };
+  const DUR = { barco: 18, mosca: 6, ovni: 8, globo: 34, sueno: 9.5, estrella: 4 };
   function globo(L, tg, t) {
     if (tg == null || tg > DUR.globo) return;
     const x = -16 + (W + 32) * tg / DUR.globo, y = 30 + Math.sin(t * .6) * 2;
@@ -321,6 +375,15 @@
       for (let k = 0; k < 26; k++) L.P(x - 2 - k * .35, y + 3 + k, 5 + k * .7, 1, '#bfffb0', .18);
     L.P(x - 7, y, 15, 3, '#8a90a8'); L.P(x - 7, y, 15, 1, '#c8cce0'); L.P(x - 3, y - 3, 7, 3, '#7fe8ff'); L.P(x - 2, y - 3, 2, 1, '#ffffff');
     for (let k = 0; k < 4; k++) L.P(x - 6 + k * 4, y + 3, 1, 1, Math.floor(t * 8 + k) % 2 ? '#ffd75e' : '#ff4fa3');
+  }
+  // estrella fugaz: cruza el cielo en ~1 s; la rana la mira y pide un deseo (corazoncito)
+  function estrella(L, te) {
+    if (te == null || te > DUR.estrella) return;
+    if (te < 1.1) {
+      const f = te / 1.1, x = 70 + f * 70, y = 20 + f * 10;
+      for (let k = 0; k < 14; k++) L.P(x - k * 1.8, y - k * .32, 1, 1, '#fff6ea', (1 - k / 14) * (f < .85 ? 1 : (1 - f) / .15));
+      L.P(x, y, 2, 1, '#ffffff');
+    }
   }
   // la mosca: llega zumbando y la lengua la atrapa (3,5–3,9 s)
   function mosca(L, tm, x, y, t) {
@@ -374,7 +437,7 @@
       else if (dormida) { L.P(ox, y - 19, 4, 2, ver); L.P(ox, y - 17, 4, 1, borde); }
       else if (modorra) { L.P(ox, y - 19, 4, 1, ver); L.P(ox + 2, y - 17, 2, 1, borde); }
       else if (despierta) L.P(ox + 1, y - 19, 2, 3, borde);
-      else if (miraArriba) L.P(ox + 2, y - 19, 2, 2, borde);
+      else if (miraArriba || (EV.estrella != null && EV.estrella < 3.8)) L.P(ox + 2, y - 19, 2, 2, borde);
       else if (parp) L.P(ox, y - 17, 4, 1, borde);
       else if (asombro) L.P(ox + 1, y - 18, 2, 2, borde);
       else L.P(ox + 2, y - 18, 2, 2, borde);
@@ -445,6 +508,7 @@
     else if (sue != null && sue >= 7 && sue < 9.5) cartel = { n: 'It got away...' };
     else if (masca) cartel = { n: 'Yum!', pez: 1 };
     else if (to != null && to > 2.6 && to < 5.5) cartel = { n: '!?', pez: 1 };
+    else if (EV.estrella != null && EV.estrella > 1.2 && EV.estrella < 3.8) cartel = { n: 'Make a wish!', pez: 1 };
     if (cartel) {
       const P0 = cartel, s = P0.n, w = anchoTexto(s) + 6, cx = Math.max(2, Math.min(W - w - 2, x + 9 - w / 2)), cy = y - 46;
       L.P(cx, cy, w, 11, P0.raro ? '#5a3a00' : '#1b1328', .75);
@@ -460,6 +524,8 @@
     const fondo = escena === 'neon' ? '#140a28' : '#1b1328';
     L.P(3, y, w, 12, fondo, .62); L.P(3, y + 11, w, 1, escena === 'neon' ? '#ff4fa3' : '#e6c27a', .8);
     texto(L, tit, 7, y + 2, '#fff6ea');
+    // firma del canal, discreta, abajo a la derecha
+    { const f = 'RIBBIT RADIO', wf = anchoTexto(f); texto(L, f, W - wf - 4, H - 10, '#fff6ea', null, .38); }
     // contador de peces: sube cuando el pez cae en el cubo
     const cap = est.captura, esPez = cap && PIEZAS[cap.tipo].pez;
     const peces = esPez && cap.t < 2.4 ? est.peces - 1 : est.peces;
@@ -473,7 +539,7 @@
 
   // amanecer (tono < 0) y atardecer (tono > 0) en las charcas de día
   function tintar(L, tono, escena) {
-    const dia = { estanque: 1, sakura: 1, lluvia: .5 }[escena];
+    const dia = { estanque: 1, sakura: 1, lluvia: .5, ruinas: 1 }[escena];
     if (!dia || !tono) return;
     const [r, g, b] = rgb(tono < 0 ? '#ff8fb8' : '#ff8a3a'), a = Math.abs(tono) * .2 * dia, os = Math.abs(tono) * .1 * dia;
     const px = L.px;
@@ -486,7 +552,7 @@
     TONO = est.tono || 0;
     (ESCENAS[escena] || ESCENAS.estanque)(L, t);
     const ev = est.eventos || {};
-    globo(L, ev.globo, t); ovni(L, ev.ovni, t);
+    globo(L, ev.globo, t); ovni(L, ev.ovni, t); estrella(L, ev.estrella);
     barco(L, ev.barco, t, escena);
     rana(L, 60, 70, t, est, escena);
     if (escena === 'lluvia') lluvia(L, t, '#d8e4f0', 90, 70);

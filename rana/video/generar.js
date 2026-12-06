@@ -27,7 +27,8 @@ const pistas = lista.pistas.map(p => {
   const c = CANCIONES[p.id]; if (!c) throw new Error('canción desconocida: ' + p.id);
   const archivo = path.join(RAIZ, 'musica', 'salida', 'pistas', p.id + '.wav');
   const total = dur(archivo), desde = p.desde || 0, hasta = Math.min(p.hasta || total, total);
-  return { ...p, c, archivo, desde, hasta, len: hasta - desde, recortada: hasta < total - .5 };
+  // «escena» en la lista manda sobre la de la canción (para repartir charcas en el vídeo)
+  return { ...p, c, escena: p.escena || c.escena, archivo, desde, hasta, len: hasta - desde, recortada: hasta < total - .5 };
 });
 let s = 0;
 pistas.forEach((p, i) => { p.inicio = s; p.cambio = i ? s + CRUCE / 2 : 0; s += p.len - CRUCE; });
@@ -45,14 +46,16 @@ function tipoCaptura(n, escena) {
 }
 // Sucesos por tema: dos capturas (+8 s y hacia la mitad) y uno o dos extras (barco, mosca,
 // globo, sueño, ovni) en los huecos. Todo se puede fijar a mano en la lista con «capturas» y «eventos».
-const EXTRAS = [['barco', 25], ['mosca', 25], ['sueno', 20], ['globo', 15], ['ovni', 8]];
+const EXTRAS_DIA = [['barco', 25], ['mosca', 25], ['sueno', 20], ['globo', 15], ['ovni', 8]];
+const EXTRAS_NOCHE = [['estrella', 28], ['barco', 20], ['mosca', 15], ['sueno', 25], ['ovni', 8]];
+const DE_NOCHE = new Set(['farolillos', 'neon', 'luciernagas']);
 const elegir = tabla => { let r = azar() * tabla.reduce((a, p) => a + p[1], 0); for (const [x, w] of tabla) if ((r -= w) < 0) return x; return tabla[0][0]; };
 let capturas = [], eventos = [];
 pistas.forEach((p, i) => {
   const fin = i < pistas.length - 1 ? pistas[i + 1].cambio : TOTAL, len = fin - p.cambio;
-  for (const tc of [p.cambio + 8, p.cambio + len * .55]) if (tc < fin - 6) capturas.push({ t: tc, tipo: tipoCaptura(capturas.length, p.c.escena) });
+  for (const tc of [p.cambio + 8, p.cambio + len * .55]) if (tc < fin - 6) capturas.push({ t: tc, tipo: tipoCaptura(capturas.length, p.escena) });
   for (const f of [.22, .8]) {
-    const te = p.cambio + len * f, tipo = elegir(EXTRAS);
+    const te = p.cambio + len * f, tipo = elegir(DE_NOCHE.has(p.escena) ? EXTRAS_NOCHE : EXTRAS_DIA);
     if (te + (R.DUR[tipo] || 10) < fin - 2 && (f < .5 || azar() < .6)) eventos.push({ t: te, tipo });
   }
 });
@@ -90,13 +93,13 @@ function estadoEn(t) {
   const ult = hechas[hechas.length - 1];
   const activos = {};
   for (const e of eventos) if (e.t <= t && t - e.t <= (R.DUR[e.tipo] || 10)) activos[e.tipo] = t - e.t;
-  const est = { escena: p.c.escena, titulo: p.c.titulo, tCancion: t - p.cambio, tono: tonoEn(t),
+  const est = { escena: p.escena, titulo: p.c.titulo, tCancion: t - p.cambio, tono: tonoEn(t),
     peces: peces.length, ultimoPez: peces.length ? peces[peces.length - 1].tipo : null, penultimoPez: peces.length > 1 ? peces[peces.length - 2].tipo : null,
     basura: hechas.filter(c => !R.PIEZAS[c.tipo].pez && t - c.t > 2.4).map(c => c.tipo),
     captura: ult ? { tipo: ult.tipo, t: t - ult.t } : null, eventos: activos };
   // transición de charca de 2 s centrada en el cambio de canción
   for (let k = 1; k < pistas.length; k++) {
-    const b = pistas[k].cambio, a = pistas[k - 1].c.escena, n = pistas[k].c.escena;
+    const b = pistas[k].cambio, a = pistas[k - 1].escena, n = pistas[k].escena;
     if (a !== n && Math.abs(t - b) < 1) { est.escena = a; est.mezcla = { escena: n, f: (t - (b - 1)) / 2 }; }
   }
   return est;
