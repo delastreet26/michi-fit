@@ -75,6 +75,14 @@ node video/generar.js video/listas/ribbit-01.json          # vídeo → salida/v
   - Cambia de centro tonal entre secciones (sol → fa/re → … → sol): modulaciones por sección.
   - Plantilla para nuestros movimientos: 3 olas, cada una con capas nuevas, más graves y más brillo, con modulación
     por sección y un final que cae de golpe y se desvanece.
+- **TEMA ELEGIDO:** «El hogar» (jr7, do mayor, 90 bpm, flauta y arpa). Es el hilo de toda la pieza; cada movimiento lo transforma.
+- **Movimiento I (esbozo de 5:16)** en `musica/aventura.js` (`mov1`), página `escucha/aventura-mov1/`: 3 olas en do → re → mi mayor
+  (`trans` en una entrada de la forma = modulación en semitonos; `oct: 1` sube el lead una octava), caída brusca y vuelta a casa.
+  Pendiente: alargarlo a ~10 min con más variación entre repeticiones, y esperar el juicio del usuario (¿brillante/movido?).
+  Medición: más oscuro y quieto que *Set Sail!* (brillo ~700–1000 Hz frente a ~2000); se subió el brillo de metales/cuerdas.
+- Plan de los 6 movimientos con el tema: I Hogar (calma y vuelta a casa) · II Partida/camino (mismo tema, más rápido y brillante)
+  · III Encuentro (tierno, compañeros) · IV Poblado (6/8, danza) · V Enemigos (menor, 132 bpm, timbales) · VI Regreso (todo el grupo,
+  acaba como empezó).
 - Calibración: la melodía debe quedar 4–6,5 dB por debajo del acompañamiento (`balance.js`); la flauta/ocarina con sierra
   de fondo necesita vel ≈ .15–.19, los metales ≈ .42.
 

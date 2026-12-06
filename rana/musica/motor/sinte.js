@@ -64,11 +64,12 @@ const INST = {
   // piano de fieltro: armónicos con decaimiento propio, dos cuerdas por nota y golpe de macillo apagado
   piano:    { osc: 'piano', eco: .3, sost: 2.4, brillo: .5, fieltro: 1, r: .3, lp: 2600 },
   // --- JRPG de 16 y 32 bits: sierra bandlimitada con filtro, como las orquestas de sintetizador de la época ---
-  cuerdas:  { osc: 'sierra', a: .14, d: .6, s: .88, r: .4, lp: 2300, desafina: 9, voces: 3, vib: [.12, .45, 5.1] },
+  cuerdas:  { osc: 'sierra', a: .14, d: .6, s: .88, r: .4, lp: 3200, desafina: 9, voces: 3, vib: [.12, .45, 5.1] },
   cuerdasCortas: { osc: 'sierra', a: .012, d: .22, s: .35, r: .08, lp: 2800, desafina: 7, voces: 2 },
   pizz:     { osc: 'pulso', w: .3, a: .002, d: .16, s: 0, r: .05, lp: 3000, lpFin: 1200, arm2: .1 },
-  metales:  { osc: 'sierra', a: .045, d: .3, s: .8, r: .14, lp: 2100, desafina: 5, voces: 2, vib: [.14, .35, 5.4], arm2: .1 },
+  metales:  { osc: 'sierra', a: .045, d: .3, s: .8, r: .14, lp: 3600, desafina: 5, voces: 2, vib: [.14, .35, 5.4], arm2: .1 },
   corno:    { osc: 'sierra', a: .08, d: .4, s: .78, r: .2, lp: 1300, desafina: 4, voces: 2, vib: [.12, .4, 5], arm2: .06 },
+  arpaBrillante: { osc: 'tri', a: .003, d: .9, s: 0, r: .2, lp: 5400, lpFin: 2800, arm2: .3 },
   bajoRock: { osc: 'sierra', a: .004, d: .22, s: .72, r: .06, lp: 950, drive: 1.5 },
   organo:   { osc: 'pulso', w: .5, a: .01, d: .2, s: .9, r: .08, lp: 2800, arm2: .5, trem: [.08, 5.5] },
   bajoSub:  { osc: 'seno', a: .006, d: .45, s: .62, r: .08, lp: 700, arm2: .32, drive: 1.6, aliento: .04 },

@@ -47,16 +47,23 @@ function construir(c, nombreVar, opciones = {}) {
   const bpm = CV.bpm || Math.round(c.bpm * (CV.tempo != null ? CV.tempo : VB.tempo || 1));
   const e0 = meter === 6 ? 60 / bpm / 3 : 60 / bpm / 2;
   const forma = opciones.forma || CV.forma || c.forma;
-  const regLead = (c.registro != null ? c.registro : tonica + 12) + (CV.transponer || 0);
-  let baseBajo = tonica; while (baseBajo > 46) baseBajo -= 12;
-  const baseArp = plegar(tonica + 12, 64, 75), baseArpa = plegar(tonica, 50, 61);
+  const tonica0 = tonica, regLead0 = (c.registro != null ? c.registro : tonica + 12) + (CV.transponer || 0);
+  // «trans» en una entrada de la forma sube o baja esa sección en semitonos (modulación); todo lo que depende
+  // de la tónica se recalcula al empezar cada entrada
+  let regLead = regLead0, baseBajo, baseArp, baseArpa, tonicaSec = tonica0;
+  const fijarTono = tr => {
+    tonicaSec = tonica0 + tr; regLead = regLead0 + tr;
+    baseBajo = tonicaSec; while (baseBajo > 46) baseBajo -= 12;
+    baseArp = plegar(tonicaSec + 12, 64, 75); baseArpa = plegar(tonicaSec, 50, 61);
+  };
+  fijarTono(0);
   const rnd = azar(hash(c.id + nombreVar));
   const swing = meter === 8 ? mezcla.swing || 0 : 0;
   const hum = mezcla.humano || 0;
   const ev = [];
   let t = opciones.inicio != null ? opciones.inicio : .5;
   const marcas = [], paradas = [];
-  let contraPrev = regLead - 5, voces = null;
+  let contraPrev = regLead0 - 5, voces = null;
 
   for (let fi = 0; fi < forma.length; fi++) {
     const entrada = forma[fi];
@@ -64,6 +71,7 @@ function construir(c, nombreVar, opciones = {}) {
     const sigE = forma[fi + 1], sigS = sigE && secciones[typeof sigE === 'string' ? sigE : sigE.s];
     const primeroSiguiente = sigS ? acorde(sigS.acordes[0], escala) : null;
     const S = secciones[E.s];
+    fijarTono(E.trans || 0);
     if (!S) throw new Error(`${c.id}: sección desconocida «${E.s}»`);
     let L = tokens(S.melodia);
     const nAc = S.acordes.length, chordLen = S.chordLen || meter;
@@ -144,7 +152,7 @@ function construir(c, nombreVar, opciones = {}) {
       }
       if (C.pad) {
         for (const k of [0, 1, 2]) {
-          const m = plegar(nt(A, k, tonica), 55, 67);
+          const m = plegar(nt(A, k, tonicaSec), 55, 67);
           ev.push({ t: tA, dur: span * 1.02 + (esFinal ? 3 : 0), f: hz(m), inst: C.pad.inst, vel: C.pad.vel, pan: (k - 1) * .3, rev: 1.3, g: 'arm' });
         }
       }
@@ -170,7 +178,7 @@ function construir(c, nombreVar, opciones = {}) {
         let paso = Math.floor(rnd() * meter);
         for (let g = 0; g < golpes && paso < meter; g++) {
           const i = cmp * meter + paso, k = [1, 2, 4, 7, 8][Math.floor(rnd() * 5)];
-          ev.push({ t: T[i] + rnd() * .05, dur: 1.6, f: hz(nt(A, k, tonica + 24)), inst: AD.inst || 'campana', vel: AD.vel * (.6 + rnd() * .5), pan: (rnd() - .5) * 1.2, rev: 1.6, eco: .4 });
+          ev.push({ t: T[i] + rnd() * .05, dur: 1.6, f: hz(nt(A, k, tonicaSec + 24)), inst: AD.inst || 'campana', vel: AD.vel * (.6 + rnd() * .5), pan: (rnd() - .5) * 1.2, rev: 1.6, eco: .4 });
           paso += 1 + Math.floor(rnd() * 2);
         }
       }
@@ -196,7 +204,7 @@ function construir(c, nombreVar, opciones = {}) {
           // sin fundamental (la da el bajo): 3ª 5ª 7ª 9ª; con extensión (11ª/13ª) en lugar de la 5ª
           const ds = C.teclas.novenas ? [1, A.conExt ? 5 : 2, 3, 4] : C.teclas.septimas ? [0, 1, 2, 3] : [0, 1, 2];
           // voces que se mueven lo mínimo (conducción de voces)
-          let ms = ds.map(k => plegar(nt(A, k, tonica), 55, 70)).sort((a, b) => a - b);
+          let ms = ds.map(k => plegar(nt(A, k, tonicaSec), 55, 70)).sort((a, b) => a - b);
           if (voces) ms = ms.map((m, k) => { const p = voces[k] || m; return [m - 12, m, m + 12].filter(x => x >= 53 && x <= 74).sort((a, b) => Math.abs(a - p) - Math.abs(b - p))[0]; });
           voces = ms;
           ms.forEach((m, k) => ev.push({ t: t0 + k * .012, dur: e * pat[b][0], f: hz(m), inst: C.teclas.inst, vel: C.teclas.vel * pat[b][1] * vh(), pan: (k - 1.5) * .2, rev: .9, g: 'arm' }));
