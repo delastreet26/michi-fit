@@ -19,7 +19,34 @@ The first half is the day. The second half replays every song as a softer, slowe
 with brushes on the drums and a warmer, darker sound. Perfect for studying, working, reading or falling asleep.
 
 🎧 Tracklist
-{CAPITULOS}
+0:00 First Catch of the Day
+3:33 Morning Dew
+6:56 Kite over the Paddy
+10:13 Grandma's Garden
+13:36 Cat on the Roof
+16:58 Rainy Bookshop
+19:59 Neon Pond
+23:42 Sleepy Village
+26:29 Neon Noodles
+29:46 Festival Night
+32:28 Arcade Rain
+35:51 Last Train Home
+39:08 Starlit Shrine
+42:24 Long Way Home
+45:14 Festival Night (Night Version)
+48:11 Neon Noodles (Night Version)
+51:46 Morning Dew (Night Version)
+55:26 Rainy Bookshop (Night Version)
+58:44 Cat on the Roof (Night Version)
+1:02:25 Kite over the Paddy (Night Version)
+1:05:59 Last Train Home (Night Version)
+1:09:34 Grandma's Garden (Night Version)
+1:13:15 First Catch of the Day (Night Version)
+1:17:04 Arcade Rain (Night Version)
+1:20:45 Sleepy Village (Night Version)
+1:23:42 Neon Pond (Night Version)
+1:27:44 Starlit Shrine (Night Version)
+1:31:06 Long Way Home (Night Version)
 
 🎵 All music is original and made for Ribbit Radio.
 🖼️ Pixel art animation made for Ribbit Radio.
