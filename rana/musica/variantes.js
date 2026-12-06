@@ -1,0 +1,54 @@
+// Arreglos del canal de la rana. Mismo sistema de capas que la torre (ver torre/musica/ESTILO.md):
+// lead, terceras, contra, arp, pad, teclas, bajo, bateria. null = capa apagada.
+// Aquí el tempo de la canción es el real (tempo: 1): todo es lofi.
+'use strict';
+
+const BASE_LOFI = {
+  tempo: 1,
+  teclas:  { inst: 'teclas', vel: .075, septimas: 1, novenas: 1 },
+  bajo:    { modo: 'lofi', inst: 'bajoLofi', vel: .5 },
+  bateria: { kit: 'boombap', vel: .62 },
+};
+
+const VARIANTES = {
+  // Estanque japonés: shakuhachi y koto sobre piano eléctrico, cinta y vinilo
+  estanque: Object.assign({}, BASE_LOFI, {
+    nombre: 'Estanque',
+    lead:     { inst: 'shaku', vel: .34, pan: 0 },
+    terceras: { inst: 'koto', vel: .12, pan: .3 },
+    contra:   { inst: 'flauta', vel: .13, pan: -.3 },
+    arp:      { modo: 'harp', inst: 'koto', vel: .075, pan: 'abierto' },
+    pad:      null,
+    mezcla:   { rev: .26, sala: .78, amort: .55, eco: .2, ecoFb: .32, lp: 3800, swing: .28, humano: 1, cinta: 1, vinilo: .9 },
+  }),
+  // Neón: la charca cyberpunk. Pulso filtrado, pad desafinado, arpegio rápido, más eco
+  neon: Object.assign({}, BASE_LOFI, {
+    nombre: 'Neón',
+    lead:     { inst: 'neonLead', vel: .3, pan: 0 },
+    terceras: { inst: 'shaku', vel: .14, pan: .3 },
+    contra:   { inst: 'koto', vel: .12, pan: -.3 },
+    arp:      { modo: '16', inst: 'chispa', vel: .05, pan: .3 },
+    pad:      { inst: 'neonPad', vel: .045 },
+    mezcla:   { rev: .32, sala: .85, amort: .5, eco: .24, ecoFb: .38, lp: 4200, swing: .22, humano: .9, cinta: 1, vinilo: .6 },
+  }),
+};
+VARIANTES.estanqueLluvia = Object.assign({}, VARIANTES.estanque, { nombre: 'Estanque con lluvia', base: 'estanque',
+  mezcla: Object.assign({}, VARIANTES.estanque.mezcla, { lluvia: .8 }) });
+VARIANTES.neonLluvia = Object.assign({}, VARIANTES.neon, { nombre: 'Neón con lluvia', base: 'neon',
+  mezcla: Object.assign({}, VARIANTES.neon.mezcla, { lluvia: .7 }) });
+// la torre usaba estas tres; se dejan por compatibilidad con el secuenciador
+VARIANTES.dia = VARIANTES.estanque; VARIANTES.noche = VARIANTES.estanque; VARIANTES.lofi = VARIANTES.estanque;
+
+const KITS = {
+  boombap: {
+    8: ['K 6h', '4h', 'S 6h', '4h 3K', '5h', 'K 6h', 'S 6h', '3S 4h'],
+    6: ['K 6h', '4h', '5h', 'S 6h', '4h', '3K 5h'],
+  },
+  suave: {
+    8: ['6K 5h', '3h', '5r 5h', '3h', '4K 5h', '4K 3h', '5r 5h', '3z'],
+    6: ['6K', '', '4z', '5r', '', '4z'],
+  },
+  dia: { 8: ['k h', 'h', 'r 6h', 'h', '6k h', 'k h', 'r 6h', '5z'], 6: ['k 6h', '4h', '5h', 't 6h', '4h', '5z'] },
+};
+
+module.exports = { VARIANTES, KITS };

@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>La rana pescadora · Prueba</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DotGothic16&family=Rubik:wght@400;500;700&display=swap">
+<style>
+/* VOICE: tranquila y cercana, como una nota escrita junto al estanque.
+   IDEA: la orilla del estanque al anochecer: el vídeo es el agua, todo lo demás flota alrededor.
+   PICTURE: el vídeo de prueba de la rana, grande y arriba, con la escena como póster.
+   COLOUR and TYPE: añil de estanque #101a2e, verde rana #5fb84a, rojo torii #d64a3a · DotGothic16 para rótulos, Rubik para leer.
+   LAYOUT: título corto, vídeo, dos temas completos, qué hay en el vídeo, preguntas. */
+:root{color-scheme:dark;--bg:#101a2e;--panel:#18253f;--line:#060b16;--ink:#f3efe4;--muted:#a9b6cf;--rana:#5fb84a;--torii:#d64a3a;--neon:#3ff0ff;--rosa:#ff4fa3;
+  --pix:"DotGothic16",ui-monospace,monospace;--body:"Rubik",system-ui,-apple-system,"Segoe UI",sans-serif}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 var(--body);overflow-x:clip}
+.wrap{max-width:980px;margin:0 auto;padding:22px max(4vw,14px) 48px}
+h1{font:400 clamp(28px,5vw,44px)/1.1 var(--pix);margin:0 0 6px;text-wrap:balance}
+h1 span{color:var(--rana)}
+.sub{color:var(--muted);margin:0 0 18px;max-width:64ch}
+.video{border:4px solid var(--line);border-radius:10px;overflow:hidden;box-shadow:0 6px 0 var(--line);background:#000}
+video{display:block;width:100%;aspect-ratio:16/9;image-rendering:pixelated}
+h2{font:400 22px/1.3 var(--pix);color:var(--rana);margin:36px 0 12px}
+.temas{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.tema{background:var(--panel);border:3px solid var(--line);border-radius:10px;padding:14px 16px;box-shadow:0 4px 0 var(--line)}
+.tema h3{margin:0 0 2px;font:700 19px/1.3 var(--body)}
+.tema p{margin:0 0 10px;color:var(--muted);font-size:14px}
+.tema.est{border-top:4px solid var(--torii)}.tema.neo{border-top:4px solid var(--neon)}
+audio{width:100%;height:44px}
+ul{padding-left:20px;margin:0}li{margin-bottom:6px}
+.preg li{margin-bottom:10px}
+.nota{font-size:14px;color:var(--muted)}
+b{color:#fff}
+@media(max-width:640px){.temas{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>La rana <span>pescadora</span></h1>
+  <p class="sub">Primera prueba del canal de lofi: 1 min y 38 s de vídeo con dos temas nuevos, cambio de charca, título de la canción y contador de peces. Debajo, los dos temas completos.</p>
+
+  <div class="video"><video controls playsinline preload="metadata" poster="poster.png" src="demo.mp4"></video></div>
+  <p class="nota">El vídeo real será igual, pero de 2 horas: unos 30 temas y 5 charcas distintas.</p>
+
+  <h2>Los dos temas completos</h2>
+  <div class="temas">
+    <div class="tema est"><h3>Primer pez del día</h3><p>re dórico, escala «yo» japonesa · 78 bpm · 3:36 · charca: estanque</p><audio controls preload="none" src="primerPez.mp3"></audio></div>
+    <div class="tema neo"><h3>Charca de neón</h3><p>la frigio, escala «in» japonesa · 74 bpm · 3:47 · charca: neón con lluvia</p><audio controls preload="none" src="charcaNeon.mp3"></audio></div>
+  </div>
+
+  <h2>Qué hay en el vídeo</h2>
+  <ul>
+    <li><b>Instrumentos nuevos</b>: shakuhachi (flauta de bambú con soplo) y koto (cuerda pulsada), sobre piano eléctrico, bajo y batería lofi con cinta y crujido de vinilo.</li>
+    <li><b>La rana</b>: sombrero de paja, cubo de peces, parpadea y respira. En la lluvia lleva capa de paja y en el neón un visor.</li>
+    <li><b>Capturas</b>: el flotador se hunde, el pez salta al cubo y el contador sube. Dos por canción.</li>
+    <li><b>Cambio de charca</b> con transición pixelada cuando cambia la canción. Hay 5 hechas: estanque, lluvia, neón, cerezos y farolillos.</li>
+  </ul>
+
+  <h2>Dime</h2>
+  <ul class="preg">
+    <li>¿Te gusta cómo suena el lofi japonés? ¿Más o menos shakuhachi, más lento, más batería?</li>
+    <li>¿Te gusta la rana? ¿Le cambiarías algo: colores, tamaño, sombrero?</li>
+    <li>¿Títulos en español, en inglés o los dos? El público del lofi es muy internacional.</li>
+    <li>¿Un nombre para la rana y para el canal?</li>
+  </ul>
+</div>
+</body>
+</html>

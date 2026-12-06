@@ -1,0 +1,2 @@
+{ "salida": "demo", "fps": 15, "cruce": 4,
+  "pistas": [ { "id": "primerPez", "desde": 0, "hasta": 52 }, { "id": "charcaNeon", "desde": 0, "hasta": 50 } ] }

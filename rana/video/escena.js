@@ -1,0 +1,347 @@
+// La rana pescadora · escenas pixel art a 192×108 (×10 = 1920×1080).
+// Dibuja en un búfer RGBA propio: funciona en Node (vídeo) y en el navegador (página).
+//
+//   const L = new Lienzo();  dibujar(L, estado, t);  L.px  → Uint8ClampedArray RGBA
+//   estado = { escena: 'estanque'|'lluvia'|'neon'|'sakura'|'farolillos',
+//              titulo, peces, tCancion (s desde que empezó), tCaptura (s desde la última captura o null),
+//              mezcla: { escena, f } (transición opcional a otra escena, f de 0 a 1) }
+(function (raiz) {
+  'use strict';
+  const W = 192, H = 108, HORIZ = 50;
+
+  // ── búfer ────────────────────────────────────────────────────────────────
+  const cache = {};
+  function rgb(c) {
+    if (cache[c]) return cache[c];
+    const n = parseInt(c.slice(1), 16);
+    return (cache[c] = [(n >> 16) & 255, (n >> 8) & 255, n & 255]);
+  }
+  class Lienzo {
+    constructor() { this.px = new Uint8ClampedArray(W * H * 4); }
+    P(x, y, w, h, c, a = 1) {
+      x = Math.round(x); y = Math.round(y);
+      const x0 = Math.max(0, x), y0 = Math.max(0, y), x1 = Math.min(W, x + w), y1 = Math.min(H, y + h);
+      if (x1 <= x0 || y1 <= y0) return;
+      const [r, g, b] = rgb(c), px = this.px;
+      for (let j = y0; j < y1; j++) for (let i = x0; i < x1; i++) {
+        const k = (j * W + i) * 4;
+        if (a >= 1) { px[k] = r; px[k + 1] = g; px[k + 2] = b; }
+        else { px[k] += (r - px[k]) * a; px[k + 1] += (g - px[k + 1]) * a; px[k + 2] += (b - px[k + 2]) * a; }
+        px[k + 3] = 255;
+      }
+    }
+    get(x, y) { const k = (y * W + x) * 4; return [this.px[k], this.px[k + 1], this.px[k + 2]]; }
+    set(x, y, r, g, b) { const k = (y * W + x) * 4; this.px[k] = r; this.px[k + 1] = g; this.px[k + 2] = b; this.px[k + 3] = 255; }
+    linea(x0, y0, x1, y1, c, a = 1) {
+      const n = Math.max(Math.abs(x1 - x0), Math.abs(y1 - y0), 1);
+      for (let i = 0; i <= n; i++) this.P(x0 + (x1 - x0) * i / n, y0 + (y1 - y0) * i / n, 1, 1, c, a);
+    }
+    disco(cx, cy, r, c, a = 1) {
+      for (let y = -r; y <= r; y++) for (let x = -r; x <= r; x++) if (x * x + y * y <= r * r + r * .8) this.P(cx + x, cy + y, 1, 1, c, a);
+    }
+    anillo(cx, cy, rx, ry, c, a = 1) {
+      const n = Math.ceil(rx * 6);
+      for (let i = 0; i < n; i++) { const an = i / n * Math.PI * 2; this.P(cx + Math.cos(an) * rx, cy + Math.sin(an) * ry, 1, 1, c, a); }
+    }
+  }
+
+  // ── fuente pixel 5×7 de anchura variable ────────────────────────────────────
+  const G = {
+    A: '01110/10001/10001/11111/10001/10001/10001', B: '11110/10001/10001/11110/10001/10001/11110',
+    C: '01111/10000/10000/10000/10000/10000/01111', D: '11110/10001/10001/10001/10001/10001/11110',
+    E: '11111/10000/10000/11110/10000/10000/11111', F: '11111/10000/10000/11110/10000/10000/10000',
+    G: '01111/10000/10000/10011/10001/10001/01111', H: '10001/10001/10001/11111/10001/10001/10001',
+    I: '111/010/010/010/010/010/111', J: '00111/00010/00010/00010/00010/10010/01100',
+    K: '10001/10010/10100/11000/10100/10010/10001', L: '10000/10000/10000/10000/10000/10000/11111',
+    M: '10001/11011/10101/10101/10001/10001/10001', N: '10001/11001/10101/10011/10001/10001/10001',
+    O: '01110/10001/10001/10001/10001/10001/01110', P: '11110/10001/10001/11110/10000/10000/10000',
+    Q: '01110/10001/10001/10001/10101/10010/01101', R: '11110/10001/10001/11110/10100/10010/10001',
+    S: '01111/10000/10000/01110/00001/00001/11110', T: '11111/00100/00100/00100/00100/00100/00100',
+    U: '10001/10001/10001/10001/10001/10001/01110', V: '10001/10001/10001/10001/10001/01010/00100',
+    W: '10001/10001/10001/10101/10101/10101/01010', X: '10001/10001/01010/00100/01010/10001/10001',
+    Y: '10001/10001/01010/00100/00100/00100/00100', Z: '11111/00001/00010/00100/01000/10000/11111',
+    0: '01110/10011/10101/10101/11001/10001/01110', 1: '010/110/010/010/010/010/111',
+    2: '01110/10001/00001/00110/01000/10000/11111', 3: '11110/00001/00001/01110/00001/00001/11110',
+    4: '00010/00110/01010/10010/11111/00010/00010', 5: '11111/10000/11110/00001/00001/10001/01110',
+    6: '00110/01000/10000/11110/10001/10001/01110', 7: '11111/00001/00010/00100/01000/01000/01000',
+    8: '01110/10001/10001/01110/10001/10001/01110', 9: '01110/10001/10001/01111/00001/00010/01100',
+    ' ': '000/000/000/000/000/000/000', '.': '0/0/0/0/0/0/1', ',': '00/00/00/00/00/01/10', "'": '1/1/0/0/0/0/0',
+    '-': '000/000/000/111/000/000/000', ':': '0/0/1/0/1/0/0', '!': '1/1/1/1/1/0/1', '?': '01110/10001/00001/00110/00100/00000/00100',
+    '¡': '1/0/1/1/1/1/1', '¿': '00100/00000/00100/01100/10000/10001/01110', '·': '0/0/0/1/0/0/0',
+    'x': '00000/00000/10001/01010/00100/01010/10001', '♪': '00110/00101/00100/00100/01100/11100/01000',
+    '(': '01/10/10/10/10/10/01', ')': '10/01/01/01/01/01/10', '/': '00001/00010/00010/00100/01000/01000/10000',
+    '&': '01100/10010/10100/01000/10101/10010/01101',
+  };
+  const ACENTO = { 'Á': 'A', 'É': 'E', 'Í': 'I', 'Ó': 'O', 'Ú': 'U', 'Ü': 'U', 'Ñ': 'N' };
+  function glifo(ch) { const g = G[ch] || G['?']; return g.split('/'); }
+  function anchoTexto(s) { let w = 0; for (const ch of s.toUpperCase()) w += glifo(ACENTO[ch] || (ch === '×' ? 'x' : ch))[0].length + 1; return w - 1; }
+  function texto(L, s, x, y, c, sombra) {
+    for (const ch0 of s.toUpperCase()) {
+      const ch = ch0 === '×' ? 'x' : ch0, base = ACENTO[ch] || ch, filas = glifo(base), w = filas[0].length;
+      const pinta = (dx, dy, col) => {
+        filas.forEach((f, j) => { for (let i = 0; i < w; i++) if (f[i] === '1') L.P(x + i + dx, y + j + dy, 1, 1, col); });
+        if (ACENTO[ch]) {
+          const m = x + dx + Math.floor(w / 2);
+          if (ch === 'Ñ') { L.P(m - 2, y + dy - 2, 2, 1, col); L.P(m, y + dy - 3, 2, 1, col); }
+          else if (ch === 'Ü') { L.P(m - 1, y + dy - 2, 1, 1, col); L.P(m + 1, y + dy - 2, 1, 1, col); }
+          else { L.P(m, y + dy - 2, 1, 1, col); L.P(m + 1, y + dy - 3, 1, 1, col); }
+        }
+      };
+      if (sombra) pinta(1, 1, sombra);
+      pinta(0, 0, c);
+      x += w + 1;
+    }
+  }
+
+  // ── utilidades ───────────────────────────────────────────────────────────────
+  function azar(s) { return () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; }; }
+  const mezclaCol = (a, b, f) => { const A = rgb(a), B = rgb(b); return '#' + A.map((v, i) => Math.round(v + (B[i] - v) * f).toString(16).padStart(2, '0')).join(''); };
+  const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5].map(v => (v + .5) / 16);
+
+  function cielo(L, cols, hasta) {
+    for (let y = 0; y < hasta; y++) {
+      const f = y / hasta * (cols.length - 1), i = Math.min(cols.length - 2, Math.floor(f)), g = f - i;
+      for (let x = 0; x < W; x++) L.P(x, y, 1, 1, g > BAYER[(y % 4) * 4 + (x % 4)] ? cols[i + 1] : cols[i]);
+    }
+  }
+  function montes(L, base, alto, col, semilla, rug) {
+    for (let x = 0; x < W; x++) {
+      const h = alto * (.55 + .25 * Math.sin(x * .031 + semilla) + .2 * Math.sin(x * .087 + semilla * 2)) + (rug ? Math.sin(x * .6 + semilla) : 0);
+      L.P(x, base - h, 1, h + 1, col);
+    }
+  }
+  // agua: refleja lo que hay sobre el horizonte, con ondas, y la tiñe
+  function agua(L, tinte, fuerza, t, ondas = 1) {
+    for (let y = HORIZ; y < H; y++) {
+      const d = y - HORIZ, src = HORIZ - 1 - Math.floor(d * .9);
+      const off = Math.round(Math.sin(y * .7 + t * 2.2) * ondas * (.5 + d / 60));
+      const [tr, tg, tb] = rgb(tinte), f = fuerza + d / (H - HORIZ) * .25;
+      for (let x = 0; x < W; x++) {
+        let r = 0, g = 0, b = 0;
+        if (src >= 0) { const xs = Math.min(W - 1, Math.max(0, x + off));[r, g, b] = L.get(xs, src); }
+        L.set(x, y, r + (tr - r) * f, g + (tg - g) * f, b + (tb - b) * f);
+      }
+    }
+    // destellos que se mueven
+    const rnd = azar(99);
+    for (let k = 0; k < 26; k++) {
+      const y = HORIZ + 2 + Math.floor(rnd() * (H - HORIZ - 4)), x = (rnd() * W + t * (4 + rnd() * 6)) % W;
+      if (Math.sin(t * 1.3 + k) > .2) L.P(x, y, 2 + Math.floor(rnd() * 4), 1, '#ffffff', .18);
+    }
+  }
+  function torii(L, x, y, col, osc, alfa = 1) {
+    L.P(x, y, 30, 3, col, alfa); L.P(x - 2, y - 1, 34, 2, col, alfa); L.P(x - 2, y - 2, 4, 1, col, alfa); L.P(x + 28, y - 2, 4, 1, col, alfa);
+    L.P(x + 3, y + 6, 24, 2, col, alfa); L.P(x + 14, y + 3, 2, 3, col, alfa);
+    L.P(x + 5, y + 3, 3, 26, col, alfa); L.P(x + 22, y + 3, 3, 26, col, alfa);
+    L.P(x - 2, y - 2, 34, 1, osc, alfa);
+  }
+  function linterna(L, x, y, luz) {
+    L.P(x + 1, y, 6, 2, '#6e6a78'); L.P(x, y + 2, 8, 2, '#8c8896'); L.P(x + 2, y + 4, 4, 4, '#8c8896');
+    L.P(x + 3, y + 5, 2, 2, luz ? '#ffd06a' : '#4a4652'); L.P(x + 1, y + 8, 6, 2, '#6e6a78'); L.P(x + 2, y + 10, 4, 6, '#7c7886');
+    if (luz) L.disco(x + 4, y + 6, 6, '#ffcf6a', .08);
+  }
+  function nenufares(L, t, col, flor) {
+    for (const [x, y, r] of [[18, 92, 5], [36, 100, 4], [150, 96, 6], [170, 88, 4], [128, 104, 5]]) {
+      const dy = Math.round(Math.sin(t * .8 + x) * .5);
+      for (let j = -Math.ceil(r / 2); j <= Math.ceil(r / 2); j++) { const w = Math.round(Math.sqrt(Math.max(0, r * r - j * j * 4)) * 2); L.P(x - w / 2, y + j + dy, w, 1, col); }
+      L.P(x, y - 1 + dy, 3, 1, mezclaCol(col, '#000000', .35));
+      if (flor && x % 2 === 0) { L.P(x - 1, y - 3 + dy, 3, 2, flor); L.P(x, y - 4 + dy, 1, 1, '#ffffff'); }
+    }
+  }
+  function lluvia(L, t, col, n, vel) {
+    const rnd = azar(5);
+    for (let k = 0; k < n; k++) {
+      const x0 = rnd() * (W + 40), v = vel * (.8 + rnd() * .4), y = ((rnd() * H + t * v) % (H + 10)) - 6;
+      const x = (x0 - (y + 6) * .25) % W;
+      L.P(x, y, 1, 3, col, .55);
+    }
+    // gotas que caen en el agua
+    for (let k = 0; k < 10; k++) {
+      const ph = (t * .9 + k * .37) % 1, rr = azar(k * 7 + Math.floor(t * .9 + k * .37));
+      const x = 8 + rr() * (W - 16), y = HORIZ + 6 + rr() * (H - HORIZ - 10);
+      L.anillo(x, y, 1 + ph * 5, .5 + ph * 1.6, col, .5 * (1 - ph));
+    }
+  }
+
+  // ── fondos ─────────────────────────────────────────────────────────────────────
+  const ESCENAS = {
+    estanque(L, t) {
+      cielo(L, ['#8fc6ee', '#cfe6f0', '#ffe2c0', '#ffd3a8'], HORIZ);
+      L.disco(150, 18, 7, '#fff4cf'); L.disco(150, 18, 11, '#fff4cf', .12);
+      for (const [x0, y, s] of [[20, 12, 1], [90, 22, .7], [120, 8, .9]]) { const x = (x0 + t * 1.2 * s) % (W + 40) - 20; L.P(x, y, 18 * s, 3, '#ffffff', .85); L.P(x + 4, y - 2, 10 * s, 2, '#ffffff', .85); }
+      montes(L, HORIZ, 22, '#9fb0d6', 1.3); montes(L, HORIZ, 13, '#7f93c0', 4.1);
+      L.P(0, HORIZ - 4, W, 4, '#5f8a6a'); // orilla lejana
+      for (let x = 2; x < W; x += 7) L.P(x, HORIZ - 6 - (x * 7 % 4), 4, 3, '#4f7a5a');
+      torii(L, 140, 20, '#d64a3a', '#8e2c25');
+      // pino a la izquierda
+      L.P(10, 14, 3, 36, '#5a3a2a');
+      for (const [x, y, w] of [[0, 12, 26], [3, 6, 20], [6, 1, 14]]) { L.P(x, y, w, 5, '#2f5e46'); L.P(x + 2, y, w - 4, 1, '#3f7a5a'); }
+      agua(L, '#3f7fa0', .35, t);
+      nenufares(L, t, '#4f9a5a', '#ff9fc0');
+    },
+    lluvia(L, t) {
+      cielo(L, ['#5b6680', '#7d879c', '#9aa2b2'], HORIZ);
+      montes(L, HORIZ, 20, '#6f7a92', 1.3); montes(L, HORIZ, 12, '#5d6882', 4.1);
+      L.P(0, HORIZ - 4, W, 4, '#465a52');
+      torii(L, 140, 20, '#a8453c', '#6e2a25');
+      L.P(10, 14, 3, 36, '#3e2c26');
+      for (const [x, y, w] of [[0, 12, 26], [3, 6, 20], [6, 1, 14]]) L.P(x, y, w, 5, '#2b4a3e');
+      agua(L, '#3c5266', .45, t, .6);
+      nenufares(L, t, '#3f7a52', null);
+    },
+    neon(L, t) {
+      cielo(L, ['#0b0820', '#1d1040', '#3a1a5a'], HORIZ);
+      // ciudad
+      const rnd = azar(42);
+      for (let x = 0; x < W;) {
+        const w = 8 + Math.floor(rnd() * 14), h = 14 + Math.floor(rnd() * 30), y = HORIZ - h;
+        L.P(x, y, w, h, rnd() < .5 ? '#140c2a' : '#1c1236');
+        for (let wy = y + 3; wy < HORIZ - 2; wy += 3) for (let wx = x + 2; wx < x + w - 2; wx += 3)
+          if (rnd() < .35) L.P(wx, wy, 1, 1, rnd() < .5 ? '#ffcf6a' : '#7fe8ff', Math.sin(t * .5 + wx * wy) > -.7 ? .9 : .2);
+        if (rnd() < .45) { const nc = ['#ff4fa3', '#3ff0ff', '#b46bff', '#ffd35a'][Math.floor(rnd() * 4)], sy = y + 3 + Math.floor(rnd() * 6);
+          const parp = Math.sin(t * (2 + rnd() * 3) + x) > -.85 ? 1 : .25;
+          L.P(x + 1, sy, 2, Math.min(12, h - 6), nc, parp); L.P(x - 1, sy - 1, 6, Math.min(14, h - 4), nc, .12 * parp); }
+        x += w + Math.floor(rnd() * 3);
+      }
+      // carteles grandes
+      const p1 = Math.sin(t * 3.1) > -.9 ? 1 : .3;
+      L.P(40, 18, 22, 8, '#ff4fa3', .18 * p1); L.P(42, 20, 18, 4, '#ff4fa3', p1); L.P(44, 21, 14, 2, '#ffd0e6', p1);
+      L.P(100, 12, 6, 20, '#3ff0ff', .18); L.P(101, 13, 4, 18, '#3ff0ff'); for (let k = 0; k < 4; k++) L.P(102, 15 + k * 4, 2, 2, '#0b0820');
+      L.P(0, HORIZ - 3, W, 3, '#120a24');
+      // torii de neón
+      torii(L, 140, 20, '#3ff0ff', '#bffaff', .9);
+      L.P(136, 16, 40, 16, '#3ff0ff', .06);
+      agua(L, '#120a30', .25, t, 1.2);
+      lluvia(L, t, '#9fdcff', 70, 80);
+      nenufares(L, t, '#245a5a', '#ff4fa3');
+    },
+    sakura(L, t) {
+      cielo(L, ['#bcd8f2', '#f6dcea', '#ffe8f0'], HORIZ);
+      montes(L, HORIZ, 20, '#b8b8dc', 1.3); montes(L, HORIZ, 12, '#a0a2cc', 4.1);
+      L.P(0, HORIZ - 4, W, 4, '#7a9a7a');
+      torii(L, 140, 20, '#d64a3a', '#8e2c25');
+      L.P(12, 10, 4, 40, '#5a3a3a'); L.linea(14, 22, 30, 10, '#5a3a3a');
+      for (const [x, y, r] of [[10, 8, 10], [26, 6, 9], [36, 14, 6], [2, 18, 7]]) { L.disco(x, y, r, '#f7a8c8'); L.disco(x - 2, y - 2, r - 4, '#ffd0e2'); }
+      agua(L, '#6f9fbf', .3, t);
+      nenufares(L, t, '#5aa060', '#ffffff');
+      const rnd = azar(3);
+      for (let k = 0; k < 24; k++) { const v = 6 + rnd() * 8, x = (rnd() * W + t * v * 1.5) % W, y = (rnd() * H + t * v) % H; L.P(x, y, 2, 1, '#ffc0d8'); }
+    },
+    farolillos(L, t) {
+      cielo(L, ['#0e1430', '#1c2550', '#2a3466'], HORIZ);
+      const rnd = azar(8);
+      for (let k = 0; k < 30; k++) { const x = rnd() * W, y = rnd() * 36; if (Math.sin(t + k * 3) > -.4) L.P(x, y, 1, 1, '#fff6ea'); }
+      montes(L, HORIZ, 18, '#1a2244', 1.3); L.P(0, HORIZ - 4, W, 4, '#141a30');
+      torii(L, 140, 20, '#7a2a30', '#4a1a20');
+      L.linea(0, 14, 96, 22, '#2a2a3a'); L.linea(96, 22, 192, 12, '#2a2a3a');
+      for (let k = 0; k < 9; k++) { const x = 8 + k * 21, y = (k < 5 ? 14 + k * 1.7 : 22 - (k - 4) * 2) + 1;
+        L.P(x - 3, y + 1, 7, 6, '#e8503a'); L.P(x - 2, y + 2, 5, 4, '#ff9a5a'); L.disco(x, y + 4, 6, '#ffb060', .1 + .03 * Math.sin(t * 3 + k)); }
+      agua(L, '#0e1838', .3, t);
+      nenufares(L, t, '#1f4a40', null);
+      for (let k = 0; k < 14; k++) { const r2 = azar(k + 50), x = (r2() * W + Math.sin(t * .4 + k) * 10) % W, y = 40 + r2() * 60 + Math.sin(t * .7 + k * 2) * 4;
+        if (Math.sin(t * 1.7 + k * 1.3) > 0) L.P(x, y, 1, 1, '#d8ff7a'); }
+    },
+  };
+
+  // ── la rana ───────────────────────────────────────────────────────────────────
+  function rana(L, x, y, t, est, escena) {
+    const ver = '#5fb84a', osc = '#357a2e', claro = '#b8e07a', borde = '#1d3a1a';
+    const pesca = est.tCaptura != null && est.tCaptura < 3.6 ? est.tCaptura : null;
+    const resp = Math.round(Math.sin(t * 1.6) * .5 + .5);
+    // muelle
+    L.P(0, y + 1, x + 34, 4, '#8a5a38'); L.P(0, y + 1, x + 34, 1, '#b07a4c');
+    for (let px = 4; px < x + 34; px += 10) L.P(px, y + 2, 1, 3, '#6a4228');
+    for (const px of [6, x + 2, x + 28]) L.P(px, y + 5, 3, 14, '#5a3820');
+    // cubo con los peces
+    const bx = x - 14;
+    L.P(bx, y - 8, 10, 9, '#3a2418'); L.P(bx + 1, y - 7, 8, 8, '#a8743e'); L.P(bx + 1, y - 4, 8, 1, '#6a4228'); L.P(bx + 1, y - 7, 8, 1, '#5aa0c0');
+    if (est.peces > 0) { L.P(bx + 6, y - 11, 2, 4, '#ff9a5a'); L.P(bx + 5, y - 12, 4, 1, '#ff9a5a'); }
+    // contorno + cuerpo
+    const cuerpo = [[x, y - 11, 18, 11], [x - 1, y - 17, 20, 8], [x + 1, y - 20, 6, 4], [x + 11, y - 20, 6, 4]];
+    for (const [a, b, c, d] of cuerpo) L.P(a - 1, b - 1, c + 2, d + 2, borde);
+    for (const [a, b, c, d] of cuerpo) L.P(a, b, c, d, ver);
+    L.P(x + 4, y - 9 + resp, 10, 8 - resp, claro);
+    L.P(x - 1, y - 2, 6, 2, ver); L.P(x + 13, y - 2, 6, 2, ver); L.P(x - 1, y - 1, 6, 1, osc); L.P(x + 13, y - 1, 6, 1, osc);
+    // capa de paja (lluvia) o visor (neón)
+    if (escena === 'lluvia') for (let k = 0; k < 9; k++) L.P(x - 1 + k * 2, y - 11, 1, 9, k % 2 ? '#a88a4a' : '#c8a860');
+    // ojos
+    const parp = (t % 5.3) < .14, feliz = pesca != null && pesca > 1.9;
+    for (const ox of [x + 2, x + 12]) {
+      L.P(ox, y - 19, 4, 3, '#ffffff');
+      if (feliz) { L.P(ox, y - 18, 1, 1, borde); L.P(ox + 1, y - 19, 2, 1, borde); L.P(ox + 3, y - 18, 1, 1, borde); }
+      else if (parp) L.P(ox, y - 17, 4, 1, borde);
+      else L.P(ox + 2, y - 18, 2, 2, borde);
+    }
+    if (escena === 'neon') { L.P(x + 1, y - 19, 16, 3, '#3ff0ff', .85); L.P(x + 1, y - 18, 16, 1, '#bffaff'); L.P(x - 1, y - 21, 20, 6, '#3ff0ff', .12); }
+    // boca y mofletes
+    L.P(x + 5, y - 13, 8, 1, borde); L.P(x + 4, y - 14, 1, 1, borde); L.P(x + 13, y - 14, 1, 1, borde);
+    if (feliz) L.P(x + 6, y - 12, 6, 1, '#d8507a');
+    L.P(x + 1, y - 14, 2, 1, '#ff8f9c'); L.P(x + 15, y - 14, 2, 1, '#ff8f9c');
+    // sombrero de paja (kasa)
+    const hc = escena === 'neon' ? '#5a4a6a' : '#e6c27a', hs = escena === 'neon' ? '#3a2e48' : '#b08a4a';
+    for (let k = 0; k < 6; k++) L.P(x + 9 - (k * 2 + 1) - 2, y - 22 - (5 - k), (k * 2 + 1) * 2 + 4, 1, hc);
+    L.P(x - 5, y - 22, 28, 2, hs); L.P(x - 5, y - 22, 28, 1, hc);
+    if (escena === 'neon') L.P(x - 5, y - 21, 28, 1, '#ff4fa3');
+    L.P(x + 8, y - 28, 2, 1, hs);
+    // brazo y caña
+    const tirón = pesca != null && pesca < 1.9 ? Math.sin(pesca * 9) * 2 + 3 : 0;
+    L.P(x + 16, y - 9, 4, 3, ver); L.P(x + 16, y - 9, 4, 1, osc);
+    const tx = x + 48, ty = y - 32 + tirón;
+    L.linea(x + 18, y - 8, tx, ty, '#6a4228'); L.linea(x + 18, y - 7, x + 28, y - 13, '#4a2a18');
+    // sedal y flotador
+    const fx = x + 62, hundido = pesca != null && pesca < 1.2;
+    const fy = HORIZ + 26 + Math.round(Math.sin(t * 2.1) * .8) + (hundido ? 2 : 0);
+    const brilla = escena === 'neon' ? '#ff4fa3' : '#e8e8e8';
+    L.linea(tx, ty, fx, fy - 2, brilla, escena === 'neon' ? .9 : .55);
+    if (!hundido) { L.P(fx - 1, fy - 2, 3, 2, '#ffffff'); L.P(fx - 1, fy, 3, 2, '#e04a3a'); }
+    const ph = (t * .45) % 1; L.anillo(fx, fy + 2, 2 + ph * 7, 1 + ph * 2, '#ffffff', .35 * (1 - ph));
+    if (hundido) for (let k = 0; k < 3; k++) L.anillo(fx, fy, 2 + k * 2 + pesca * 4, 1 + k * .6, '#ffffff', .5);
+    // el pez saltando hasta el cubo
+    if (pesca != null && pesca >= 1.2 && pesca < 2.4) {
+      const f = (pesca - 1.2) / 1.2, px = fx + (bx + 4 - fx) * f, py = fy - Math.sin(f * Math.PI) * 44 + (y - 10 - fy) * f;
+      L.P(px - 3, py, 6, 3, '#ff9a5a'); L.P(px + 3, py - 1, 2, 5, '#ff7a3a'); L.P(px - 2, py, 1, 1, borde);
+      for (let k = 0; k < 4; k++) L.P(px - 6 - k * 3, py + 2 + k, 1, 1, '#bfe8ff', .7);
+    }
+    if (pesca != null && pesca >= 2.3 && pesca < 3.4) {
+      const f = (pesca - 2.3) / 1.1;
+      for (let k = 0; k < 6; k++) { const an = k / 6 * Math.PI * 2; L.P(bx + 4 + Math.cos(an) * (4 + f * 8), y - 12 + Math.sin(an) * (3 + f * 6), 1, 1, '#ffd75e', 1 - f); }
+    }
+  }
+
+  // ── marcador: título y contador ──────────────────────────────────────────────────
+  function marcador(L, est, t, escena) {
+    const tc = est.tCancion || 0, ent = Math.min(1, tc / .6);
+    const tit = '♪ ' + est.titulo, w = anchoTexto(tit) + 8;
+    const y = Math.round(-14 + 18 * ent);
+    const fondo = escena === 'neon' ? '#140a28' : '#1b1328';
+    L.P(3, y, w, 12, fondo, .62); L.P(3, y + 11, w, 1, escena === 'neon' ? '#ff4fa3' : '#e6c27a', .8);
+    texto(L, tit, 7, y + 2, '#fff6ea');
+    // contador de peces
+    const peces = est.tCaptura != null && est.tCaptura < 2.4 ? est.peces - 1 : est.peces;
+    const num = '× ' + peces, wn = anchoTexto(num) + 18, xn = W - 3 - wn;
+    const salta = est.tCaptura != null && est.tCaptura >= 2.4 && est.tCaptura < 2.9 ? -1 : 0;
+    L.P(xn, 4, wn, 12, fondo, .62);
+    L.P(xn + 4, 8 + salta, 7, 4, '#ff9a5a'); L.P(xn + 11, 7 + salta, 2, 6, '#ff7a3a'); L.P(xn + 5, 9 + salta, 1, 1, '#1b1328');
+    texto(L, num, xn + 15, 6 + salta, salta ? '#ffd75e' : '#fff6ea');
+  }
+
+  function dibujarFondoYRana(L, escena, est, t) {
+    (ESCENAS[escena] || ESCENAS.estanque)(L, t);
+    rana(L, 60, 70, t, est, escena);
+    if (escena === 'lluvia') lluvia(L, t, '#d8e4f0', 90, 70);
+  }
+
+  function dibujar(L, est, t) {
+    dibujarFondoYRana(L, est.escena, est, t);
+    if (est.mezcla && est.mezcla.f > 0) {
+      // transición con tramado: la otra escena aparece píxel a píxel
+      const L2 = new Lienzo(); dibujarFondoYRana(L2, est.mezcla.escena, est, t);
+      const f = est.mezcla.f;
+      for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (f > BAYER[(y % 4) * 4 + (x % 4)]) { const k = (y * W + x) * 4; L.px[k] = L2.px[k]; L.px[k + 1] = L2.px[k + 1]; L.px[k + 2] = L2.px[k + 2]; }
+      marcador(L, est, t, f > .5 ? est.mezcla.escena : est.escena);
+    } else marcador(L, est, t, est.escena);
+  }
+
+  const api = { Lienzo, dibujar, W, H, ESCENAS: Object.keys(ESCENAS), texto, anchoTexto };
+  if (typeof module !== 'undefined') module.exports = api; else raiz.Rana = api;
+})(this);

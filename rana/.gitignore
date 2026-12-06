@@ -1,0 +1,5 @@
+salida/
+musica/salida/**/*.wav
+escucha/*.mp4
+escucha/*.mp3
+*.raw
