@@ -2,8 +2,8 @@
 // Dibuja en un búfer RGBA propio: funciona en Node (vídeo) y en el navegador (página).
 //
 //   const L = new Lienzo();  dibujar(L, estado, t);  L.px  → Uint8ClampedArray RGBA
-//   estado = { escena: 'estanque'|'lluvia'|'neon'|'sakura'|'farolillos',
-//              titulo, peces, tCancion (s desde que empezó), tCaptura (s desde la última captura o null),
+//   estado = { escena, titulo, peces, ultimoPez, basura: [tipos], captura: { tipo, t } | null, tBarco,
+//              tCancion (s desde que empezó la canción),
 //              mezcla: { escena, f } (transición opcional a otra escena, f de 0 a 1) }
 (function (raiz) {
   'use strict';
@@ -243,46 +243,114 @@
     },
   };
 
+  // ── capturas: peces y basura ─────────────────────────────────────────────────
+  // est.captura = { tipo, t }  (t = segundos desde que picó)
+  //   0–1,2 el flotador se hunde · 1,2–2,4 la pieza vuela · 1,4–4,4 cartel · peces: alegría · basura: tristeza
+  const PIEZAS = {
+    naranja: { pez: 1, c: '#ff9a5a', a: '#ff7a3a', n: 'Pez naranja' },
+    azul:    { pez: 1, c: '#5ab0ff', a: '#3a7fd0', n: 'Pez azul' },
+    plata:   { pez: 1, c: '#d8dce8', a: '#9aa2b8', n: 'Pez plata' },
+    rosa:    { pez: 1, c: '#ff9fc0', a: '#e0608a', n: 'Pez rosa' },
+    koi:     { pez: 1, c: '#ffd75e', a: '#ff8a3a', n: '¡Koi dorado!', raro: 1 },
+    bota:    { n: 'Una bota vieja...' },
+    lata:    { n: 'Una lata...' },
+    rueda:   { n: 'Una rueda...' },
+    chip:    { n: 'Un chip roto...' },
+  };
+  function pieza(L, tipo, px, py, borde) {
+    const p = PIEZAS[tipo];
+    if (p.pez) {
+      const g = p.raro ? 1 : 0;
+      L.P(px - 3 - g, py - g, 7 + g * 2, 3 + g, p.c); L.P(px + 4 + g, py - 1 - g, 2, 5 + g * 2, p.a); L.P(px - 2 - g, py, 1, 1, borde);
+      if (p.raro) { L.P(px - 1, py - 1, 2, 1, '#ff8a3a'); L.P(px + 2, py + 1, 2, 1, '#ffffff'); }
+    } else if (tipo === 'bota') { L.P(px - 1, py - 4, 4, 6, '#6a4a3a'); L.P(px - 1, py + 1, 7, 2, '#6a4a3a'); L.P(px - 1, py + 2, 7, 1, '#3a2a20'); }
+    else if (tipo === 'lata') { L.P(px - 2, py - 3, 4, 6, '#b8bcc8'); L.P(px - 2, py - 1, 4, 2, '#d64a3a'); L.P(px - 2, py - 3, 4, 1, '#ffffff'); }
+    else if (tipo === 'rueda') { L.anillo(px, py, 3, 3, '#2a2a30'); L.anillo(px, py, 2, 2, '#3a3a44'); L.P(px, py, 1, 1, '#8a8a96'); }
+    else if (tipo === 'chip') { L.P(px - 3, py - 2, 6, 5, '#2a6a4a'); for (let k = 0; k < 3; k++) { L.P(px - 4, py - 1 + k * 2 - 1, 1, 1, '#d8c060'); L.P(px + 3, py - 1 + k * 2 - 1, 1, 1, '#d8c060'); } L.P(px - 1, py - 1, 2, 2, '#3ff0ff'); }
+  }
+
+  // ── el barquito que pasa ─────────────────────────────────────────────────────────
+  const DUR_BARCO = 18;
+  function barcoX(tb) { return W + 24 - (W + 60) * (tb / DUR_BARCO); }
+  function barco(L, tb, t, escena) {
+    if (tb == null || tb < 0 || tb > DUR_BARCO) return;
+    const x = Math.round(barcoX(tb)), y = HORIZ + 7 + Math.round(Math.sin(t * 1.8) * .5);
+    const neon = escena === 'neon', casco = neon ? '#2a2a44' : '#7a4a2a', borde = neon ? '#ff4fa3' : '#4a2a18';
+    // reflejo y estela
+    L.P(x - 9, y + 4, 22, 2, '#000000', .18);
+    for (let k = 0; k < 4; k++) L.P(x + 14 + k * 4, y + 3 + (k % 2), 3, 1, '#ffffff', .25 - k * .05);
+    // casco
+    L.P(x - 10, y, 22, 3, casco); L.P(x - 8, y + 3, 18, 1, casco); L.P(x - 10, y, 22, 1, borde);
+    if (neon) L.P(x - 9, y + 4, 20, 1, '#3ff0ff', .8);
+    // barquero: patito con sombrero de paja, que rema y saluda
+    const saluda = x < 140 && x > 30;
+    const bx = x - 1, by = y - 7;
+    L.P(bx, by, 6, 6, '#fff6ea'); L.P(bx + 5, by + 2, 3, 2, '#ffb03b'); L.P(bx + 3, by + 1, 1, 1, '#1b1328');
+    L.P(bx - 2, by - 2, 10, 1, neon ? '#5a4a6a' : '#e6c27a'); L.P(bx, by - 3, 6, 1, neon ? '#5a4a6a' : '#e6c27a'); L.P(bx + 2, by - 4, 2, 1, neon ? '#5a4a6a' : '#e6c27a');
+    if (saluda) { const ar = Math.sin(t * 9) > 0 ? -1 : 0; L.P(bx - 3, by + 1 + ar, 2, 2, '#fff6ea'); L.P(bx - 4, by - 1 + ar, 2, 2, '#fff6ea'); }
+    else L.linea(bx + 7, by + 3, bx + 13, y + 5, '#6a4228'); // remo
+    if (escena === 'farolillos' || neon) { L.P(x + 8, y - 8, 1, 8, '#4a3a2a'); L.P(x + 7, y - 11, 3, 3, neon ? '#3ff0ff' : '#ff9a5a'); L.disco(x + 8, y - 10, 4, neon ? '#3ff0ff' : '#ffb060', .15); }
+  }
+
   // ── la rana ───────────────────────────────────────────────────────────────────
   function rana(L, x, y, t, est, escena) {
     const ver = '#5fb84a', osc = '#357a2e', claro = '#b8e07a', borde = '#1d3a1a';
-    const pesca = est.tCaptura != null && est.tCaptura < 3.6 ? est.tCaptura : null;
+    const cap = est.captura && est.captura.t < 5.2 ? est.captura : null;
+    const pesca = cap ? cap.t : null, P0 = cap ? PIEZAS[cap.tipo] : null;
     const resp = Math.round(Math.sin(t * 1.6) * .5 + .5);
     // muelle
     L.P(0, y + 1, x + 34, 4, '#8a5a38'); L.P(0, y + 1, x + 34, 1, '#b07a4c');
     for (let px = 4; px < x + 34; px += 10) L.P(px, y + 2, 1, 3, '#6a4228');
     for (const px of [6, x + 2, x + 28]) L.P(px, y + 5, 3, 14, '#5a3820');
+    // montoncito de basura (lo que ha ido sacando)
+    const bas = (est.basura || []).slice(-3);
+    bas.forEach((tp, k) => pieza(L, tp, x - 26 + k * 5, y - 2 - (k % 2), borde));
     // cubo con los peces
     const bx = x - 14;
     L.P(bx, y - 8, 10, 9, '#3a2418'); L.P(bx + 1, y - 7, 8, 8, '#a8743e'); L.P(bx + 1, y - 4, 8, 1, '#6a4228'); L.P(bx + 1, y - 7, 8, 1, '#5aa0c0');
-    if (est.peces > 0) { L.P(bx + 6, y - 11, 2, 4, '#ff9a5a'); L.P(bx + 5, y - 12, 4, 1, '#ff9a5a'); }
+    if (est.peces > 0) { const u = PIEZAS[est.ultimoPez || 'naranja']; L.P(bx + 6, y - 11, 2, 4, u.c); L.P(bx + 5, y - 12, 4, 1, u.a); }
     // contorno + cuerpo
     const cuerpo = [[x, y - 11, 18, 11], [x - 1, y - 17, 20, 8], [x + 1, y - 20, 6, 4], [x + 11, y - 20, 6, 4]];
     for (const [a, b, c, d] of cuerpo) L.P(a - 1, b - 1, c + 2, d + 2, borde);
     for (const [a, b, c, d] of cuerpo) L.P(a, b, c, d, ver);
     L.P(x + 4, y - 9 + resp, 10, 8 - resp, claro);
     L.P(x - 1, y - 2, 6, 2, ver); L.P(x + 13, y - 2, 6, 2, ver); L.P(x - 1, y - 1, 6, 1, osc); L.P(x + 13, y - 1, 6, 1, osc);
-    // capa de paja (lluvia) o visor (neón)
     if (escena === 'lluvia') for (let k = 0; k < 9; k++) L.P(x - 1 + k * 2, y - 11, 1, 9, k % 2 ? '#a88a4a' : '#c8a860');
-    // ojos
-    const parp = (t % 5.3) < .14, feliz = pesca != null && pesca > 1.9;
+    // ánimo
+    const feliz = P0 && P0.pez && pesca > 1.9 && pesca < 3.8;
+    const triste = P0 && !P0.pez && pesca > 2.2;
+    const asombro = P0 && pesca < 1.2;
+    const parp = (t % 5.3) < .14;
     for (const ox of [x + 2, x + 12]) {
       L.P(ox, y - 19, 4, 3, '#ffffff');
       if (feliz) { L.P(ox, y - 18, 1, 1, borde); L.P(ox + 1, y - 19, 2, 1, borde); L.P(ox + 3, y - 18, 1, 1, borde); }
+      else if (triste) { L.P(ox, y - 19, 4, 1, ver); L.P(ox + 1, y - 17, 2, 1, borde); L.P(ox + (ox > x + 5 ? 0 : 3), y - 19, 1, 2, ver); }
       else if (parp) L.P(ox, y - 17, 4, 1, borde);
+      else if (asombro) L.P(ox + 1, y - 18, 2, 2, borde);
       else L.P(ox + 2, y - 18, 2, 2, borde);
     }
     if (escena === 'neon') { L.P(x + 1, y - 19, 16, 3, '#3ff0ff', .85); L.P(x + 1, y - 18, 16, 1, '#bffaff'); L.P(x - 1, y - 21, 20, 6, '#3ff0ff', .12); }
     // boca y mofletes
-    L.P(x + 5, y - 13, 8, 1, borde); L.P(x + 4, y - 14, 1, 1, borde); L.P(x + 13, y - 14, 1, 1, borde);
+    if (triste) { L.P(x + 6, y - 14, 6, 1, borde); L.P(x + 5, y - 13, 1, 1, borde); L.P(x + 12, y - 13, 1, 1, borde);
+      const lg = ((pesca - 2.2) * 6) % 5; L.P(x + 3, y - 16 + lg, 1, 2, '#7fd0ff'); }
+    else { L.P(x + 5, y - 13, 8, 1, borde); L.P(x + 4, y - 14, 1, 1, borde); L.P(x + 13, y - 14, 1, 1, borde); }
     if (feliz) L.P(x + 6, y - 12, 6, 1, '#d8507a');
+    if (asombro) L.P(x + 8, y - 13, 2, 2, borde);
     L.P(x + 1, y - 14, 2, 1, '#ff8f9c'); L.P(x + 15, y - 14, 2, 1, '#ff8f9c');
     // sombrero de paja (kasa)
     const hc = escena === 'neon' ? '#5a4a6a' : '#e6c27a', hs = escena === 'neon' ? '#3a2e48' : '#b08a4a';
-    for (let k = 0; k < 6; k++) L.P(x + 9 - (k * 2 + 1) - 2, y - 22 - (5 - k), (k * 2 + 1) * 2 + 4, 1, hc);
-    L.P(x - 5, y - 22, 28, 2, hs); L.P(x - 5, y - 22, 28, 1, hc);
-    if (escena === 'neon') L.P(x - 5, y - 21, 28, 1, '#ff4fa3');
-    L.P(x + 8, y - 28, 2, 1, hs);
+    const caido = triste ? 1 : 0;
+    for (let k = 0; k < 6; k++) L.P(x + 9 - (k * 2 + 1) - 2, y - 22 - (5 - k) + caido, (k * 2 + 1) * 2 + 4, 1, hc);
+    L.P(x - 5, y - 22 + caido, 28, 2, hs); L.P(x - 5, y - 22 + caido, 28, 1, hc);
+    if (escena === 'neon') L.P(x - 5, y - 21 + caido, 28, 1, '#ff4fa3');
+    // nubecita de pena
+    if (triste) for (let k = 0; k < 3; k++) L.P(x + 3 + k * 5, y - 33 + ((t * 4 + k) % 2 > 1 ? 1 : 0), 1, 3, '#7fa8ff', .8);
+    // saluda al barquito con la mano libre
+    const tb = est.tBarco, bxb = tb != null && tb >= 0 && tb <= DUR_BARCO ? barcoX(tb) : null;
+    if (bxb != null && bxb < 150 && bxb > 40 && !cap) {
+      const ar = Math.sin(t * 8) > 0 ? 1 : 0;
+      L.P(x - 4, y - 14, 3, 4, borde); L.P(x - 3, y - 15 - ar, 2, 4, ver); L.P(x - 4 - ar, y - 18 - ar, 3, 3, ver);
+    }
     // brazo y caña
     const tirón = pesca != null && pesca < 1.9 ? Math.sin(pesca * 9) * 2 + 3 : 0;
     L.P(x + 16, y - 9, 4, 3, ver); L.P(x + 16, y - 9, 4, 1, osc);
@@ -291,20 +359,26 @@
     // sedal y flotador
     const fx = x + 62, hundido = pesca != null && pesca < 1.2;
     const fy = HORIZ + 26 + Math.round(Math.sin(t * 2.1) * .8) + (hundido ? 2 : 0);
-    const brilla = escena === 'neon' ? '#ff4fa3' : '#e8e8e8';
-    L.linea(tx, ty, fx, fy - 2, brilla, escena === 'neon' ? .9 : .55);
+    L.linea(tx, ty, fx, fy - 2, escena === 'neon' ? '#ff4fa3' : '#e8e8e8', escena === 'neon' ? .9 : .55);
     if (!hundido) { L.P(fx - 1, fy - 2, 3, 2, '#ffffff'); L.P(fx - 1, fy, 3, 2, '#e04a3a'); }
     const ph = (t * .45) % 1; L.anillo(fx, fy + 2, 2 + ph * 7, 1 + ph * 2, '#ffffff', .35 * (1 - ph));
     if (hundido) for (let k = 0; k < 3; k++) L.anillo(fx, fy, 2 + k * 2 + pesca * 4, 1 + k * .6, '#ffffff', .5);
-    // el pez saltando hasta el cubo
-    if (pesca != null && pesca >= 1.2 && pesca < 2.4) {
-      const f = (pesca - 1.2) / 1.2, px = fx + (bx + 4 - fx) * f, py = fy - Math.sin(f * Math.PI) * 44 + (y - 10 - fy) * f;
-      L.P(px - 3, py, 6, 3, '#ff9a5a'); L.P(px + 3, py - 1, 2, 5, '#ff7a3a'); L.P(px - 2, py, 1, 1, borde);
-      for (let k = 0; k < 4; k++) L.P(px - 6 - k * 3, py + 2 + k, 1, 1, '#bfe8ff', .7);
+    // la pieza vuela: los peces al cubo, la basura al montón
+    if (cap && pesca >= 1.2 && pesca < 2.4) {
+      const dx = P0.pez ? bx + 4 : x - 26 + Math.min(2, bas.length) * 5;
+      const f = (pesca - 1.2) / 1.2, px = fx + (dx - fx) * f, py = fy - Math.sin(f * Math.PI) * 44 + (y - 10 - fy) * f;
+      pieza(L, cap.tipo, px, py, borde);
+      for (let k = 0; k < 4; k++) L.P(px + 6 + k * 3, py + 2 + k, 1, 1, '#bfe8ff', .7);
     }
-    if (pesca != null && pesca >= 2.3 && pesca < 3.4) {
-      const f = (pesca - 2.3) / 1.1;
-      for (let k = 0; k < 6; k++) { const an = k / 6 * Math.PI * 2; L.P(bx + 4 + Math.cos(an) * (4 + f * 8), y - 12 + Math.sin(an) * (3 + f * 6), 1, 1, '#ffd75e', 1 - f); }
+    if (cap && P0.pez && pesca >= 2.3 && pesca < 3.4) {
+      const f = (pesca - 2.3) / 1.1, col = P0.raro ? '#ffffff' : '#ffd75e', n = P0.raro ? 10 : 6;
+      for (let k = 0; k < n; k++) { const an = k / n * Math.PI * 2; L.P(bx + 4 + Math.cos(an) * (4 + f * 10), y - 12 + Math.sin(an) * (3 + f * 7), 1, 1, col, 1 - f); }
+    }
+    // cartel con lo que ha pescado
+    if (cap && pesca >= 1.4 && pesca < 4.4) {
+      const s = P0.n, w = anchoTexto(s) + 6, cx = Math.max(2, Math.min(W - w - 2, x + 9 - w / 2)), cy = y - 46 + Math.round(Math.min(1, (pesca - 1.4) * 4) * 2);
+      L.P(cx, cy, w, 11, P0.raro ? '#5a3a00' : '#1b1328', .75);
+      texto(L, s, cx + 3, cy + 2, P0.raro ? '#ffd75e' : P0.pez ? '#fff6ea' : '#a8c0ff');
     }
   }
 
@@ -316,17 +390,20 @@
     const fondo = escena === 'neon' ? '#140a28' : '#1b1328';
     L.P(3, y, w, 12, fondo, .62); L.P(3, y + 11, w, 1, escena === 'neon' ? '#ff4fa3' : '#e6c27a', .8);
     texto(L, tit, 7, y + 2, '#fff6ea');
-    // contador de peces
-    const peces = est.tCaptura != null && est.tCaptura < 2.4 ? est.peces - 1 : est.peces;
+    // contador de peces: sube cuando el pez cae en el cubo
+    const cap = est.captura, esPez = cap && PIEZAS[cap.tipo].pez;
+    const peces = esPez && cap.t < 2.4 ? est.peces - 1 : est.peces;
     const num = '× ' + peces, wn = anchoTexto(num) + 18, xn = W - 3 - wn;
-    const salta = est.tCaptura != null && est.tCaptura >= 2.4 && est.tCaptura < 2.9 ? -1 : 0;
+    const salta = esPez && cap.t >= 2.4 && cap.t < 2.9 ? -1 : 0;
+    const u = PIEZAS[(esPez && cap.t < 2.4 ? est.penultimoPez : est.ultimoPez) || 'naranja'];
     L.P(xn, 4, wn, 12, fondo, .62);
-    L.P(xn + 4, 8 + salta, 7, 4, '#ff9a5a'); L.P(xn + 11, 7 + salta, 2, 6, '#ff7a3a'); L.P(xn + 5, 9 + salta, 1, 1, '#1b1328');
+    L.P(xn + 4, 8 + salta, 7, 4, u.c); L.P(xn + 11, 7 + salta, 2, 6, u.a); L.P(xn + 5, 9 + salta, 1, 1, '#1b1328');
     texto(L, num, xn + 15, 6 + salta, salta ? '#ffd75e' : '#fff6ea');
   }
 
   function dibujarFondoYRana(L, escena, est, t) {
     (ESCENAS[escena] || ESCENAS.estanque)(L, t);
+    barco(L, est.tBarco, t, escena);
     rana(L, 60, 70, t, est, escena);
     if (escena === 'lluvia') lluvia(L, t, '#d8e4f0', 90, 70);
   }
@@ -342,6 +419,6 @@
     } else marcador(L, est, t, est.escena);
   }
 
-  const api = { Lienzo, dibujar, W, H, ESCENAS: Object.keys(ESCENAS), texto, anchoTexto };
+  const api = { Lienzo, dibujar, W, H, ESCENAS: Object.keys(ESCENAS), texto, anchoTexto, PIEZAS, DUR_BARCO };
   if (typeof module !== 'undefined') module.exports = api; else raiz.Rana = api;
 })(this);

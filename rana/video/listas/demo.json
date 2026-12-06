@@ -1,2 +1,3 @@
-{ "salida": "demo", "fps": 15, "cruce": 4,
-  "pistas": [ { "id": "primerPez", "desde": 0, "hasta": 52 }, { "id": "charcaNeon", "desde": 0, "hasta": 50 } ] }
+{ "salida": "demo", "fps": 15, "cruce": 4, "barcos": "todos",
+  "capturas": ["azul", "bota", "koi", "lata"],
+  "pistas": [ { "id": "primerPez", "desde": 0, "hasta": 62 }, { "id": "charcaNeon", "desde": 0, "hasta": 60 } ] }
