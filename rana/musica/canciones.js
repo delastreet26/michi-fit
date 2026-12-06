@@ -174,6 +174,68 @@ const CANCIONES = {
   },
 };
 
+// ── Favoritas de la tercera tanda (ganchos3.js) como temas completos ─────────────
+// La parte A es la del gancho votado; aquí se añaden intro, parte B, final y forma.
+const { GANCHOS3 } = require('./ganchos3');
+const GUITARRA_PAUSA = { inst: 'guitarraBrillante', vel: .6 };
+const FORMA_4 = (pausa, inicio = ['A', { s: 'A', terceras: 1 }]) => ['intro', ...inicio, 'B', { s: 'A', contra: 1 },
+  { s: 'B', terceras: 1, parada: 1 }, { s: 'A', lead: pausa, bateria: 0 }, { s: 'A', terceras: 1, contra: 1 }, 'fin'];
+function completar(id, { intro, B, Bac, fin, finAc, forma, rit = .3 }) {
+  const g = GANCHOS3[id];
+  CANCIONES[id] = Object.assign({}, g, { gancho: undefined, forma, secciones: {
+    intro: { acordes: intro, bateria: 0, lead: 0 },
+    A: g.secciones.A,
+    B: { melodia: B, acordes: Bac },
+    fin: { melodia: fin, acordes: finAc, rit, final: 1 },
+  } });
+}
+// B: sube por el IV con notas largas hasta el re agudo y baja tranquila
+completar('rocio', { intro: ['Imaj9', 'IVmaj9'],
+  B: '9 - - - 7 - 5 - | 6 - - - 4 - - - | 7 - - - 8 - 9 - | 11 - - - 9 - - - |' +
+     '10 - - - 9 - 7 - | 8 - - - 6 - 4 - | 5 - 4 3 2 - 1 - | 1 - - - _ _ _ _',
+  Bac: ['IVmaj7', 'iii7', 'vi9', 'Imaj9', 'IVmaj9', 'iii7', 'ii9', 'V7sus4'],
+  fin: '1 - - - 0 - - - | 0 - - - - - - -', finAc: ['iv6', 'Imaj9'], forma: FORMA_4(GUITARRA_PAUSA) });
+// B (6/8): baja desde el fa♯ agudo y pasa por un do mayor prestado
+completar('festival', { intro: ['Imaj7', 'IVmaj7'],
+  B: '9 - - 8 - 7 | 5 - - 4 - 5 | 9 - - 8 - 7 | 6 - - - - - |' +
+     '7 - - 8 - 9 | 10 - - 8 - 7 | 5 - - 4 - 3 | 4 - - - - -',
+  Bac: ['vi9', 'IVmaj7', 'vi9', 'iii7', 'IVmaj9', 'bVIImaj7', 'ii9', 'V7sus4'],
+  fin: '1 - 2 1 - 0 | 0 - - - - - | 0 - - - - -', finAc: ['V7sus4', 'Imaj9', 'Imaj9'], rit: .35,
+  forma: ['intro', 'A', { s: 'A', terceras: 1 }, 'B', { s: 'A', contra: 1 }, { s: 'B', terceras: 1 },
+    { s: 'A', contra: 1, parada: 1 }, { s: 'A', lead: GUITARRA_PAUSA, bateria: 0 }, { s: 'A', bateria: 0, oct: 1 },
+    'B', { s: 'A', terceras: 1 }, { s: 'A', terceras: 1, contra: 1 }, 'fin'] });
+// B: el gato se estira; sol mayor prestado y notas largas
+completar('gato', { intro: ['i9', 'IV9'],
+  B: '7 - - - 4 - - - | 6 - - - 5 - - - | 7 - - - 9 - 11 - | 10 - - - - - _ _ |' +
+     '9 - - - 8 - 6 - | 7 - - - 5 - 4 - | 6 - 4 - 3 - 1 - | 0 - - - _ _ _ _',
+  Bac: ['bVImaj7', 'bVIImaj7', 'bVImaj7', 'IV9', 'bIIImaj7', 'IV9', 'v9', 'V7sus4'],
+  fin: '2 - 1 - 0 - - - | 0 - - - - - - -', finAc: ['IV9', 'i9'], forma: FORMA_4(GUITARRA_PAUSA) });
+// B: la cometa sube (escala «yo») hasta el la agudo y vuelve planeando
+completar('cometa', { intro: ['i9', 'IV9'],
+  B: '8 - - - 7 - 4 - | 5 - - - 4 - 3 - | 8 - - - 10 - 11 - | 10 - - - - - _ _ |' +
+     '11 - - - 10 - 8 - | 7 - - - 5 - 4 - | 3 - 4 - 7 - 4 - | 1 - - - _ _ _ _',
+  Bac: ['bIIImaj7', 'IV9', 'bIIImaj7', 'bVIImaj9', 'i9', 'IV9', 'v11', 'V7sus4'],
+  fin: '1 - 3 - 0 - - - | 0 - - - - - - -', finAc: ['bVIImaj9', 'i9'], forma: FORMA_4({ inst: 'koto', vel: .9 }) });
+// B: se abre a la♭ mayor (las luces de la calle) y vuelve por el iv
+completar('recreativos', { intro: ['i9', 'bVImaj7'],
+  B: '9 - - - 8 - 6 - | 8 - - - 7 - 4 - | 7 - - - 9 - 11 - | 10 - - - - - _ _ |' +
+     '10 - - - 9 - 7 - | 8 - - - 6 - 4 - | 5 - 4 2 0 - 2 - | 1 - - - 4 - - -',
+  Bac: ['bIIImaj7', 'bVII6', 'bVImaj7', 'bIIImaj7', 'iv9', 'i9', 'bVImaj7', 'V7'],
+  fin: '2 - 1 - 0 - - - | 0 - - - - - - -', finAc: ['bVImaj7', 'i9'], forma: FORMA_4({ inst: 'koto', vel: .9 }) });
+// B: más cantada, con un si7 de paso que empuja hacia el final de la frase
+completar('huerto', { intro: ['Imaj7', 'IVmaj7'],
+  B: '5 - - - 3 - 2 - | 1 - - - 2 - 4 - | 7 - - - 6 - 4 - | 4 - - - _ _ 7 8 |' +
+     '9 - - - 8 - 7 - | 8 - - - 5 - - - | 8 - - - 5 - 4 - | 3 - - - _ _ _ _',
+  Bac: ['IVmaj7', 'iii7', 'vi9', 'Imaj7', 'IVmaj9', 'II7', 'V13', 'V7sus4'],
+  fin: '2 - 1 - 0 - - - | 0 - - - - - - -', finAc: ['IVmaj7', 'Imaj9'],
+  forma: FORMA_4(GUITARRA_PAUSA, [{ s: 'A', contra: 1 }, { s: 'A', terceras: 1, contra: 1 }]) });
+// B: si♭ mayor, ritmo distinto al tema (empieza a contratiempo), como mirar por la ventanilla
+completar('tren', { intro: ['i9', 'bVImaj7#11'],
+  B: '7 - 8 9 - - 8 7 | 8 - - - _ _ 6 7 | 9 - 8 7 - - 9 11 | 10 - - - - - _ _ |' +
+     '10 - 9 7 - - 5 4 | 6 - - - 4 - 2 - | 3 - 4 5 4 - 2 - | 1 - - - 4 - - -',
+  Bac: ['bIIImaj7', 'bVII13', 'bVImaj7', 'bIIImaj7', 'iv9', 'i9', 'bVImaj7', 'V7'],
+  fin: '2 - 1 - 0 - - - | 0 - - - - - - -', finAc: ['iv9', 'i9'], forma: FORMA_4(GUITARRA_PAUSA) });
+
 // ── Versiones de noche ──────────────────────────────────────────────────────
 // Para cada tema completo hay una «Night Version»: un 8 % más lenta (mínimo 64 bpm), batería de escobillas,
 // sonido más apagado y con más reverb, y en una charca nocturna. En el vídeo van en la segunda
@@ -205,6 +267,5 @@ for (const [id, c] of Object.entries(CANCIONES)) c.id = id;
 // ideas del laboratorio de ganchos: se pueden renderizar igual que un tema (node render.js pista musgo)
 const { GANCHOS } = require('./ganchos');
 const { GANCHOS2 } = require('./ganchos2');
-const { GANCHOS3 } = require('./ganchos3');
 for (const [id, g] of Object.entries({ ...GANCHOS, ...GANCHOS2, ...GANCHOS3 })) if (!CANCIONES[id]) CANCIONES[id] = g;
 module.exports = { CANCIONES, GANCHOS, GANCHOS2, GANCHOS3 };
