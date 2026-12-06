@@ -53,6 +53,78 @@ const CANCIONES = {
     forma: ['intro', 'A', { s: 'A', terceras: 1 }, 'B', { s: 'A', lead: 'shaku', contra: 1 },
       { s: 'B', terceras: 1 }, { s: 'A', lead: 'koto', bateria: 0 }, { s: 'A', contra: 1 }, 'B', 'fin'],
   },
+  // ─────────────────────────────────────────────────────────────────────────
+  // Favoritas del laboratorio de ganchos (ganchos.js), ya como temas completos.
+  // Forma común: intro apagada · A · A con 2ª voz · B · A sin batería (otro instrumento) · B · A con todo · cierre
+  libreria: {
+    titulo: 'Rainy Bookshop', tituloEs: 'Librería con lluvia', escena: 'lluvia', variante: 'estanqueLluvia',
+    tonica: 58, escala: 'MAY', compas: '4/4', bpm: 70, registro: 70,
+    variantes: { estanqueLluvia: { lead: { inst: 'flauta', vel: .3 } } },
+    secciones: {
+      intro: { acordes: ['IVmaj9', 'iii7'], bateria: 0, lead: 0 },
+      A: {
+        melodia: '4 - 5 4 2 - 1 2 | 1 - - - _ _ 0 1 | 2 - 4 - 5 - 6 - | 7 - - - 6 5 4 - |' +
+                 '4 - 5 4 2 - 1 2 | 1 - - - _ _ 2 3 | 4 - 7 6 5 - 4 - | 2 - - - _ _ _ _',
+        acordes: ['IVmaj9', 'iii7', 'vi9', 'V7sus4', 'IVmaj9', 'iii7', 'ii9', 'Imaj7'],
+      },
+      // B: ii-V-I clásico, más aguda y con notas largas; sube hasta el fa agudo en el 7.º compás
+      B: {
+        melodia: '9 - - - 8 - 7 - | 8 - - - _ _ 6 7 | 8 - 9 - 8 7 6 - | 4 - - - _ _ 5 6 |' +
+                 '9 - - - 8 - 7 - | 8 - - - 10 - 9 - | 11 - - - 9 - 8 - | 7 - - - _ _ _ _',
+        acordes: ['ii9', 'V13', 'Imaj9', 'vi9', 'ii9', 'V13', 'iii7', 'V7sus4'],
+      },
+      fin: { melodia: '4 - 2 - 1 - 0 - | 0 - - - - - - -', acordes: ['ii9', 'Imaj9'], rit: .3, final: 1 },
+    },
+    forma: ['intro', 'A', { s: 'A', terceras: 1 }, 'B', { s: 'A', lead: { inst: 'rhodes', vel: .22 }, bateria: 0 },
+      { s: 'B', contra: 1 }, { s: 'A', terceras: 1, contra: 1 }, 'fin'],
+  },
+
+  estrellas: {
+    titulo: 'Starlit Shrine', tituloEs: 'Santuario estrellado', escena: 'farolillos', variante: 'estanque',
+    tonica: 57, escala: 'FRI', compas: '4/4', bpm: 66, registro: 69,
+    // sin novenas en las teclas: la 9ª del frigio (si♭) chocaría; batería algo más suave (para dormir)
+    variantes: { estanque: { teclas: { novenas: 0, septimas: 1 }, bateria: { vel: .54 } } },
+    secciones: {
+      intro: { acordes: ['i7', 'bIImaj7'], bateria: 0, lead: 0 },
+      A: {
+        melodia: '4 - - - _ 5 4 3 | 1 - - - 3 - - - | 4 - - - 7 - 5 - | 4 - - - _ _ _ _ |' +
+                 '4 - - - _ 5 4 3 | 1 - - - 3 4 5 - | 7 - - 5 4 - 3 - | 1 - - - 0 - - -',
+        acordes: ['i7', 'bIImaj7', 'iv7', 'i7', 'i7', 'bIImaj7', 'bvii7', 'bIImaj7'],
+      },
+      // B: se abre hacia fa mayor (más luz, como si salieran las estrellas) y vuelve despacio
+      B: {
+        melodia: '7 - - - 9 - 8 7 | 6 - - - 5 - - - | 7 - - - 9 - 11 - | 10 - - - - - _ _ |' +
+                 '9 - - - 7 - 5 - | 6 - - - 5 - 3 - | 5 - - - 4 - 3 - | 1 - - - _ _ _ _',
+        acordes: ['bVImaj7', 'bvii7', 'bVImaj7', 'bIImaj7', 'iv7', 'bvii7', 'bIImaj7', 'bIImaj7'],
+      },
+      fin: { melodia: '5 - 4 - 3 - - - | 3 - 1 - 0 - - - | 0 - - - - - - -', acordes: ['iv7', 'bIImaj7', 'i7'], rit: .35, final: 1 },
+    },
+    forma: ['intro', 'A', { s: 'A', contra: 1 }, 'B', { s: 'A', lead: 'koto', bateria: 0 },
+      { s: 'B', terceras: 1 }, { s: 'A', contra: 1 }, 'fin'],
+  },
+
+  caminoCasa: {
+    titulo: 'Long Way Home', tituloEs: 'El largo camino a casa', escena: 'estanque', variante: 'estanque',
+    tonica: 60, escala: 'MAY', compas: '4/4', bpm: 76, registro: 60,
+    variantes: { estanque: { lead: { inst: 'ocarina', vel: .3 } } },
+    secciones: {
+      intro: { acordes: ['Imaj7', 'IVmaj7'], bateria: 0, lead: 0 },
+      A: {
+        melodia: '4 - 5 7 - - 5 4 | 2 - - - _ _ 1 2 | 3 - 2 3 - - 5 4 | 4 - - - _ _ _ _ |' +
+                 '4 - 5 7 - - 5 4 | 9 - - - 8 - 7 - | 5 - 4 3 - - 2 3 | 4 - - - _ _ _ _',
+        acordes: ['Imaj7', 'iii7', 'ii9', 'V7sus4', 'Imaj7', 'vi9', 'IVmaj7', 'iv9'],
+      },
+      // B: empieza en el relativo menor, más hablada y grave, y al final se eleva hasta el re agudo
+      B: {
+        melodia: '2 - 4 2 0 - - - | 1 - - - _ _ 2 4 | 5 - 4 5 - - 7 5 | 4 - - - _ _ _ _ |' +
+                 '3 - 5 3 1 - - - | 2 - - - _ _ 4 6 | 7 - 9 - 8 - 7 - | 8 - - - - - _ _',
+        acordes: ['vi9', 'iii7', 'IVmaj7', 'Imaj7', 'ii9', 'iii7', 'IVmaj9', 'V7sus4'],
+      },
+      fin: { melodia: '9 - 8 - 7 - 5 - | 7 - 4 - 3 - 4 - | 2 - - - - - - -', acordes: ['ii9', 'iv9', 'Imaj9'], rit: .3, final: 1 },
+    },
+    forma: ['intro', 'A', { s: 'A', terceras: 1 }, 'B', { s: 'A', lead: 'shaku', bateria: 0 },
+      { s: 'B', contra: 1 }, { s: 'A', terceras: 1, contra: 1 }, 'fin'],
+  },
 };
 
 for (const [id, c] of Object.entries(CANCIONES)) c.id = id;
