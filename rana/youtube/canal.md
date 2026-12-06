@@ -6,7 +6,7 @@ Se regeneran con `node video/canal.js`.
 ## Nombre y identificador
 
 - **Nombre:** Ribbit Radio
-- **Identificador (@):** prueba en este orden: `@ribbitradio`, `@ribbitradiolofi`, `@ribbit.radio`, `@ribbitradiobeats`
+- **Identificador (@):** `@RibbitRadioLofi` (elegido)
 
 ## Descripción del canal (inglés)
 
