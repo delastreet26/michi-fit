@@ -116,12 +116,12 @@ function vinilo(n, { nivel = 1, semilla = 11, rpm = 33.333, rayas = 3, giro = 1 
   for (let k = 0; k < n; k++) {
     const fase = (k % vuelta) / vuelta, nv = Math.floor(k / vuelta);
     if (k % Math.round(vuelta) === 0) desgaste = .7 + rnd() * .5;   // cada vuelta suena un poco distinta
-    const resp = 1 + .35 * giro * Math.sin(TAU * fase) + .12 * giro * Math.sin(TAU * 2 * fase + 1);
+    const resp = 1 + .1 * giro * Math.sin(TAU * fase) + .04 * giro * Math.sin(TAU * 2 * fase + 1);
     // siseo (agudo) + «fssss» de banda media que sube y baja con el giro
     const w = rnd() * 2 - 1;
     lpL += cl * (w - lpL);
     bp1 += cb * (w - bp1); bp2 += cb * (bp1 - bp2);
-    let s = lpL * .0022 * resp + (bp1 - bp2) * .004 * giro * Math.max(0, resp - .75);
+    let s = lpL * .0022 * resp + (bp1 - bp2) * .0006 * giro;
     // retumbe del motor (casi infrasonido; el paso alto final deja solo un murmullo)
     rum += cr * (w - rum); rum2 += cr * (rum - rum2);
     s += rum2 * .02 * giro;

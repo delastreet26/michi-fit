@@ -131,5 +131,6 @@ const CANCIONES = {
 for (const [id, c] of Object.entries(CANCIONES)) c.id = id;
 // ideas del laboratorio de ganchos: se pueden renderizar igual que un tema (node render.js pista musgo)
 const { GANCHOS } = require('./ganchos');
-for (const [id, g] of Object.entries(GANCHOS)) if (!CANCIONES[id]) CANCIONES[id] = g;
-module.exports = { CANCIONES, GANCHOS };
+const { GANCHOS2 } = require('./ganchos2');
+for (const [id, g] of Object.entries({ ...GANCHOS, ...GANCHOS2 })) if (!CANCIONES[id]) CANCIONES[id] = g;
+module.exports = { CANCIONES, GANCHOS, GANCHOS2 };

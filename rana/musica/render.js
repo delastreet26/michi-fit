@@ -65,8 +65,8 @@ function mezclar(c, variante, opciones = {}) {
   for (const tp of paradas || []) FX.paradaCinta(m, tp, .9);
   if (mezcla.cinta) FX.cinta(m);
   // nivel de trabajo y compresión suave
-  FX.ganancia(m, .5 / (FX.pico(m) || 1));
-  FX.comprimir(m, { umbral: -16, ratio: 2 });
+  // (opciones.crudo: sin normalizar ni comprimir, para medir el equilibrio entre capas)
+  if (!opciones.crudo) { FX.ganancia(m, .5 / (FX.pico(m) || 1)); FX.comprimir(m, { umbral: -16, ratio: 2 }); }
   const rms = Math.sqrt(m.L.reduce((a, x) => a + x * x, 0) / n);
   if (mezcla.vinilo) { const v = FX.vinilo(n); FX.sumar(m, v, mezcla.vinilo * rms / .0045 * .05); }
   if (mezcla.lluvia) { const ll = FX.lluvia(n); const r2 = Math.sqrt(ll.L.reduce((a, x) => a + x * x, 0) / n) || 1; FX.sumar(m, ll, rms * .3 / r2 * mezcla.lluvia); }

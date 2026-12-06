@@ -12,7 +12,7 @@ const BASE_LOFI = {
   adornos: { inst: 'campana', vel: .03, prob: .25 },
 };
 // mezcla común del lofi: sidechain suave, chorus en las teclas, batería polvorienta, intro que se abre
-const MEZCLA_LOFI = { duck: .3, duckSuelta: .22, chorus: .4, lpBat: 6500, abrir: 380, barridos: .5 };
+const MEZCLA_LOFI = { duck: .3, duckSuelta: .22, chorus: .4, lpBat: 6500, abrir: 380 };   // (barridos: «shhh» al revés antes de cada sección; quitado, cansaba)
 
 const VARIANTES = {
   // Estanque japonés: shakuhachi y koto sobre piano eléctrico, cinta y vinilo
@@ -56,6 +56,30 @@ VARIANTES.ruinas = Object.assign({}, BASE_LOFI, {
   pad:      { inst: 'pad', vel: .04 },
   mezcla:   { ...MEZCLA_LOFI, rev: .36, sala: .88, amort: .45, eco: .2, ecoFb: .34, lp: 3800, swing: .26, humano: 1, cinta: 1, vinilo: .8 },
 });
+// Piano: piano de fieltro al frente, arpegio de guitarra de nailon, Rhodes muy de fondo
+VARIANTES.piano = Object.assign({}, BASE_LOFI, {
+  nombre: 'Piano',
+  lead:     { inst: 'piano', vel: .48, pan: 0 },
+  terceras: { inst: 'piano', vel: .2, pan: .15 },
+  contra:   { inst: 'flauta', vel: .1, pan: -.3 },
+  arp:      { modo: 'harp', inst: 'guitarra', vel: .075, pan: 'abierto' },
+  pad:      null,
+  teclas:   { inst: 'rhodes', vel: .065, septimas: 1, novenas: 1 },
+  mezcla:   { ...MEZCLA_LOFI, rev: .3, sala: .8, amort: .55, eco: .16, ecoFb: .3, lp: 4200, swing: .26, humano: 1, cinta: 1, vinilo: .9 },
+});
+// Nailon: guitarra al frente, arpegio de piano, Rhodes de fondo
+VARIANTES.nailon = Object.assign({}, BASE_LOFI, {
+  nombre: 'Nailon',
+  lead:     { inst: 'guitarraBrillante', vel: .7, pan: 0 },
+  terceras: { inst: 'guitarra', vel: .3, pan: .2 },
+  contra:   { inst: 'flauta', vel: .1, pan: -.3 },
+  arp:      { modo: 'harp', inst: 'piano', vel: .05, pan: 'abierto' },
+  pad:      null,
+  teclas:   { inst: 'rhodes', vel: .07, septimas: 1, novenas: 1 },
+  mezcla:   { ...MEZCLA_LOFI, rev: .28, sala: .8, amort: .55, eco: .2, ecoFb: .3, lp: 4400, swing: .26, humano: 1, cinta: 1, vinilo: .9 },
+});
+VARIANTES.nailonLluvia = Object.assign({}, VARIANTES.nailon, { nombre: 'Nailon con lluvia', base: 'nailon',
+  mezcla: Object.assign({}, VARIANTES.nailon.mezcla, { lluvia: .3 }) });
 VARIANTES.estanqueLluvia = Object.assign({}, VARIANTES.estanque, { nombre: 'Estanque con lluvia', base: 'estanque',
   mezcla: Object.assign({}, VARIANTES.estanque.mezcla, { lluvia: .35 }) });
 VARIANTES.neonLluvia = Object.assign({}, VARIANTES.neon, { nombre: 'Neón con lluvia', base: 'neon',
