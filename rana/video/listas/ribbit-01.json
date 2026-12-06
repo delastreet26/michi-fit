@@ -1,0 +1,143 @@
+{
+ "salida": "ribbit-01",
+ "fps": 15,
+ "cruce": 4,
+ "semilla": 11,
+ "preset": "medium",
+ "tono": [
+  [
+   0,
+   -1
+  ],
+  [
+   90,
+   0
+  ],
+  [
+   2542.3900000000003,
+   0
+  ],
+  [
+   2706.6500000000005,
+   1
+  ],
+  [
+   2746.6500000000005,
+   1
+  ]
+ ],
+ "pistas": [
+  {
+   "id": "primerPez",
+   "escena": "estanque"
+  },
+  {
+   "id": "rocio",
+   "escena": "sakura"
+  },
+  {
+   "id": "cometa",
+   "escena": "ruinas"
+  },
+  {
+   "id": "huerto",
+   "escena": "estanque"
+  },
+  {
+   "id": "gato",
+   "escena": "sakura"
+  },
+  {
+   "id": "libreria",
+   "escena": "lluvia"
+  },
+  {
+   "id": "charcaNeon",
+   "escena": "lluvia"
+  },
+  {
+   "id": "aldea",
+   "escena": "ruinas"
+  },
+  {
+   "id": "fideos",
+   "escena": "estanque"
+  },
+  {
+   "id": "festival",
+   "escena": "sakura"
+  },
+  {
+   "id": "recreativos",
+   "escena": "lluvia"
+  },
+  {
+   "id": "tren",
+   "escena": "ruinas"
+  },
+  {
+   "id": "estrellas",
+   "escena": "estanque"
+  },
+  {
+   "id": "caminoCasa",
+   "escena": "estanque"
+  },
+  {
+   "id": "festivalNoche",
+   "escena": "farolillos"
+  },
+  {
+   "id": "fideosNoche",
+   "escena": "neon"
+  },
+  {
+   "id": "rocioNoche",
+   "escena": "luciernagas"
+  },
+  {
+   "id": "libreriaNoche",
+   "escena": "neon"
+  },
+  {
+   "id": "gatoNoche",
+   "escena": "farolillos"
+  },
+  {
+   "id": "cometaNoche",
+   "escena": "luciernagas"
+  },
+  {
+   "id": "trenNoche",
+   "escena": "neon"
+  },
+  {
+   "id": "huertoNoche",
+   "escena": "farolillos"
+  },
+  {
+   "id": "primerPezNoche",
+   "escena": "luciernagas"
+  },
+  {
+   "id": "recreativosNoche",
+   "escena": "neon"
+  },
+  {
+   "id": "aldeaNoche",
+   "escena": "farolillos"
+  },
+  {
+   "id": "charcaNeonNoche",
+   "escena": "neon"
+  },
+  {
+   "id": "estrellasNoche",
+   "escena": "luciernagas"
+  },
+  {
+   "id": "caminoCasaNoche",
+   "escena": "farolillos"
+  }
+ ]
+}
