@@ -146,6 +146,12 @@ const KITS = {
     var8: ['k 5h', '4h', 's 5h', '4h', '6k 5h', 'm 4h', 'm 5h', 's 5h 4m+'],
     6:    ['k 5h', '4h', '4h', 's 5h', '4h', '4h'],
   },
+  // desfile: marcha casi militar. Timbal y caja con redobles de semicorchea; remate con platillo
+  desfile: {
+    8:    ['T 5h 6M', '3M+ 4h', '5M 3M+', '4M 4h 3M+', 'T 5h 6M', '3M+ 4h', '5M 3M+', '6M 3M+ 3M'],
+    var8: ['T 5h 6M', '3M+ 4h', '5M 3M+', '4M 4h 3M+', 'T 6M', '4M 3M+', '5M 4M+', 'c 6M 4M+'],
+    6:    ['T 5h', '4M', '4h', '6M 5h', '4M', '4h'],
+  },
   // marcha: timbal al inicio del compás, caja redoblada, platillo en el remate
   marcha: {
     8:    ['T 5h', '4h', 's 5h', '4h', 'T 5h', '3T+ 4h', 's 5h', 's 4h'],

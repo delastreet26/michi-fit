@@ -70,6 +70,10 @@ const INST = {
   metales:  { osc: 'sierra', a: .045, d: .3, s: .8, r: .14, lp: 3600, desafina: 5, voces: 2, vib: [.14, .35, 5.4], arm2: .1 },
   corno:    { osc: 'sierra', a: .08, d: .4, s: .78, r: .2, lp: 1300, desafina: 4, voces: 2, vib: [.12, .4, 5], arm2: .06 },
   arpaBrillante: { osc: 'tri', a: .003, d: .9, s: 0, r: .2, lp: 5400, lpFin: 2800, arm2: .3 },
+  // registros extremos: grave (tuba) y agudo (flautín, violines)
+  tuba:     { osc: 'sierra', a: .035, d: .3, s: .8, r: .1, lp: 620, drive: 1.3, arm2: .15 },
+  picolo:   { osc: 'pulso', w: .25, a: .02, d: .2, s: .8, r: .08, lp: 6800, vib: [.12, .3, 5.8], arm2: .1 },
+  violines: { osc: 'sierra', a: .1, d: .5, s: .9, r: .3, lp: 5200, desafina: 11, voces: 3, vib: [.15, .4, 5.4] },
   bajoRock: { osc: 'sierra', a: .004, d: .22, s: .72, r: .06, lp: 950, drive: 1.5 },
   organo:   { osc: 'pulso', w: .5, a: .01, d: .2, s: .9, r: .08, lp: 2800, arm2: .5, trem: [.08, 5.5] },
   bajoSub:  { osc: 'seno', a: .006, d: .45, s: .62, r: .08, lp: 700, arm2: .32, drive: 1.6, aliento: .04 },
@@ -273,6 +277,8 @@ function golpe(destinos, ev, rnd) {
     S: { len: .38, f0: 205, f1: 178, barr: .04, dec: .075, ruido: .75, tono: .45, decR: .13, hpR: 380, lpR: 3300, clic: .25, sat: 1.7 },
     // timbal: golpe grave y redondo con cola; platillo: ruido largo y brillante
     T: { len: .9, f0: 112, f1: 62, barr: .18, dec: .5, ruido: .06, tono: 1.1, lpR: 1300, clic: .15 },
+    // caja militar: golpe seco con bordón (ruido alto y brillante)
+    M: { len: .16, f0: 230, f1: 190, barr: .02, dec: .03, ruido: .95, tono: .3, decR: .045, hpR: 1800, lpR: 8500, clic: .2 },
     c: { len: 1.3, ruido: 1, tono: 0, decR: .55, hpR: 4200, lpR: 11000, ataque: .004 },
     m: { len: .35, f0: 150, f1: 70, barr: .1, dec: .22, ruido: .08, tono: 1, lpR: 1800 },
     r: { len: .08, f0: 820, f1: 760, barr: .01, dec: .018, ruido: .3, tono: .6, decR: .015, hpR: 1500, lpR: 5000 },

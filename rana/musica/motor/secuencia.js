@@ -115,17 +115,17 @@ function construir(c, nombreVar, opciones = {}) {
       const t0 = T[i] + desv(i);
       const partes = tok.split('.').map(Number);
       const vozes = [[C.lead, 0, 1]];
-      if (C.terceras) vozes.push([C.terceras, -2, .6]);
+      if (C.terceras) vozes.push([C.terceras, C.terceras.paso != null ? C.terceras.paso : -2, .6]);
       for (const [cp, dd, eco] of vozes) {
         if (!cp) continue;
         const v = cp.vel * vh();
         const pan = cp.pan || 0;
         if (partes.length === 2) {
           const ga = (T[i + 1] - T[i]) * .25;
-          ev.push({ t: t0, dur: ga, f: hz(midi(partes[0] + dd, escala, regLead + oct)), inst: cp.inst, vel: v * .8, pan, rev: 1, eco: eco });
-          ev.push({ t: t0 + ga, dur: dur - ga, f: hz(midi(partes[1] + dd, escala, regLead + oct)), inst: cp.inst, vel: v, pan, rev: 1, eco: eco });
+          ev.push({ t: t0, dur: ga, f: hz(midi(partes[0] + dd, escala, regLead + oct + 12 * (cp.oct || 0))), inst: cp.inst, vel: v * .8, pan, rev: 1, eco: eco });
+          ev.push({ t: t0 + ga, dur: dur - ga, f: hz(midi(partes[1] + dd, escala, regLead + oct + 12 * (cp.oct || 0))), inst: cp.inst, vel: v, pan, rev: 1, eco: eco });
         } else {
-          ev.push({ t: t0, dur, f: hz(midi(partes[0] + dd, escala, regLead + oct)), inst: cp.inst, vel: v, pan, rev: 1, eco: eco });
+          ev.push({ t: t0, dur, f: hz(midi(partes[0] + dd, escala, regLead + oct + 12 * (cp.oct || 0))), inst: cp.inst, vel: v, pan, rev: 1, eco: eco });
         }
       }
     }
@@ -236,8 +236,8 @@ function construir(c, nombreVar, opciones = {}) {
         const KIT = KITS[C.bateria.kit];
         // cada 4 compases, el último lleva el patrón de variación (si el kit lo tiene)
         const pat = (KIT['var' + meter] && compas % 4 === 3 ? KIT['var' + meter] : KIT[meter]);
-        const NIVEL = { k: .9, K: 1, s: .3, S: .42, g: .42, r: .22, h: .1, o: .07, z: .1, t: .45, T: .6, c: .16, m: .5 };
-        const PAN = { h: .25, o: .25, z: -.25, r: -.1, g: .05, c: -.2, m: .15 };
+        const NIVEL = { k: .9, K: 1, s: .3, S: .42, g: .42, r: .22, h: .1, o: .07, z: .1, t: .45, T: .6, c: .16, m: .5, M: .5 };
+        const PAN = { h: .25, o: .25, z: -.25, r: -.1, g: .05, c: -.2, m: .15, M: .1 };
         for (const tk of (pat[b] || '').split(' ').filter(Boolean)) {
           // «5K» = bombo al 50 % · «2g+» = nota fantasma en la semicorchea siguiente
           const m = tk.match(/^(\d?)([a-zA-Z])(\+?)$/); if (!m) continue;

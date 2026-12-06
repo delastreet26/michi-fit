@@ -80,6 +80,21 @@ node video/generar.js video/listas/ribbit-01.json          # vídeo → salida/v
   (`trans` en una entrada de la forma = modulación en semitonos; `oct: 1` sube el lead una octava), caída brusca y vuelta a casa.
   Pendiente: alargarlo a ~10 min con más variación entre repeticiones, y esperar el juicio del usuario (¿brillante/movido?).
   Medición: más oscuro y quieto que *Set Sail!* (brillo ~700–1000 Hz frente a ~2000); se subió el brillo de metales/cuerdas.
+- **ESTRUCTURA DEFINITIVA (el usuario lo aclaró):** la pieza son unas **23 mini canciones** de 2–4 min dentro de 6 movimientos,
+  cada una con sus instrumentos y carácter, unidas por el tema de «El hogar». Cada mini canción puede tener 1–3 olas (como
+  *Set Sail!*, que dura 2 min). «Registros» = que haya mini canciones con otros instrumentos, no solo amplitud de notas.
+  Mapa: I Hogar (Home, Morning in the Village, Packing the Bag) · II Camino (The Road, Meadow Breeze, Mountain Pass, Starry Camp)
+  · III Encuentro (A Stranger Appears, Companions, Sharing a Meal) · IV Poblado (Village Square, Market Day, Inn at Night,
+  Festival) · V Enemigos (Shadows Gather, Battle!, Dungeon Depths, Boss, Victory) · VI Zarpar (The March, Open Sea, Horizon,
+  Home from Afar: cierra la pieza). El final es la parte MÁS MOVIDA: marcha casi militar para subir al barco y zarpar.
+- **Hechas:** mov1 Home, mov2 The Road, mov6a The March, mov6b Open Sea (`aventura.js`; página `escucha/aventura-minis/`).
+- **REGISTRO (ojo):** el grado 0 de la melodía suena en la nota `registro`. Para que la melodía esté en la tonalidad de los acordes,
+  `registro` debe ser la tónica (en cualquier octava) o tónica+12. En `jr1`–`jr8` y `mov1` se puso tónica+7 por error y la melodía
+  quedó en la tonalidad de la quinta (en mov1 suena a «do lidio»); el usuario aprobó ese sonido, así que se mantiene en mov1.
+  El comprobador de choques (`scratchpad/choques.js`) ASUME registro = tónica; no sirve para mov1/jr*. Los demás movimientos sí
+  se han comprobado.
+- Instrumentos nuevos de registro extremo: `tuba`, `picolo`, `violines`, `corno`, `arpaBrillante`; caja militar `M`; kit `desfile`;
+  por capa, `paso` (intervalo, 0 = unísono) y `oct` (octavas) para doblar el tema.
 - Plan de los 6 movimientos con el tema: I Hogar (calma y vuelta a casa) · II Partida/camino (mismo tema, más rápido y brillante)
   · III Encuentro (tierno, compañeros) · IV Poblado (6/8, danza) · V Enemigos (menor, 132 bpm, timbales) · VI Regreso (todo el grupo,
   acaba como empezó).
