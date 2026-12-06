@@ -75,7 +75,7 @@ const CANCIONES = {
       },
       fin: { melodia: '4 - 2 - 1 - 0 - | 0 - - - - - - -', acordes: ['ii9', 'Imaj9'], rit: .3, final: 1 },
     },
-    forma: ['intro', 'A', { s: 'A', terceras: 1 }, 'B', { s: 'A', lead: { inst: 'rhodes', vel: .22 }, bateria: 0 },
+    forma: ['intro', 'A', { s: 'A', terceras: 1 }, { s: 'B', parada: 1 }, { s: 'A', lead: { inst: 'piano', vel: .26 }, bateria: 0 },
       { s: 'B', contra: 1 }, { s: 'A', terceras: 1, contra: 1 }, 'fin'],
   },
 
@@ -99,14 +99,15 @@ const CANCIONES = {
       },
       fin: { melodia: '5 - 4 - 3 - - - | 3 - 1 - 0 - - - | 0 - - - - - - -', acordes: ['iv7', 'bIImaj7', 'i7'], rit: .35, final: 1 },
     },
-    forma: ['intro', 'A', { s: 'A', contra: 1 }, 'B', { s: 'A', lead: 'koto', bateria: 0 },
+    forma: ['intro', 'A', { s: 'A', contra: 1 }, { s: 'B', parada: 1 }, { s: 'A', lead: 'koto', bateria: 0 },
       { s: 'B', terceras: 1 }, { s: 'A', contra: 1 }, 'fin'],
   },
 
   caminoCasa: {
     titulo: 'Long Way Home', tituloEs: 'El largo camino a casa', escena: 'estanque', variante: 'estanque',
     tonica: 60, escala: 'MAY', compas: '4/4', bpm: 76, registro: 60,
-    variantes: { estanque: { lead: { inst: 'ocarina', vel: .3 } } },
+    // arpegio de guitarra de nailon en lugar del koto
+    variantes: { estanque: { lead: { inst: 'ocarina', vel: .3 }, arp: { modo: 'harp', inst: 'guitarra', vel: .1, pan: 'abierto' } } },
     secciones: {
       intro: { acordes: ['Imaj7', 'IVmaj7'], bateria: 0, lead: 0 },
       A: {
@@ -122,7 +123,7 @@ const CANCIONES = {
       },
       fin: { melodia: '9 - 8 - 7 - 5 - | 7 - 4 - 3 - 4 - | 2 - - - - - - -', acordes: ['ii9', 'iv9', 'Imaj9'], rit: .3, final: 1 },
     },
-    forma: ['intro', 'A', { s: 'A', terceras: 1 }, 'B', { s: 'A', lead: 'shaku', bateria: 0 },
+    forma: ['intro', 'A', { s: 'A', terceras: 1 }, { s: 'B', parada: 1 }, { s: 'A', lead: 'shaku', bateria: 0 },
       { s: 'B', contra: 1 }, { s: 'A', terceras: 1, contra: 1 }, 'fin'],
   },
 };

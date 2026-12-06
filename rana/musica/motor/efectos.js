@@ -101,23 +101,43 @@ function cinta(bus, { wow = .0011, flutter = .00006, sat = 1.3, semilla = 7 } = 
   return bus;
 }
 
-// --- Vinilo: crujidos y siseo muy bajos ----------------------------------------------------------
-function vinilo(n, { nivel = 1, semilla = 11 } = {}) {
+// --- Vinilo: un disco girando a 33⅓ rpm -------------------------------------------------------------------
+// siseo que respira con cada vuelta, rayas que se repiten en el mismo punto de cada vuelta,
+// crujidos sueltos al azar y un retumbe grave muy bajo del motor.
+function vinilo(n, { nivel = 1, semilla = 11, rpm = 33.333, rayas = 3, giro = 1 } = {}) {
   const out = new Bus(n), rnd = azar(semilla);
-  let hl = 0, hx = 0, lpL = 0;
-  const cl = 1 - Math.exp(-TAU * 5000 / SR);
-  let chasq = 0, chasqVal = 0;
+  const vuelta = 60 / rpm * SR;                       // ~1,8 s por vuelta
+  // rayas fijas del disco: posición dentro de la vuelta, fuerza y lado
+  const R = Array.from({ length: rayas }, () => ({ pos: rnd(), a: .006 + rnd() * .012, lado: rnd() - .5 }));
+  let hl = 0, hx = 0, lpL = 0, bp1 = 0, bp2 = 0, rum = 0, rum2 = 0;
+  const cl = 1 - Math.exp(-TAU * 5000 / SR), cb = 1 - Math.exp(-TAU * 1400 / SR), cr = 1 - Math.exp(-TAU * 45 / SR);
+  let chasq = 0, chasqVal = 0, chasqPan = 0;
+  let desgaste = 1;
   for (let k = 0; k < n; k++) {
-    // siseo
+    const fase = (k % vuelta) / vuelta, nv = Math.floor(k / vuelta);
+    if (k % Math.round(vuelta) === 0) desgaste = .7 + rnd() * .5;   // cada vuelta suena un poco distinta
+    const resp = 1 + .35 * giro * Math.sin(TAU * fase) + .12 * giro * Math.sin(TAU * 2 * fase + 1);
+    // siseo (agudo) + «fssss» de banda media que sube y baja con el giro
     const w = rnd() * 2 - 1;
     lpL += cl * (w - lpL);
-    let s = lpL * .0025;
-    // crujidos: ~4 por segundo, algunos más fuertes
-    if (rnd() < 4 / SR) { chasq = 1; chasqVal = (rnd() < .15 ? .06 : .018) * (rnd() < .5 ? -1 : 1); }
-    if (chasq > .001) { s += chasqVal * chasq * (rnd() * .6 + .4); chasq *= .82; }
-    // paso alto para que no retumbe
+    bp1 += cb * (w - bp1); bp2 += cb * (bp1 - bp2);
+    let s = lpL * .0022 * resp + (bp1 - bp2) * .004 * giro * Math.max(0, resp - .75);
+    // retumbe del motor (casi infrasonido; el paso alto final deja solo un murmullo)
+    rum += cr * (w - rum); rum2 += cr * (rum - rum2);
+    s += rum2 * .02 * giro;
+    // rayas: el mismo «tic» en el mismo punto de cada vuelta
+    for (const r of R) {
+      const d = (fase - r.pos + 1) % 1;
+      if (d * vuelta < 1 && nv > 0) { chasq = 1; chasqVal = r.a * desgaste * (r.lado < 0 ? -1 : 1); chasqPan = r.lado; }
+    }
+    // crujidos sueltos: ~3 por segundo, algunos más fuertes
+    if (rnd() < 3 / SR) { chasq = 1; chasqVal = (rnd() < .15 ? .05 : .015) * (rnd() < .5 ? -1 : 1); chasqPan = rnd() - .5; }
+    let c = 0;
+    if (chasq > .001) { c = chasqVal * chasq * (rnd() * .6 + .4); chasq *= .8; }
+    // paso alto para que no retumbe de más
     const h = .995 * (hl + s - hx); hx = s; hl = h;
-    out.L[k] = h * nivel; out.R[k] = h * nivel * (.85 + .15 * Math.sin(k * .0001));
+    out.L[k] = (h + c * (1 - chasqPan)) * nivel;
+    out.R[k] = (h * (.9 + .1 * Math.sin(TAU * fase)) + c * (1 + chasqPan)) * nivel;
   }
   return out;
 }
@@ -238,4 +258,39 @@ function barrido(bus, t0, t1, f0, f1) {
   return bus;
 }
 
-module.exports = { chorus, curvaDuck, aplicarCurva, barrido, reverb, eco, biquad, cinta, vinilo, lluvia, comprimir, pico, ganancia, sumar, fundidos };
+// --- Barrido inverso: ruido que crece hasta un instante y se corta (platillo al revés) ---------------
+function barridoInverso(bus, tFin, dur, nivel, semilla = 31) {
+  const rnd = azar(semilla), i1 = Math.round(tFin * SR), n = Math.round(dur * SR);
+  const ch = Math.exp(-TAU * 2500 / SR), cl = 1 - Math.exp(-TAU * 8000 / SR);
+  let hx = 0, hy = 0, l1 = 0, l2 = 0;
+  for (let k = 0; k < n; k++) {
+    const idx = i1 - n + k; if (idx < 0 || idx >= bus.n) continue;
+    const r = rnd() * 2 - 1; const h = ch * (hy + r - hx); hx = r; hy = h;
+    l1 += cl * (h - l1); l2 += cl * (l1 - l2);
+    const u = k / n, env = Math.pow(u, 3) * (k > n - 200 ? (n - k) / 200 : 1);
+    const pan = Math.sin(TAU * u * .5) * .4;
+    bus.L[idx] += l2 * env * nivel * (1 - pan); bus.R[idx] += l2 * env * nivel * (1 + pan);
+  }
+  return bus;
+}
+
+// --- Parada de cinta: la velocidad cae a cero antes de tFin (como un casete sin pila) ---------------
+function paradaCinta(bus, tFin, dur = .8) {
+  const i1 = Math.min(bus.n, Math.round(tFin * SR)), n = Math.round(dur * SR), i0 = i1 - n;
+  if (i0 < 0) return bus;
+  for (const x of [bus.L, bus.R]) {
+    const src = x.slice(i0, i1);
+    let p = 0;
+    for (let k = 0; k < n; k++) {
+      const u = k / n, vel = Math.pow(1 - u, 1.6);   // frena cada vez más
+      const i = Math.floor(p), f = p - i;
+      const v = i + 1 < n ? src[i] + (src[i + 1] - src[i]) * f : 0;
+      // al final baja el volumen para que no haya clic
+      x[i0 + k] = v * Math.min(1, (1 - u) * 6);
+      p += vel;
+    }
+  }
+  return bus;
+}
+
+module.exports = { barridoInverso, paradaCinta, chorus, curvaDuck, aplicarCurva, barrido, reverb, eco, biquad, cinta, vinilo, lluvia, comprimir, pico, ganancia, sumar, fundidos };

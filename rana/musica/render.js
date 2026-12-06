@@ -21,7 +21,7 @@ const { VARIANTES } = require('./variantes');
 const LUFS = -14, TP = -1.5;
 
 function mezclar(c, variante, opciones = {}) {
-  const { eventos, fin, mezcla, bpm, marcas } = construir(c, variante, opciones);
+  const { eventos, fin, mezcla, bpm, marcas, paradas } = construir(c, variante, opciones);
   const cola = opciones.cola != null ? opciones.cola : 5.5;
   const n = Math.ceil((fin + cola) * SR);
   // buses por grupo: el sidechain y el chorus solo afectan a la armonía y al bajo
@@ -57,6 +57,12 @@ function mezclar(c, variante, opciones = {}) {
   // la intro empieza como oída a través de una pared y se abre
   const fIntro = marcas.find(x => x.seccion !== 'intro');
   if (mezcla.abrir && marcas[0].seccion === 'intro' && fIntro) FX.barrido(m, marcas[0].t, fIntro.t, mezcla.abrir, 16000);
+  // efectitos: «shhh» al revés antes de cada sección y parada de cinta donde la forma lo pida
+  if (mezcla.barridos) {
+    const pulso = 60 / bpm, nivelB = mezcla.barridos * (FX.pico(m) || 1) * .12;
+    marcas.slice(1).forEach((mk, k) => { if (mk.seccion !== 'fin') FX.barridoInverso(m, mk.t, pulso * 2, nivelB, 31 + k); });
+  }
+  for (const tp of paradas || []) FX.paradaCinta(m, tp, .9);
   if (mezcla.cinta) FX.cinta(m);
   // nivel de trabajo y compresión suave
   FX.ganancia(m, .5 / (FX.pico(m) || 1));

@@ -58,13 +58,100 @@ const INST = {
   // piano eléctrico tipo Rhodes: cuerpo FM suave + «tine» metálico al atacar + ladrido con la fuerza
   rhodes:   { osc: 'rhodes', ratio: 1, indice: .9, idxDec: .28, tine: [14.2, .22, .012], a: .002, d: 2.2, s: .22, r: .35, lp: 3200, trem: [.16, 4.3], drive: 1.8 },
   // bajo redondo: seno con segundo armónico y algo de saturación; ataque con un poco de «dedo»
+  // guitarra de nailon (cuerda pulsada Karplus-Strong): sost = segundos hasta apagarse, brillo 0..1
+  guitarra: { osc: 'cuerda', sost: 3.4, brillo: .45, cuerpo: .35, r: .12, lp: 3600 },
+  guitarraBrillante: { osc: 'cuerda', sost: 3.2, brillo: .7, cuerpo: .25, r: .12, lp: 5200 },
+  // piano de fieltro: armónicos con decaimiento propio, dos cuerdas por nota y golpe de macillo apagado
+  piano:    { osc: 'piano', sost: 2.4, brillo: .5, fieltro: 1, r: .3, lp: 2600 },
   bajoSub:  { osc: 'seno', a: .006, d: .45, s: .62, r: .08, lp: 700, arm2: .32, drive: 1.6, aliento: .04 },
 };
+
+// --- instrumentos que se calculan nota entera ---------------------------------------
+// Cuerda pulsada (Karplus-Strong): un retardo del largo de una vibración, realimentado y filtrado.
+function genCuerda(I, f, n, nSost, vel, rnd) {
+  const out = new Float32Array(n);
+  const N = SR / f, L = Math.ceil(N) + 3, buf = new Float32Array(L);
+  // excitación: ruido filtrado (más brillo = menos filtrado), más fuerte si se toca fuerte
+  const br = Math.min(.95, I.brillo * (.55 + vel * 1.6));
+  let lp = 0;
+  for (let k = 0; k < L; k++) { lp += br * ((rnd() * 2 - 1) - lp); buf[k] = lp; }
+  // pérdida por vuelta para que tarde «sost» segundos en caer 60 dB
+  const g = Math.pow(10, -3 / (I.sost * f));
+  let w = 0, prev = 0, apagar = 1;
+  const nR = Math.max(1, Math.round((I.r || .1) * SR));
+  for (let k = 0; k < n; k++) {
+    // el filtro de la vuelta retrasa media muestra: se compensa para que afine
+    let p = w - (N - .5); while (p < 0) p += L;
+    const i = Math.floor(p), fr = p - i;
+    const a = buf[i], b = buf[(i + 1) % L];
+    const x = a + (b - a) * fr;
+    const y = g * (.5 * x + .5 * prev); prev = x;
+    // al soltar, la mano apaga la cuerda
+    if (k >= nSost) apagar = Math.max(0, 1 - (k - nSost) / nR);
+    buf[w] = y * (k >= nSost ? .97 : 1);
+    if (++w >= L) w = 0;
+    out[k] = y * apagar * 3.6;
+  }
+  return out;
+}
+
+// Piano de fieltro: suma de armónicos ligeramente inarmónicos, cada uno con su caída,
+// dos cuerdas un pelín desafinadas (el «batido» del piano) y un golpecito de macillo.
+function genPiano(I, f, n, nSost, vel, rnd) {
+  const out = new Float32Array(n);
+  const B = .00035, nP = Math.max(3, Math.min(14, Math.floor(7000 / f)));
+  const brillo = I.brillo * (.5 + vel * 2.2);
+  const parc = [];
+  for (let k = 1; k <= nP; k++) {
+    const fk = k * f * Math.sqrt(1 + B * k * k);
+    const amp = Math.pow(k, -1.15 - (1 - Math.min(1, brillo)) * 1.2) * (k === 1 ? 1 : .8);
+    // los armónicos agudos se apagan antes; las notas graves duran más
+    const tau = I.sost * Math.pow(220 / f, .35) / (1 + .45 * (k - 1));
+    parc.push({ d1: fk / SR, d2: fk * (1 + .0007 * (k < 4 ? 1 : .3)) / SR, amp, tau, p1: rnd(), p2: rnd() });
+  }
+  const nR = Math.max(1, Math.round((I.r || .3) * SR));
+  let ruido = 0;
+  for (let k = 0; k < n; k++) {
+    const t = k / SR;
+    let s = 0;
+    for (const P of parc) {
+      const e = Math.exp(-t / P.tau);
+      if (e < 1e-4) continue;
+      // primera caída rápida y luego cola larga (doble decaimiento típico del piano)
+      const e2 = e * (.55 + .45 * Math.exp(-t / (P.tau * .18)));
+      s += P.amp * e2 * (Math.sin(TAU * P.p1) + .85 * Math.sin(TAU * P.p2));
+      P.p1 += P.d1; if (P.p1 >= 1) P.p1 -= 1; P.p2 += P.d2; if (P.p2 >= 1) P.p2 -= 1;
+    }
+    // macillo con fieltro: un golpe de ruido grave muy corto
+    if (t < .03) { ruido += .25 * ((rnd() * 2 - 1) - ruido); s += ruido * I.fieltro * .5 * Math.exp(-t / .006); }
+    const at = Math.min(1, k / (SR * .002));
+    const rel = k < nSost ? 1 : Math.max(0, 1 - (k - nSost) / nR);
+    out[k] = s * .55 * at * rel;
+  }
+  return out;
+}
+const GENERADORES = { cuerda: genCuerda, piano: genPiano };
 
 // escribe una nota en uno o varios buses: destinos = [[bus, ganancia], ...]
 function nota(destinos, ev, rnd) {
   const I = typeof ev.inst === 'string' ? INST[ev.inst] : ev.inst;
   if (!I) throw new Error('instrumento desconocido: ' + ev.inst);
+  if (GENERADORES[I.osc]) {
+    const i0 = Math.round(ev.t * SR), nSost = Math.round(Math.max(.02, ev.dur) * SR);
+    const n = nSost + Math.round((I.r || .2) * SR);
+    const x = GENERADORES[I.osc](I, ev.f, n, nSost, ev.vel, rnd || Math.random);
+    const pan = ev.pan || 0, gL = Math.cos((pan + 1) * Math.PI / 4), gR = Math.sin((pan + 1) * Math.PI / 4);
+    // cuerpo/caja: el filtro suave de siempre
+    const c = 1 - Math.exp(-TAU * Math.min(I.lp, SR * .45) / SR);
+    let y1 = 0, y2 = 0;
+    for (let k = 0; k < n; k++) {
+      const idx = i0 + k; if (idx < 0) continue; if (idx >= destinos[0][0].n) break;
+      y1 += c * (x[k] - y1); y2 += c * (y1 - y2);
+      const out = (I.cuerpo ? y2 * (1 - I.cuerpo) + y1 * I.cuerpo : y2) * ev.vel;
+      for (const [bus, g] of destinos) { bus.L[idx] += out * g * gL; bus.R[idx] += out * g * gR; }
+    }
+    return;
+  }
   const i0 = Math.round(ev.t * SR);
   const durS = Math.max(.02, ev.dur), rel = I.r;
   const n = Math.round((durS + rel) * SR);

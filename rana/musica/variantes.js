@@ -8,9 +8,11 @@ const BASE_LOFI = {
   teclas:  { inst: 'rhodes', vel: .085, septimas: 1, novenas: 1 },
   bajo:    { modo: 'lofi', inst: 'bajoSub', vel: .42 },
   bateria: { kit: 'lofi', vel: .66 },
+  // fūrin: campanita de viento muy suave, en ~1 de cada 4 compases
+  adornos: { inst: 'campana', vel: .03, prob: .25 },
 };
 // mezcla común del lofi: sidechain suave, chorus en las teclas, batería polvorienta, intro que se abre
-const MEZCLA_LOFI = { duck: .3, duckSuelta: .22, chorus: .4, lpBat: 6500, abrir: 380 };
+const MEZCLA_LOFI = { duck: .3, duckSuelta: .22, chorus: .4, lpBat: 6500, abrir: 380, barridos: .5 };
 
 const VARIANTES = {
   // Estanque japonés: shakuhachi y koto sobre piano eléctrico, cinta y vinilo

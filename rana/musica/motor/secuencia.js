@@ -12,7 +12,7 @@ const ESCALAS = {
   LID: [0, 2, 4, 6, 7, 9, 11], // lidio
   FRI: [0, 1, 3, 5, 7, 8, 10], // frigio (grados 0 1 3 4 5 = escala «in» japonesa)
 };
-const CAPAS = ['lead', 'terceras', 'contra', 'arp', 'pad', 'teclas', 'bajo', 'bateria'];
+const CAPAS = ['lead', 'terceras', 'contra', 'arp', 'pad', 'teclas', 'bajo', 'bateria', 'adornos'];
 const APAGADAS_POR_DEFECTO = new Set(['terceras', 'contra']);
 
 const tokens = s => (s || '').replace(/\|/g, ' ').trim().split(/\s+/).filter(Boolean);
@@ -55,7 +55,7 @@ function construir(c, nombreVar, opciones = {}) {
   const hum = mezcla.humano || 0;
   const ev = [];
   let t = opciones.inicio != null ? opciones.inicio : .5;
-  const marcas = [];
+  const marcas = [], paradas = [];
   let contraPrev = regLead - 5, voces = null;
 
   for (let fi = 0; fi < forma.length; fi++) {
@@ -161,6 +161,21 @@ function construir(c, nombreVar, opciones = {}) {
       }
     }
 
+    // --- adornos: fūrin (campanita de viento) que suena de vez en cuando con notas del acorde ---
+    if (C.adornos) {
+      const AD = C.adornos;
+      for (let cmp = 0; cmp * meter < Math.min(N, ultimoCompas); cmp++) {
+        if (rnd() > (AD.prob != null ? AD.prob : .3)) continue;
+        const A = acordeEn(cmp * meter), golpes = 1 + Math.floor(rnd() * 3);
+        let paso = Math.floor(rnd() * meter);
+        for (let g = 0; g < golpes && paso < meter; g++) {
+          const i = cmp * meter + paso, k = [1, 2, 4, 7, 8][Math.floor(rnd() * 5)];
+          ev.push({ t: T[i] + rnd() * .05, dur: 1.6, f: hz(nt(A, k, tonica + 24)), inst: AD.inst || 'campana', vel: AD.vel * (.6 + rnd() * .5), pan: (rnd() - .5) * 1.2, rev: 1.6, eco: .4 });
+          paso += 1 + Math.floor(rnd() * 2);
+        }
+      }
+    }
+
     // --- por paso: arpegios, acordes rítmicos, bajo, batería ---------------------------
     for (let i = 0; i < N; i++) {
       if (i >= ultimoCompas) break;
@@ -224,9 +239,10 @@ function construir(c, nombreVar, opciones = {}) {
         }
       }
     }
+    if (E.parada) paradas.push(T[N]);
     t = T[N];
   }
-  return { eventos: ev, fin: t, mezcla, bpm, marcas, escala: CV.escala || c.escala, meter };
+  return { eventos: ev, fin: t, mezcla, bpm, marcas, paradas, escala: CV.escala || c.escala, meter };
 }
 
 module.exports = { construir, ESCALAS, tokens, midi, hz };
