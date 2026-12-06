@@ -1,0 +1,1490 @@
+{
+ "duracion": 3361.9,
+ "solape": 4.5,
+ "canciones": [
+  {
+   "n": 1,
+   "id": "mov1",
+   "titulo": "I. Home",
+   "tituloEs": "I. El hogar",
+   "movimiento": 1,
+   "inicio": 0,
+   "escena": "luciernagas",
+   "tonica": 48,
+   "escala": "MAY",
+   "bpm": 90,
+   "nota": "Pip se despierta en casa; la luz entra por la ventana, tema del hogar en voz baja.",
+   "secciones": [
+    {
+     "seccion": "intro",
+     "t": 0.5
+    },
+    {
+     "seccion": "A",
+     "t": 5.8
+    },
+    {
+     "seccion": "A",
+     "t": 27.2
+    },
+    {
+     "seccion": "B",
+     "t": 48.5
+    },
+    {
+     "seccion": "A",
+     "t": 69.8
+    },
+    {
+     "seccion": "puente",
+     "t": 91.2
+    },
+    {
+     "seccion": "A",
+     "t": 101.8
+    },
+    {
+     "seccion": "A",
+     "t": 123.2
+    },
+    {
+     "seccion": "B",
+     "t": 144.5
+    },
+    {
+     "seccion": "A",
+     "t": 165.8
+    },
+    {
+     "seccion": "puente",
+     "t": 187.2
+    },
+    {
+     "seccion": "A",
+     "t": 197.8
+    },
+    {
+     "seccion": "B",
+     "t": 219.2
+    },
+    {
+     "seccion": "A",
+     "t": 240.5
+    },
+    {
+     "seccion": "A",
+     "t": 261.8
+    },
+    {
+     "seccion": "A",
+     "t": 283.2
+    },
+    {
+     "seccion": "fin",
+     "t": 304.5
+    }
+   ],
+   "fin": 311.3177097505669
+  },
+  {
+   "n": 2,
+   "id": "mov1b",
+   "titulo": "I. Morning in the Village",
+   "tituloEs": "I. Mañana en la aldea",
+   "movimiento": 1,
+   "inicio": 311.3177097505669,
+   "escena": "sakura",
+   "tonica": 55,
+   "escala": "MAY",
+   "bpm": 100,
+   "nota": "Pip sale al jardín con su caña; saludo a la aldea que despierta.",
+   "secciones": [
+    {
+     "seccion": "intro",
+     "t": 311.8
+    },
+    {
+     "seccion": "A",
+     "t": 316.6
+    },
+    {
+     "seccion": "A",
+     "t": 335.8
+    },
+    {
+     "seccion": "B",
+     "t": 355
+    },
+    {
+     "seccion": "A",
+     "t": 364.6
+    },
+    {
+     "seccion": "puente",
+     "t": 383.8
+    },
+    {
+     "seccion": "B",
+     "t": 388.6
+    },
+    {
+     "seccion": "A",
+     "t": 398.2
+    },
+    {
+     "seccion": "A",
+     "t": 417.4
+    },
+    {
+     "seccion": "B",
+     "t": 436.6
+    },
+    {
+     "seccion": "A",
+     "t": 446.2
+    },
+    {
+     "seccion": "puente",
+     "t": 465.4
+    },
+    {
+     "seccion": "A",
+     "t": 470.2
+    },
+    {
+     "seccion": "fin",
+     "t": 489.4
+    }
+   ],
+   "fin": 495.6536507936508
+  },
+  {
+   "n": 3,
+   "id": "mov1c",
+   "titulo": "I. Packing the Bag",
+   "tituloEs": "I. Preparando la mochila",
+   "movimiento": 1,
+   "inicio": 495.6536507936508,
+   "escena": "lluvia",
+   "tonica": 52,
+   "escala": "MEN",
+   "bpm": 116,
+   "nota": "Pip mete cosas en la mochila (caña, mapa, bocadillo); prisa alegre.",
+   "secciones": [
+    {
+     "seccion": "intro",
+     "t": 496.2
+    },
+    {
+     "seccion": "A",
+     "t": 500.3
+    },
+    {
+     "seccion": "A",
+     "t": 516.8
+    },
+    {
+     "seccion": "B",
+     "t": 533.4
+    },
+    {
+     "seccion": "A",
+     "t": 541.7
+    },
+    {
+     "seccion": "puente",
+     "t": 558.2
+    },
+    {
+     "seccion": "A",
+     "t": 562.4
+    },
+    {
+     "seccion": "B",
+     "t": 578.9
+    },
+    {
+     "seccion": "A",
+     "t": 587.2
+    },
+    {
+     "seccion": "A",
+     "t": 603.7
+    },
+    {
+     "seccion": "B",
+     "t": 620.3
+    },
+    {
+     "seccion": "A",
+     "t": 628.6
+    },
+    {
+     "seccion": "fin",
+     "t": 645.1
+    }
+   ],
+   "fin": 650.632925170068
+  },
+  {
+   "n": 4,
+   "id": "mov2",
+   "titulo": "II. The Road",
+   "tituloEs": "II. El camino",
+   "movimiento": 2,
+   "inicio": 650.632925170068,
+   "escena": "estanque",
+   "tonica": 48,
+   "escala": "MAY",
+   "bpm": 112,
+   "nota": "Pip echa a andar por el camino; cada ola, más rápido (saltitos, corre).",
+   "secciones": [
+    {
+     "seccion": "intro",
+     "t": 651.1
+    },
+    {
+     "seccion": "A",
+     "t": 655.4
+    },
+    {
+     "seccion": "A",
+     "t": 672.6
+    },
+    {
+     "seccion": "B",
+     "t": 689.7
+    },
+    {
+     "seccion": "A",
+     "t": 706.8
+    },
+    {
+     "seccion": "puente",
+     "t": 724
+    },
+    {
+     "seccion": "A",
+     "t": 732.6
+    },
+    {
+     "seccion": "B",
+     "t": 749.7
+    },
+    {
+     "seccion": "A",
+     "t": 766.8
+    },
+    {
+     "seccion": "puente",
+     "t": 784
+    },
+    {
+     "seccion": "A",
+     "t": 792.6
+    },
+    {
+     "seccion": "B",
+     "t": 809.7
+    },
+    {
+     "seccion": "A",
+     "t": 826.8
+    },
+    {
+     "seccion": "A",
+     "t": 844
+    },
+    {
+     "seccion": "fin",
+     "t": 861.1
+    }
+   ],
+   "fin": 866.8078911564626
+  },
+  {
+   "n": 5,
+   "id": "mov2b",
+   "titulo": "II. Meadow Breeze",
+   "tituloEs": "II. Brisa en la pradera",
+   "movimiento": 2,
+   "inicio": 866.8078911564626,
+   "escena": "estanque",
+   "tonica": 53,
+   "escala": "MAY",
+   "bpm": 96,
+   "nota": "Pradera en calma: Pip camina despacio, mariposas y flores que se mecen.",
+   "secciones": [
+    {
+     "seccion": "intro",
+     "t": 867.3
+    },
+    {
+     "seccion": "A",
+     "t": 869.8
+    },
+    {
+     "seccion": "A",
+     "t": 879.8
+    },
+    {
+     "seccion": "B",
+     "t": 889.8
+    },
+    {
+     "seccion": "A",
+     "t": 894.8
+    },
+    {
+     "seccion": "puente",
+     "t": 904.8
+    },
+    {
+     "seccion": "A",
+     "t": 907.3
+    },
+    {
+     "seccion": "B",
+     "t": 917.3
+    },
+    {
+     "seccion": "A",
+     "t": 922.3
+    },
+    {
+     "seccion": "A",
+     "t": 932.3
+    },
+    {
+     "seccion": "B",
+     "t": 942.3
+    },
+    {
+     "seccion": "A",
+     "t": 947.3
+    },
+    {
+     "seccion": "puente",
+     "t": 957.3
+    },
+    {
+     "seccion": "A",
+     "t": 959.8
+    },
+    {
+     "seccion": "B",
+     "t": 969.8
+    },
+    {
+     "seccion": "fin",
+     "t": 974.8
+    }
+   ],
+   "fin": 978.5275283446712
+  },
+  {
+   "n": 6,
+   "id": "mov2c",
+   "titulo": "II. Mountain Pass",
+   "tituloEs": "II. El paso de montaña",
+   "movimiento": 2,
+   "inicio": 978.5275283446712,
+   "escena": "ruinas",
+   "tonica": 50,
+   "escala": "DOR",
+   "bpm": 104,
+   "nota": "Pip sube la montaña con la mochila; viento y nubes; coronan la cima.",
+   "secciones": [
+    {
+     "seccion": "intro",
+     "t": 979
+    },
+    {
+     "seccion": "A",
+     "t": 983.6
+    },
+    {
+     "seccion": "A",
+     "t": 1002.1
+    },
+    {
+     "seccion": "B",
+     "t": 1020.6
+    },
+    {
+     "seccion": "A",
+     "t": 1029.8
+    },
+    {
+     "seccion": "puente",
+     "t": 1048.3
+    },
+    {
+     "seccion": "A",
+     "t": 1052.9
+    },
+    {
+     "seccion": "B",
+     "t": 1071.3
+    },
+    {
+     "seccion": "A",
+     "t": 1080.6
+    },
+    {
+     "seccion": "A",
+     "t": 1099
+    },
+    {
+     "seccion": "B",
+     "t": 1117.5
+    },
+    {
+     "seccion": "fin",
+     "t": 1126.7
+    }
+   ],
+   "fin": 1132.7543990929705
+  },
+  {
+   "n": 7,
+   "id": "mov2d",
+   "titulo": "II. Starry Camp",
+   "tituloEs": "II. Campamento bajo las estrellas",
+   "movimiento": 2,
+   "inicio": 1132.7543990929705,
+   "escena": "luciernagas",
+   "tonica": 58,
+   "escala": "MAY",
+   "bpm": 76,
+   "nota": "Campamento nocturno: Pip junto a una hoguera, estrellas y luciérnagas.",
+   "secciones": [
+    {
+     "seccion": "intro",
+     "t": 1133.3
+    },
+    {
+     "seccion": "A",
+     "t": 1139.6
+    },
+    {
+     "seccion": "B",
+     "t": 1164.8
+    },
+    {
+     "seccion": "A",
+     "t": 1177.5
+    },
+    {
+     "seccion": "puente",
+     "t": 1202.7
+    },
+    {
+     "seccion": "B",
+     "t": 1209
+    },
+    {
+     "seccion": "A",
+     "t": 1221.7
+    },
+    {
+     "seccion": "fin",
+     "t": 1246.9
+    }
+   ],
+   "fin": 1255.0192063492063
+  },
+  {
+   "n": 8,
+   "id": "mov3a",
+   "titulo": "III. A Stranger Appears",
+   "tituloEs": "III. Aparece un desconocido",
+   "movimiento": 3,
+   "inicio": 1255.0192063492063,
+   "escena": "ruinas",
+   "tonica": 55,
+   "escala": "MEN",
+   "bpm": 84,
+   "nota": "Una figura encapuchada aparece entre las ruinas; Pip se asusta y luego se acerca.",
+   "secciones": [
+    {
+     "seccion": "intro",
+     "t": 1255.5
+    },
+    {
+     "seccion": "A",
+     "t": 1261.2
+    },
+    {
+     "seccion": "A",
+     "t": 1284.1
+    },
+    {
+     "seccion": "B",
+     "t": 1306.9
+    },
+    {
+     "seccion": "A",
+     "t": 1318.4
+    },
+    {
+     "seccion": "puente",
+     "t": 1341.2
+    },
+    {
+     "seccion": "B",
+     "t": 1346.9
+    },
+    {
+     "seccion": "A",
+     "t": 1358.4
+    },
+    {
+     "seccion": "fin",
+     "t": 1381.2
+    }
+   ],
+   "fin": 1388.6397505668933
+  },
+  {
+   "n": 9,
+   "id": "mov3b",
+   "titulo": "III. Companions",
+   "tituloEs": "III. Compañeros",
+   "movimiento": 3,
+   "inicio": 1388.6397505668933,
+   "escena": "sakura",
+   "tonica": 51,
+   "escala": "MAY",
+   "bpm": 92,
+   "nota": "Pip y sus nuevos compañeros caminan juntos (siluetas de grupo).",
+   "secciones": [
+    {
+     "seccion": "intro",
+     "t": 1389.1
+    },
+    {
+     "seccion": "A",
+     "t": 1394.4
+    },
+    {
+     "seccion": "A",
+     "t": 1415.2
+    },
+    {
+     "seccion": "B",
+     "t": 1436.1
+    },
+    {
+     "seccion": "A",
+     "t": 1446.5
+    },
+    {
+     "seccion": "puente",
+     "t": 1467.4
+    },
+    {
+     "seccion": "B",
+     "t": 1472.6
+    },
+    {
+     "seccion": "A",
+     "t": 1483.1
+    },
+    {
+     "seccion": "fin",
+     "t": 1503.9
+    }
+   ],
+   "fin": 1510.6136054421768
+  },
+  {
+   "n": 10,
+   "id": "mov3c",
+   "titulo": "III. Sharing a Meal",
+   "tituloEs": "III. Compartiendo la comida",
+   "movimiento": 3,
+   "inicio": 1510.6136054421768,
+   "escena": "farolillos",
+   "tonica": 58,
+   "escala": "MAY",
+   "bpm": 108,
+   "nota": "Comida junto al fuego, brindis con linternas.",
+   "secciones": [
+    {
+     "seccion": "intro",
+     "t": 1511.1
+    },
+    {
+     "seccion": "A",
+     "t": 1513.3
+    },
+    {
+     "seccion": "A",
+     "t": 1522.2
+    },
+    {
+     "seccion": "B",
+     "t": 1531.1
+    },
+    {
+     "seccion": "A",
+     "t": 1535.6
+    },
+    {
+     "seccion": "puente",
+     "t": 1544.4
+    },
+    {
+     "seccion": "A",
+     "t": 1546.7
+    },
+    {
+     "seccion": "B",
+     "t": 1555.6
+    },
+    {
+     "seccion": "A",
+     "t": 1560
+    },
+    {
+     "seccion": "A",
+     "t": 1568.9
+    },
+    {
+     "seccion": "B",
+     "t": 1577.8
+    },
+    {
+     "seccion": "A",
+     "t": 1582.2
+    },
+    {
+     "seccion": "puente",
+     "t": 1591.1
+    },
+    {
+     "seccion": "A",
+     "t": 1593.3
+    },
+    {
+     "seccion": "fin",
+     "t": 1602.2
+    }
+   ],
+   "fin": 1605.6421768707482
+  },
+  {
+   "n": 11,
+   "id": "mov4a",
+   "titulo": "IV. Village Square",
+   "tituloEs": "IV. La plaza del pueblo",
+   "movimiento": 4,
+   "inicio": 1605.6421768707482,
+   "escena": "farolillos",
+   "tonica": 53,
+   "escala": "MAY",
+   "bpm": 120,
+   "nota": "Llegan a una plaza de pueblo con farolillos; Pip mira todo asombrado.",
+   "secciones": [
+    {
+     "seccion": "intro",
+     "t": 1606.1
+    },
+    {
+     "seccion": "A",
+     "t": 1610.1
+    },
+    {
+     "seccion": "A",
+     "t": 1626.1
+    },
+    {
+     "seccion": "B",
+     "t": 1642.1
+    },
+    {
+     "seccion": "A",
+     "t": 1650.1
+    },
+    {
+     "seccion": "puente",
+     "t": 1666.1
+    },
+    {
+     "seccion": "B",
+     "t": 1670.1
+    },
+    {
+     "seccion": "A",
+     "t": 1678.1
+    },
+    {
+     "seccion": "A",
+     "t": 1694.1
+    },
+    {
+     "seccion": "A",
+     "t": 1710.1
+    },
+    {
+     "seccion": "B",
+     "t": 1726.1
+    },
+    {
+     "seccion": "A",
+     "t": 1734.1
+    },
+    {
+     "seccion": "fin",
+     "t": 1750.1
+    }
+   ],
+   "fin": 1755.5054648526077
+  },
+  {
+   "n": 12,
+   "id": "mov4b",
+   "titulo": "IV. Market Day",
+   "tituloEs": "IV. Día de mercado",
+   "movimiento": 4,
+   "inicio": 1755.5054648526077,
+   "escena": "neon",
+   "tonica": 48,
+   "escala": "MAY",
+   "bpm": 108,
+   "nota": "Puestos del mercado; Pip compra peces; neones y ajetreo.",
+   "secciones": [
+    {
+     "seccion": "intro",
+     "t": 1756
+    },
+    {
+     "seccion": "A",
+     "t": 1760.4
+    },
+    {
+     "seccion": "A",
+     "t": 1778.2
+    },
+    {
+     "seccion": "B",
+     "t": 1796
+    },
+    {
+     "seccion": "A",
+     "t": 1804.9
+    },
+    {
+     "seccion": "puente",
+     "t": 1822.7
+    },
+    {
+     "seccion": "B",
+     "t": 1827.1
+    },
+    {
+     "seccion": "A",
+     "t": 1836
+    },
+    {
+     "seccion": "A",
+     "t": 1853.8
+    },
+    {
+     "seccion": "B",
+     "t": 1871.6
+    },
+    {
+     "seccion": "A",
+     "t": 1880.4
+    },
+    {
+     "seccion": "fin",
+     "t": 1898.2
+    }
+   ],
+   "fin": 1904.0757823129252
+  },
+  {
+   "n": 13,
+   "id": "mov4c",
+   "titulo": "IV. Inn at Night",
+   "tituloEs": "IV. La posada de noche",
+   "movimiento": 4,
+   "inicio": 1904.0757823129252,
+   "escena": "lluvia",
+   "tonica": 55,
+   "escala": "MAY",
+   "bpm": 72,
+   "nota": "Posada de noche con lluvia en la ventana; Pip descansa con una taza.",
+   "secciones": [
+    {
+     "seccion": "intro",
+     "t": 1904.6
+    },
+    {
+     "seccion": "A",
+     "t": 1911.2
+    },
+    {
+     "seccion": "A",
+     "t": 1937.9
+    },
+    {
+     "seccion": "B",
+     "t": 1964.6
+    },
+    {
+     "seccion": "A",
+     "t": 1977.9
+    },
+    {
+     "seccion": "puente",
+     "t": 2004.6
+    },
+    {
+     "seccion": "B",
+     "t": 2011.2
+    },
+    {
+     "seccion": "A",
+     "t": 2024.6
+    },
+    {
+     "seccion": "fin",
+     "t": 2051.2
+    }
+   ],
+   "fin": 2059.71641723356
+  },
+  {
+   "n": 14,
+   "id": "mov4d",
+   "titulo": "IV. Festival",
+   "tituloEs": "IV. La fiesta",
+   "movimiento": 4,
+   "inicio": 2059.71641723356,
+   "escena": "farolillos",
+   "tonica": 50,
+   "escala": "MAY",
+   "bpm": 126,
+   "nota": "Fiesta de farolillos; baile y fuegos.",
+   "secciones": [
+    {
+     "seccion": "intro",
+     "t": 2060.2
+    },
+    {
+     "seccion": "A",
+     "t": 2062.1
+    },
+    {
+     "seccion": "A",
+     "t": 2069.7
+    },
+    {
+     "seccion": "B",
+     "t": 2077.4
+    },
+    {
+     "seccion": "A",
+     "t": 2081.2
+    },
+    {
+     "seccion": "puente",
+     "t": 2088.8
+    },
+    {
+     "seccion": "B",
+     "t": 2090.7
+    },
+    {
+     "seccion": "A",
+     "t": 2094.5
+    },
+    {
+     "seccion": "A",
+     "t": 2102.1
+    },
+    {
+     "seccion": "A",
+     "t": 2109.7
+    },
+    {
+     "seccion": "B",
+     "t": 2117.4
+    },
+    {
+     "seccion": "A",
+     "t": 2121.2
+    },
+    {
+     "seccion": "puente",
+     "t": 2128.8
+    },
+    {
+     "seccion": "A",
+     "t": 2130.7
+    },
+    {
+     "seccion": "fin",
+     "t": 2138.3
+    }
+   ],
+   "fin": 2141.3837641723358
+  },
+  {
+   "n": 15,
+   "id": "mov5a",
+   "titulo": "V. Shadows Gather",
+   "tituloEs": "V. Las sombras se juntan",
+   "movimiento": 5,
+   "inicio": 2141.3837641723358,
+   "escena": "ruinas",
+   "tonica": 47,
+   "escala": "MEN",
+   "bpm": 88,
+   "nota": "Cielo que se oscurece, sombras que se alargan por el camino.",
+   "secciones": [
+    {
+     "seccion": "intro",
+     "t": 2141.9
+    },
+    {
+     "seccion": "A",
+     "t": 2147.3
+    },
+    {
+     "seccion": "A",
+     "t": 2169.2
+    },
+    {
+     "seccion": "B",
+     "t": 2191
+    },
+    {
+     "seccion": "A",
+     "t": 2201.9
+    },
+    {
+     "seccion": "puente",
+     "t": 2223.7
+    },
+    {
+     "seccion": "B",
+     "t": 2229.2
+    },
+    {
+     "seccion": "A",
+     "t": 2240.1
+    },
+    {
+     "seccion": "fin",
+     "t": 2261.9
+    }
+   ],
+   "fin": 2268.998843537415
+  },
+  {
+   "n": 16,
+   "id": "mov5b",
+   "titulo": "V. Battle!",
+   "tituloEs": "V. ¡Batalla!",
+   "movimiento": 5,
+   "inicio": 2268.998843537415,
+   "escena": "neon",
+   "tonica": 52,
+   "escala": "MEN",
+   "bpm": 144,
+   "nota": "Combate: Pip y su grupo contra criaturas de sombra (destellos, golpes).",
+   "secciones": [
+    {
+     "seccion": "intro",
+     "t": 2269.5
+    },
+    {
+     "seccion": "A",
+     "t": 2272.8
+    },
+    {
+     "seccion": "A",
+     "t": 2286.2
+    },
+    {
+     "seccion": "B",
+     "t": 2299.5
+    },
+    {
+     "seccion": "A",
+     "t": 2306.2
+    },
+    {
+     "seccion": "puente",
+     "t": 2319.5
+    },
+    {
+     "seccion": "A",
+     "t": 2322.8
+    },
+    {
+     "seccion": "B",
+     "t": 2336.2
+    },
+    {
+     "seccion": "A",
+     "t": 2342.8
+    },
+    {
+     "seccion": "A",
+     "t": 2356.2
+    },
+    {
+     "seccion": "B",
+     "t": 2369.5
+    },
+    {
+     "seccion": "A",
+     "t": 2376.2
+    },
+    {
+     "seccion": "fin",
+     "t": 2389.5
+    }
+   ],
+   "fin": 2394.0340136054424
+  },
+  {
+   "n": 17,
+   "id": "mov5c",
+   "titulo": "V. Dungeon Depths",
+   "tituloEs": "V. Las profundidades",
+   "movimiento": 5,
+   "inicio": 2394.0340136054424,
+   "escena": "ruinas",
+   "tonica": 45,
+   "escala": "FRI",
+   "bpm": 72,
+   "nota": "Descenso a una mazmorra; antorchas, ojos que brillan.",
+   "secciones": [
+    {
+     "seccion": "intro",
+     "t": 2394.5
+    },
+    {
+     "seccion": "A",
+     "t": 2401.2
+    },
+    {
+     "seccion": "A",
+     "t": 2427.9
+    },
+    {
+     "seccion": "B",
+     "t": 2454.5
+    },
+    {
+     "seccion": "A",
+     "t": 2467.9
+    },
+    {
+     "seccion": "puente",
+     "t": 2494.5
+    },
+    {
+     "seccion": "B",
+     "t": 2501.2
+    },
+    {
+     "seccion": "A",
+     "t": 2514.5
+    },
+    {
+     "seccion": "fin",
+     "t": 2541.2
+    }
+   ],
+   "fin": 2549.674648526077
+  },
+  {
+   "n": 18,
+   "id": "mov5d",
+   "titulo": "V. The Final Foe",
+   "tituloEs": "V. El enemigo final",
+   "movimiento": 5,
+   "inicio": 2549.674648526077,
+   "escena": "neon",
+   "tonica": 57,
+   "escala": "MEN",
+   "bpm": 152,
+   "nota": "Jefe final: el combate más intenso; cámara temblando.",
+   "secciones": [
+    {
+     "seccion": "intro",
+     "t": 2550.2
+    },
+    {
+     "seccion": "A",
+     "t": 2553.3
+    },
+    {
+     "seccion": "A",
+     "t": 2566
+    },
+    {
+     "seccion": "B",
+     "t": 2578.6
+    },
+    {
+     "seccion": "A",
+     "t": 2584.9
+    },
+    {
+     "seccion": "puente",
+     "t": 2597.5
+    },
+    {
+     "seccion": "A",
+     "t": 2600.7
+    },
+    {
+     "seccion": "B",
+     "t": 2613.3
+    },
+    {
+     "seccion": "A",
+     "t": 2619.6
+    },
+    {
+     "seccion": "A",
+     "t": 2632.3
+    },
+    {
+     "seccion": "B",
+     "t": 2644.9
+    },
+    {
+     "seccion": "A",
+     "t": 2651.2
+    },
+    {
+     "seccion": "fin",
+     "t": 2663.9
+    }
+   ],
+   "fin": 2668.2079591836737
+  },
+  {
+   "n": 19,
+   "id": "mov5e",
+   "titulo": "V. Victory!",
+   "tituloEs": "V. ¡Victoria!",
+   "movimiento": 5,
+   "inicio": 2668.2079591836737,
+   "escena": "sakura",
+   "tonica": 48,
+   "escala": "MAY",
+   "bpm": 120,
+   "nota": "Victoria: amanece, confeti de pétalos, Pip salta de alegría.",
+   "secciones": [
+    {
+     "seccion": "intro",
+     "t": 2668.7
+    },
+    {
+     "seccion": "A",
+     "t": 2672.7
+    },
+    {
+     "seccion": "B",
+     "t": 2688.7
+    },
+    {
+     "seccion": "A",
+     "t": 2696.7
+    },
+    {
+     "seccion": "puente",
+     "t": 2712.7
+    },
+    {
+     "seccion": "A",
+     "t": 2716.7
+    },
+    {
+     "seccion": "B",
+     "t": 2732.7
+    },
+    {
+     "seccion": "A",
+     "t": 2740.7
+    },
+    {
+     "seccion": "A",
+     "t": 2756.7
+    },
+    {
+     "seccion": "B",
+     "t": 2772.7
+    },
+    {
+     "seccion": "A",
+     "t": 2780.7
+    },
+    {
+     "seccion": "fin",
+     "t": 2796.7
+    }
+   ],
+   "fin": 2802.010702947846
+  },
+  {
+   "n": 20,
+   "id": "mov6a",
+   "titulo": "VI. Set Sail (I) · The March",
+   "tituloEs": "VI. Zarpar (I) · La marcha",
+   "movimiento": 6,
+   "inicio": 2802.010702947846,
+   "escena": "ruinas",
+   "tonica": 53,
+   "escala": "MAY",
+   "bpm": 126,
+   "nota": "Marcha militar hacia el puerto: Pip y la tripulación suben al barco.",
+   "secciones": [
+    {
+     "seccion": "intro",
+     "t": 2802.5
+    },
+    {
+     "seccion": "A",
+     "t": 2806.3
+    },
+    {
+     "seccion": "A",
+     "t": 2821.6
+    },
+    {
+     "seccion": "F",
+     "t": 2836.8
+    },
+    {
+     "seccion": "B",
+     "t": 2844.4
+    },
+    {
+     "seccion": "A",
+     "t": 2859.7
+    },
+    {
+     "seccion": "A",
+     "t": 2874.9
+    },
+    {
+     "seccion": "F",
+     "t": 2890.1
+    },
+    {
+     "seccion": "B",
+     "t": 2897.7
+    },
+    {
+     "seccion": "A",
+     "t": 2913
+    },
+    {
+     "seccion": "A",
+     "t": 2928.2
+    },
+    {
+     "seccion": "F",
+     "t": 2943.5
+    },
+    {
+     "seccion": "A",
+     "t": 2951.1
+    },
+    {
+     "seccion": "fin",
+     "t": 2966.3
+    }
+   ],
+   "fin": 2971.4180725623582
+  },
+  {
+   "n": 21,
+   "id": "mov6b",
+   "titulo": "VI. Set Sail (II) · Open Sea",
+   "tituloEs": "VI. Zarpar (II) · La mar abierta",
+   "movimiento": 6,
+   "inicio": 2971.4180725623582,
+   "escena": "farolillos",
+   "tonica": 57,
+   "escala": "MAY",
+   "bpm": 100,
+   "nota": "El barco zarpa; mar abierta, gaviotas, olas; clímax de la pieza.",
+   "secciones": [
+    {
+     "seccion": "intro",
+     "t": 2971.9
+    },
+    {
+     "seccion": "A",
+     "t": 2974.3
+    },
+    {
+     "seccion": "A",
+     "t": 2983.9
+    },
+    {
+     "seccion": "B",
+     "t": 2993.5
+    },
+    {
+     "seccion": "A",
+     "t": 3003.1
+    },
+    {
+     "seccion": "puente",
+     "t": 3012.7
+    },
+    {
+     "seccion": "A",
+     "t": 3017.5
+    },
+    {
+     "seccion": "B",
+     "t": 3027.1
+    },
+    {
+     "seccion": "A",
+     "t": 3036.7
+    },
+    {
+     "seccion": "puente",
+     "t": 3046.3
+    },
+    {
+     "seccion": "A",
+     "t": 3051.1
+    },
+    {
+     "seccion": "B",
+     "t": 3060.7
+    },
+    {
+     "seccion": "A",
+     "t": 3070.3
+    },
+    {
+     "seccion": "fin",
+     "t": 3079.9
+    }
+   ],
+   "fin": 3083.564058956916
+  },
+  {
+   "n": 22,
+   "id": "mov6c",
+   "titulo": "VI. Horizon",
+   "tituloEs": "VI. El horizonte",
+   "movimiento": 6,
+   "inicio": 3083.564058956916,
+   "escena": "farolillos",
+   "tonica": 48,
+   "escala": "MAY",
+   "bpm": 108,
+   "nota": "Atardecer en el mar con el horizonte al frente; Pip mira lejos.",
+   "secciones": [
+    {
+     "seccion": "intro",
+     "t": 3084.1
+    },
+    {
+     "seccion": "A",
+     "t": 3088.5
+    },
+    {
+     "seccion": "A",
+     "t": 3106.3
+    },
+    {
+     "seccion": "B",
+     "t": 3124.1
+    },
+    {
+     "seccion": "A",
+     "t": 3133
+    },
+    {
+     "seccion": "B",
+     "t": 3150.7
+    },
+    {
+     "seccion": "A",
+     "t": 3159.6
+    },
+    {
+     "seccion": "B",
+     "t": 3177.4
+    },
+    {
+     "seccion": "A",
+     "t": 3186.3
+    },
+    {
+     "seccion": "puente",
+     "t": 3204.1
+    },
+    {
+     "seccion": "A",
+     "t": 3208.5
+    },
+    {
+     "seccion": "fin",
+     "t": 3226.3
+    }
+   ],
+   "fin": 3232.201655328798
+  },
+  {
+   "n": 23,
+   "id": "mov6d",
+   "titulo": "VI. Home, from Afar",
+   "tituloEs": "VI. Hogar, desde lejos",
+   "movimiento": 6,
+   "inicio": 3232.201655328798,
+   "escena": "luciernagas",
+   "tonica": 48,
+   "escala": "MAY",
+   "bpm": 72,
+   "nota": "Pip en la proa recuerda su casa (luciérnagas); el tema del hogar cierra la pieza.",
+   "secciones": [
+    {
+     "seccion": "intro",
+     "t": 3232.7
+    },
+    {
+     "seccion": "A",
+     "t": 3239.4
+    },
+    {
+     "seccion": "A",
+     "t": 3266
+    },
+    {
+     "seccion": "B",
+     "t": 3292.7
+    },
+    {
+     "seccion": "A",
+     "t": 3319.4
+    },
+    {
+     "seccion": "fin",
+     "t": 3346
+    }
+   ],
+   "fin": 3361.912607709751
+  }
+ ]
+}
