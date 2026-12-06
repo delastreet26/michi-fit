@@ -77,7 +77,7 @@ const GANCHOS3 = {
     '7 - - 8 7 - 5 - | 3 - - - 1 - - - | 0 - 1 3 4 - 5 - | 4 - - - 3 - - -',
     ['i7', 'bIImaj7', 'iv7', 'i7', 'bVImaj7', 'bvii7', 'iv7', 'bIImaj7#11'],
     '3 - 1 - 0 - - - | 0 - - - - - - -', ['bIImaj7', 'i7'],
-    { variantes: { estanque: { lead: { inst: 'koto', vel: .34 }, arp: { modo: 'harp', inst: 'piano', vel: .05 }, teclas: { novenas: 0, septimas: 1 } } } }),
+    { variantes: { estanque: { lead: { inst: 'koto', vel: .95 }, arp: { modo: 'harp', inst: 'piano', vel: .05 }, teclas: { novenas: 0, septimas: 1 } } } }),
 
   // 30 · Último tren a casa. Sol menor, piano en la ciudad de neón: nostalgia de vuelta de noche.
   tren: g('Last Train Home', 'Último tren a casa', 'neon', 'piano', 55, 'MEN', 74, 67,
