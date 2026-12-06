@@ -34,6 +34,26 @@ const VARIANTES = {
     mezcla:   { ...MEZCLA_LOFI, rev: .32, sala: .85, amort: .5, eco: .24, ecoFb: .38, lp: 4200, swing: .22, humano: .9, cinta: 1, vinilo: .6 },
   }),
 };
+// Bosque: ocarina y arpa, aire celta; pad de triángulo muy bajo, sin lluvia
+VARIANTES.bosque = Object.assign({}, BASE_LOFI, {
+  nombre: 'Bosque',
+  lead:     { inst: 'ocarina', vel: .3, pan: 0 },
+  terceras: { inst: 'flauta', vel: .1, pan: .3 },
+  contra:   { inst: 'flauta', vel: .11, pan: -.3 },
+  arp:      { modo: 'harp', inst: 'arpa', vel: .09, pan: 'abierto' },
+  pad:      { inst: 'padTri', vel: .035 },
+  mezcla:   { ...MEZCLA_LOFI, rev: .28, sala: .8, amort: .5, eco: .18, ecoFb: .3, lp: 4000, swing: .26, humano: 1, cinta: 1, vinilo: .7 },
+});
+// Ruinas: flauta con campanitas lejanas, más reverb (piedra), pad oscuro
+VARIANTES.ruinas = Object.assign({}, BASE_LOFI, {
+  nombre: 'Ruinas',
+  lead:     { inst: 'flauta', vel: .3, pan: 0 },
+  terceras: { inst: 'ocarina', vel: .1, pan: .3 },
+  contra:   { inst: 'koto', vel: .11, pan: -.3 },
+  arp:      { modo: 'harp', inst: 'campana', vel: .045, pan: 'abierto' },
+  pad:      { inst: 'pad', vel: .04 },
+  mezcla:   { ...MEZCLA_LOFI, rev: .36, sala: .88, amort: .45, eco: .2, ecoFb: .34, lp: 3800, swing: .26, humano: 1, cinta: 1, vinilo: .8 },
+});
 VARIANTES.estanqueLluvia = Object.assign({}, VARIANTES.estanque, { nombre: 'Estanque con lluvia', base: 'estanque',
   mezcla: Object.assign({}, VARIANTES.estanque.mezcla, { lluvia: .35 }) });
 VARIANTES.neonLluvia = Object.assign({}, VARIANTES.neon, { nombre: 'Neón con lluvia', base: 'neon',

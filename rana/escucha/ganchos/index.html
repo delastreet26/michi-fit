@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ribbit Radio · Laboratorio de ganchos</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DotGothic16&family=Rubik:wght@400;500;700&display=swap">
+<style>
+/* Misma orilla del estanque que la página de prueba: añil, verde rana, rojo torii. Aquí manda votar. */
+:root{color-scheme:dark;--bg:#101a2e;--panel:#18253f;--line:#060b16;--ink:#f3efe4;--muted:#a9b6cf;--rana:#5fb84a;--torii:#d64a3a;
+  --pix:"DotGothic16",ui-monospace,monospace;--body:"Rubik",system-ui,-apple-system,"Segoe UI",sans-serif}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--body);overflow-x:clip}
+.wrap{max-width:1000px;margin:0 auto;padding:22px max(4vw,14px) 120px}
+h1{font:400 clamp(28px,5vw,42px)/1.1 var(--pix);margin:0 0 6px;text-wrap:balance}
+h1 span{color:var(--rana)}
+.sub{color:var(--muted);margin:0 0 20px;max-width:66ch}
+.lista{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.g{background:var(--panel);border:3px solid var(--line);border-radius:10px;padding:14px 16px;box-shadow:0 4px 0 var(--line);transition:border-color .15s}
+.g.on{border-color:var(--rana)}
+.cab{display:flex;gap:12px;align-items:center}
+.cab>div{flex:1}
+.num{font:400 22px/1 var(--pix);color:var(--torii);width:34px;flex:none;text-align:center}
+h3{margin:0;font:700 18px/1.25 var(--body)}
+.es{margin:0;color:var(--muted);font-size:13px}
+.meta{margin:10px 0 4px;font-size:13px;color:var(--rana)}
+.g p:not(.es):not(.meta){margin:0 0 10px;font-size:14.5px}
+audio{width:100%;height:44px}
+.fav{flex:none;width:44px;height:44px;border-radius:50%;border:3px solid var(--line);background:#0c1424;color:#4b5873;font-size:20px;cursor:pointer}
+.fav[aria-pressed="true"]{background:var(--rana);color:#fff}
+.fav:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.barra{position:fixed;left:0;right:0;bottom:0;background:#0b1322ee;border-top:3px solid var(--line);padding:12px max(4vw,14px)}
+.barra div{max-width:1000px;margin:0 auto;display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+.barra p{margin:0;flex:1;color:var(--muted)}
+.barra b{color:#fff}
+.barra button{font:500 15px var(--body);padding:10px 16px;border-radius:8px;border:3px solid var(--line);background:var(--rana);color:#fff;cursor:pointer}
+.barra button:disabled{opacity:.5;cursor:default}
+@media(max-width:700px){.lista{grid-template-columns:minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Laboratorio de <span>ganchos</span></h1>
+  <p class="sub">Diez ideas de melodía de unos 30 segundos, cada una con su ambiente. Marca con ♥ las que se te queden en la cabeza (con 3 o 4 basta). Las elegidas las convertiremos en temas completos de unos 3 minutos. Ninguna se basa en ninguna canción existente.</p>
+  <div class="lista">
+    <div class="g" data-n="1">
+      <div class="cab"><span class="num">1</span><div><h3>Moss Steps</h3><p class="es">Escalones de musgo · Ruinas</p></div>
+        <button class="fav" aria-pressed="false" aria-label="Marcar Moss Steps como favorita">♥</button></div>
+      <p class="meta">Flauta y campanitas · Mi dórico · 76 bpm</p>
+      <p>Un motivo que sube y se queda suspendido; en la segunda vuelta trepa más alto, sobre un acorde que brilla.</p>
+      <audio controls preload="none" src="musgo.mp3"></audio>
+    </div>
+    <div class="g" data-n="2">
+      <div class="cab"><span class="num">2</span><div><h3>Firefly Path</h3><p class="es">Senda de luciérnagas · Bosque</p></div>
+        <button class="fav" aria-pressed="false" aria-label="Marcar Firefly Path como favorita">♥</button></div>
+      <p class="meta">Ocarina y arpa · Sol mixolidio · 72 bpm</p>
+      <p>Aire celta: la misma frase dos veces, pero la segunda con otro acorde debajo y cambia de color.</p>
+      <audio controls preload="none" src="luciernagas.mp3"></audio>
+    </div>
+    <div class="g" data-n="3">
+      <div class="cab"><span class="num">3</span><div><h3>Sunken Temple</h3><p class="es">Templo hundido · Ruinas</p></div>
+        <button class="fav" aria-pressed="false" aria-label="Marcar Sunken Temple como favorita">♥</button></div>
+      <p class="meta">Flauta, koto y campanas · La menor · 6/8 · 68 bpm</p>
+      <p>Balanceo de vals lento y melancolía de RPG; al final de la frase un acorde mayor abre la luz.</p>
+      <audio controls preload="none" src="templo.mp3"></audio>
+    </div>
+    <div class="g" data-n="4">
+      <div class="cab"><span class="num">4</span><div><h3>Paper Lanterns</h3><p class="es">Farolillos de papel · Farolillos</p></div>
+        <button class="fav" aria-pressed="false" aria-label="Marcar Paper Lanterns como favorita">♥</button></div>
+      <p class="meta">Koto y shakuhachi · Escala «yo» japonesa · 80 bpm</p>
+      <p>Notas repetidas y a contratiempo, muy rítmico; la shakuhachi contesta por debajo.</p>
+      <audio controls preload="none" src="farolillos.mp3"></audio>
+    </div>
+    <div class="g" data-n="5">
+      <div class="cab"><span class="num">5</span><div><h3>Cloud Village</h3><p class="es">Aldea en las nubes · Cerezos</p></div>
+        <button class="fav" aria-pressed="false" aria-label="Marcar Cloud Village como favorita">♥</button></div>
+      <p class="meta">Flauta · Fa lidio · 74 bpm</p>
+      <p>Brillo de sueño (el modo de muchas músicas de aldea de RPG), luminosa y tranquila.</p>
+      <audio controls preload="none" src="nubes.mp3"></audio>
+    </div>
+    <div class="g" data-n="6">
+      <div class="cab"><span class="num">6</span><div><h3>Neon Koi</h3><p class="es">Koi de neón · Neón</p></div>
+        <button class="fav" aria-pressed="false" aria-label="Marcar Neon Koi como favorita">♥</button></div>
+      <p class="meta">Sintetizador · Do dórico · 82 bpm</p>
+      <p>Más groove, casi R&B: una nota repetida que se te queda.</p>
+      <audio controls preload="none" src="koiNeon.mp3"></audio>
+    </div>
+    <div class="g" data-n="7">
+      <div class="cab"><span class="num">7</span><div><h3>Rainy Bookshop</h3><p class="es">Librería con lluvia · Lluvia</p></div>
+        <button class="fav" aria-pressed="false" aria-label="Marcar Rainy Bookshop como favorita">♥</button></div>
+      <p class="meta">Flauta y Rhodes · Si♭ mayor · 70 bpm</p>
+      <p>La más «lofi clásica»: acordes de jazz y lluvia suave. Para estudiar.</p>
+      <audio controls preload="none" src="libreria.mp3"></audio>
+    </div>
+    <div class="g" data-n="8">
+      <div class="cab"><span class="num">8</span><div><h3>Mountain Pass</h3><p class="es">Paso de montaña · Bosque</p></div>
+        <button class="fav" aria-pressed="false" aria-label="Marcar Mountain Pass como favorita">♥</button></div>
+      <p class="meta">Ocarina · Mi menor · 84 bpm</p>
+      <p>La más aventurera y con más empuje: pregunta y respuesta, como un tema de mapa.</p>
+      <audio controls preload="none" src="montana.mp3"></audio>
+    </div>
+    <div class="g" data-n="9">
+      <div class="cab"><span class="num">9</span><div><h3>Starlit Shrine</h3><p class="es">Santuario estrellado · Farolillos de noche</p></div>
+        <button class="fav" aria-pressed="false" aria-label="Marcar Starlit Shrine como favorita">♥</button></div>
+      <p class="meta">Shakuhachi · Escala «in» japonesa · 66 bpm</p>
+      <p>Muy lenta y nocturna, con suspiros. Para dormir (y para el gato).</p>
+      <audio controls preload="none" src="estrellas.mp3"></audio>
+    </div>
+    <div class="g" data-n="10">
+      <div class="cab"><span class="num">10</span><div><h3>Long Way Home</h3><p class="es">El largo camino a casa · Estanque al atardecer</p></div>
+        <button class="fav" aria-pressed="false" aria-label="Marcar Long Way Home como favorita">♥</button></div>
+      <p class="meta">Ocarina · Do mayor · 76 bpm</p>
+      <p>Nostalgia de atardecer: termina en un acorde menor «prestado» que da un pellizco antes de volver a casa.</p>
+      <audio controls preload="none" src="caminoCasa.mp3"></audio>
+    </div>
+  </div>
+</div>
+<div class="barra"><div><p id="res">Aún no has marcado ninguna.</p><button id="copiar" disabled>Copiar mis favoritas</button></div></div>
+<script>
+const KEY='ribbit-ganchos-favs';
+let favs=new Set();try{favs=new Set(JSON.parse(localStorage.getItem(KEY)||'[]'))}catch(e){}
+const cards=[...document.querySelectorAll('.g')];
+function pinta(){
+  const sel=[];
+  for(const c of cards){const on=favs.has(c.dataset.n);c.classList.toggle('on',on);c.querySelector('.fav').setAttribute('aria-pressed',on);if(on)sel.push(c.dataset.n+' '+c.querySelector('h3').textContent)}
+  const res=document.getElementById('res');
+  res.innerHTML=sel.length?'Tus favoritas: <b>'+sel.join(', ')+'</b>':'Aún no has marcado ninguna.';
+  document.getElementById('copiar').disabled=!sel.length;
+  try{localStorage.setItem(KEY,JSON.stringify([...favs]))}catch(e){}
+  return sel;
+}
+cards.forEach(c=>c.querySelector('.fav').addEventListener('click',()=>{const n=c.dataset.n;favs.has(n)?favs.delete(n):favs.add(n);pinta()}));
+// que solo suene una a la vez
+document.querySelectorAll('audio').forEach(a=>a.addEventListener('play',()=>document.querySelectorAll('audio').forEach(b=>{if(b!==a)b.pause()})));
+document.getElementById('copiar').addEventListener('click',async e=>{
+  const t='Mis favoritas: '+pinta().join(', ');
+  try{await navigator.clipboard.writeText(t);e.target.textContent='¡Copiado!'}catch(err){e.target.textContent='Cópialo de la barra'}
+  setTimeout(()=>e.target.textContent='Copiar mis favoritas',1800);
+});
+pinta();
+</script>
+</body>
+</html>
