@@ -46,6 +46,16 @@ node video/generar.js video/listas/ribbit-01.json          # vídeo → salida/v
 - Para pasar un vídeo de más de 500 MB por el chat: `split -n 2` y luego en Windows
   `copy /b parte0 + parte1 video.mp4`.
 
+## En curso: «la pieza de 1 hora» (6 movimientos)
+
+- Idea del usuario: una sola pieza lofi de 1 h con 6 movimientos, con un motivo muy pegadizo que vuelve transformado.
+  Inspirada en la FORMA de *La Ley Innata* (suite con arco emocional y tema que regresa), nunca en sus melodías.
+- Borrador de movimientos: 1 Amanecer · 2 El camino · 3 Tormenta (sin ser épica) · 4 Claro · 5 Noche · 6 Regreso.
+- Paso 1 hecho: 8 candidatos de motivo en `musica/ganchos4.js` (lm1–lm8), página de votación en `escucha/leitmotiv/`.
+  Esperando la elección del usuario.
+- Pasos siguientes: elegir motivo → definir cada movimiento (modo, tempo, instrumentos) → componer y renderizar
+  secciones largas (~10 min cada una) → unir → vídeo → subir.
+
 ## Siguiente (por orden de preferencia del usuario, a decidir)
 
 1. **Shorts** verticales (1080×1920) con fragmentos del vídeo 01, uno por tema.

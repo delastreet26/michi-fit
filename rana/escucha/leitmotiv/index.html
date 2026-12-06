@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ribbit Radio · el motivo de la gran pieza</title>
+<style>
+:root{--bg:#1b1328;--panel:#2a1f3d;--line:#46345e;--rana:#7ed957;--luz:#e6c27a;--tx:#fff6ea;--mut:#b9a9d0}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.5 system-ui,sans-serif;padding:28px 18px 60px}
+main{max-width:860px;margin:auto}h1{font-size:26px;margin:0 0 6px}h1 span{color:var(--rana)}
+.sub{color:var(--mut);margin:0 0 22px}h2{font-size:18px;color:var(--luz);margin:26px 0 8px}
+ol{margin:0 0 6px;padding-left:20px;color:var(--mut)}ol b{color:var(--tx)}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:20px}
+@media(max-width:700px){.grid{grid-template-columns:minmax(0,1fr)}}
+.c{background:var(--panel);border:3px solid var(--line);border-radius:10px;padding:12px 14px}
+.c.on{border-color:var(--rana)}.c h3{margin:0;font-size:17px}.c p{margin:2px 0 8px;color:var(--mut);font-size:14px}
+audio{width:100%;height:40px}
+button{background:none;border:2px solid var(--line);color:var(--tx);border-radius:8px;padding:5px 12px;cursor:pointer;font:inherit;margin-top:8px}
+.c.on button{border-color:var(--rana);color:var(--rana)}
+#res{background:var(--panel);border:3px solid var(--line);border-radius:10px;padding:12px 14px;margin-top:20px;white-space:pre-wrap}
+#cp{background:var(--rana);color:#10200a;border-color:var(--rana);font-weight:600}
+</style></head><body><main>
+<h1>Ribbit Radio · <span>el motivo</span> de la gran pieza</h1>
+<p class="sub">Una sola pieza de 1 hora con 6 movimientos. Todos comparten un mismo motivo melódico que vuelve transformado. Aquí hay 8 candidatos de unos 40 segundos. Escucha con calma y marca con ♥ los que se te queden en la cabeza.</p>
+<h2>Cómo elegir</h2>
+<ol><li><b>Prueba del día siguiente:</b> ¿la tarareas mañana sin oírla?</li>
+<li><b>Prueba de la repetición:</b> ¿aguantaría oírla 20 veces con distintos arreglos?</li>
+<li><b>Prueba del carácter:</b> ¿suena a Pip? Tranquila, nostálgica, con algo de luz.</li></ol>
+<div class="grid" id="g"></div>
+<div id="res"></div>
+<button id="cp">Copiar mi lista</button>
+</main>
+<script>
+const T=[
+['lm1','Luz que sube','Mayor · piano · 70 bpm','Tres notas que suben y una que cae. La más luminosa.'],
+['lm2','Suspiro','Menor · guitarra · 68 bpm','Una frase que baja por grados, como respirar hondo. La más melancólica.'],
+['lm3','Pregunta y respuesta','Dórico · piano · 72 bpm','Una frase pregunta y la siguiente contesta. Conversación.'],
+['lm4','Cinco notas para tararear','Escala yo · koto y guitarra · 70 bpm','La más japonesa. Muy simple, solo cinco notas.'],
+['lm5','Reclamo','Lidio · guitarra · 70 bpm','Una nota repetida y un salto, como un pájaro llamando.'],
+['lm6','Antes del tiempo','Mayor · piano · 72 bpm','Entra un poco antes del pulso. La más moderna.'],
+['lm7','Nana','Mayor · piano · 6/8 · 66 bpm','Un balanceo suave en 6/8. La más tierna.'],
+['lm8','Aire contenido','Frigio · guitarra · 68 bpm','Un arpegio que sube y se queda en el aire. La más misteriosa.']];
+const K='ribbit-motivo-1';let F=JSON.parse(localStorage.getItem(K)||'[]');
+const g=document.getElementById('g');
+T.forEach(([id,n,m,d],i)=>{const c=document.createElement('div');c.className='c';c.id=id;
+c.innerHTML=`<h3>${i+1} · ${n}</h3><p>${m}<br>${d}</p><audio controls preload="none" src="${id}.mp3"></audio><button>♡ Me gusta</button>`;
+c.querySelector('button').onclick=()=>{F=F.includes(id)?F.filter(x=>x!==id):[...F,id];localStorage.setItem(K,JSON.stringify(F));pinta()};g.appendChild(c)});
+function pinta(){T.forEach(([id])=>{const c=document.getElementById(id),on=F.includes(id);c.classList.toggle('on',on);c.querySelector('button').textContent=on?'♥ Elegida':'♡ Me gusta'});
+document.getElementById('res').textContent=F.length?'Mis favoritas: '+F.map(id=>{const i=T.findIndex(t=>t[0]===id);return (i+1)+' '+T[i][1]}).join(', '):'Aún no has marcado ninguna.'}
+document.getElementById('cp').onclick=e=>{navigator.clipboard.writeText(document.getElementById('res').textContent);e.target.textContent='¡Copiado!';setTimeout(()=>e.target.textContent='Copiar mi lista',1500)};
+document.addEventListener('play',e=>{document.querySelectorAll('audio').forEach(a=>a!==e.target&&a.pause())},true);
+pinta();
+</script></body></html>
