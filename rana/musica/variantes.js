@@ -90,6 +90,12 @@ VARIANTES.dia = VARIANTES.estanque; VARIANTES.noche = VARIANTES.estanque; VARIAN
 // Patrones por corchea (8 pasos = un compás de 4/4). «5K» = bombo al 50 %, «2g+» = nota fantasma
 // de caja en la semicorchea siguiente. «var8» sustituye al patrón en el 4.º compás de cada 4 (remate).
 const KITS = {
+  // noche: bombo suave, aro en lugar de caja, shaker y casi sin charles (como con escobillas)
+  noche: {
+    8:    ['6K 4z', '3z', '6r 4z', '3z 5K+', '5K 4z', '3z', '6r 4z', '3z 2r+'],
+    var8: ['6K 4z', '3z', '6r 4z', '3z 5K+', '5K 4z', '3z 2r+', '6r 4z', '4o'],
+    6:    ['6K 4z', '3z', '3z', '6r 4z', '3z', '4K 3z'],
+  },
   lofi: {
     8:    ['K 7h', '3h 2g+', 'S 6h', '4h 6K+', '6K 6h 2g+', '4h', 'S 6h', '4h 2g+'],
     var8: ['K 7h', '3h 2g+', 'S 6h', '4h 6K+', '6K 6h', '4h 3g+', 'S 5h 3g+', '4o 4S+'],

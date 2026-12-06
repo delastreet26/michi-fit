@@ -174,9 +174,37 @@ const CANCIONES = {
   },
 };
 
+// ── Versiones de noche ──────────────────────────────────────────────────────
+// Para cada tema completo hay una «Night Version»: un 8 % más lenta (mínimo 64 bpm), batería de escobillas,
+// sonido más apagado y con más reverb, y en una charca nocturna. En el vídeo van en la segunda
+// mitad (de noche), nunca pegadas a su versión de día.
+const { VARIANTES } = require('./variantes');
+const CHARCA_NOCHE = { estanque: 'farolillos', sakura: 'farolillos', lluvia: 'lluvia', farolillos: 'farolillos', neon: 'neon' };
+function versionNoche(c) {
+  const VB = VARIANTES[c.variante], propia = (c.variantes || {})[c.variante] || {};
+  const mez = Object.assign({}, VB.mezcla, propia.mezcla || {});
+  const noche = Object.assign({}, propia, {
+    bpm: Math.max(64, Math.round(c.bpm * .92)),   // nunca por debajo de 64 (ver GUSTOS.md)
+    bateria: { kit: 'noche', vel: .5 },
+    adornos: { inst: 'campana', vel: .025, prob: .2 },
+    mezcla: Object.assign({}, mez, { lp: Math.round((mez.lp || 4000) * .72), rev: (mez.rev || .26) + .08, eco: (mez.eco || .2) + .04,
+      sala: Math.min(.92, (mez.sala || .8) + .06), vinilo: (mez.vinilo || .8) * 1.15, duck: .2 }),
+  });
+  return Object.assign({}, c, {
+    id: c.id + 'Noche', titulo: c.titulo + ' (Night Version)', tituloEs: c.tituloEs + ' (versión noche)',
+    escena: CHARCA_NOCHE[c.escena] || c.escena, noche: true,
+    variantes: Object.assign({}, c.variantes, { [c.variante]: noche }),
+  });
+}
+for (const [id, c] of Object.entries(CANCIONES)) {
+  if (c.gancho || c.noche) continue;
+  c.id = id; const n = versionNoche(c); CANCIONES[n.id] = n;
+}
+
 for (const [id, c] of Object.entries(CANCIONES)) c.id = id;
 // ideas del laboratorio de ganchos: se pueden renderizar igual que un tema (node render.js pista musgo)
 const { GANCHOS } = require('./ganchos');
 const { GANCHOS2 } = require('./ganchos2');
-for (const [id, g] of Object.entries({ ...GANCHOS, ...GANCHOS2 })) if (!CANCIONES[id]) CANCIONES[id] = g;
-module.exports = { CANCIONES, GANCHOS, GANCHOS2 };
+const { GANCHOS3 } = require('./ganchos3');
+for (const [id, g] of Object.entries({ ...GANCHOS, ...GANCHOS2, ...GANCHOS3 })) if (!CANCIONES[id]) CANCIONES[id] = g;
+module.exports = { CANCIONES, GANCHOS, GANCHOS2, GANCHOS3 };
