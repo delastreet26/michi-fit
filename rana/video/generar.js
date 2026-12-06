@@ -36,19 +36,34 @@ const TOTAL = s + CRUCE;
 let semilla = lista.semilla || 7;
 const azar = () => { semilla = (semilla * 1664525 + 1013904223) >>> 0; return semilla / 4294967296; };
 const PESOS = [['naranja', 28], ['azul', 24], ['plata', 22], ['rosa', 14], ['koi', 4]];
+const BASURA = lista.basura != null ? lista.basura : .25;
 function tipoCaptura(n, escena) {
-  if (lista.capturas && lista.capturas[n]) return lista.capturas[n];
-  if (n > 0 && azar() < .2) { const b = escena === 'neon' ? ['chip', 'lata'] : ['bota', 'lata', 'rueda']; return b[Math.floor(azar() * b.length)]; }
+  if (n > 0 && azar() < BASURA) { const b = escena === 'neon' ? ['chip', 'lata'] : ['bota', 'lata', 'rueda']; return b[Math.floor(azar() * b.length)]; }
   let r = azar() * PESOS.reduce((a, p) => a + p[1], 0);
   for (const [tp, w] of PESOS) { if ((r -= w) < 0) return tp; }
   return 'naranja';
 }
-const capturas = [], barcos = [];
+// Sucesos por tema: dos capturas (+8 s y hacia la mitad) y uno o dos extras (barco, mosca,
+// globo, sueño, ovni) en los huecos. Todo se puede fijar a mano en la lista con «capturas» y «eventos».
+const EXTRAS = [['barco', 25], ['mosca', 25], ['sueno', 20], ['globo', 15], ['ovni', 8]];
+const elegir = tabla => { let r = azar() * tabla.reduce((a, p) => a + p[1], 0); for (const [x, w] of tabla) if ((r -= w) < 0) return x; return tabla[0][0]; };
+let capturas = [], eventos = [];
 pistas.forEach((p, i) => {
-  const fin = i < pistas.length - 1 ? pistas[i + 1].cambio : TOTAL;
-  for (const tc of [p.cambio + 8, p.cambio + (fin - p.cambio) * .55]) if (tc < fin - 5) capturas.push({ t: tc, tipo: tipoCaptura(capturas.length, p.c.escena) });
-  if ((lista.barcos === 'todos' || i % 2 === 0) && fin - p.cambio > 40) barcos.push(p.cambio + 14);
+  const fin = i < pistas.length - 1 ? pistas[i + 1].cambio : TOTAL, len = fin - p.cambio;
+  for (const tc of [p.cambio + 8, p.cambio + len * .55]) if (tc < fin - 6) capturas.push({ t: tc, tipo: tipoCaptura(capturas.length, p.c.escena) });
+  for (const f of [.22, .8]) {
+    const te = p.cambio + len * f, tipo = elegir(EXTRAS);
+    if (te + (R.DUR[tipo] || 10) < fin - 2 && (f < .5 || azar() < .6)) eventos.push({ t: te, tipo });
+  }
 });
+if (Array.isArray(lista.capturas) && typeof lista.capturas[0] === 'object') capturas = lista.capturas;
+if (Array.isArray(lista.eventos)) eventos = lista.eventos;
+// hora del día: amanecer al principio, atardecer al final (solo afecta a las charcas de día)
+const TONO = lista.tono || [[0, -1], [TOTAL * .15, 0], [TOTAL * .85, 0], [TOTAL, 1]];
+function tonoEn(t) {
+  for (let k = 1; k < TONO.length; k++) if (t <= TONO[k][0]) { const [t0, v0] = TONO[k - 1], [t1, v1] = TONO[k], f = (t - t0) / (t1 - t0 || 1); return v0 + (v1 - v0) * (.5 - .5 * Math.cos(Math.PI * f)); }
+  return TONO[TONO.length - 1][1];
+}
 
 // ── audio: recortes + fundidos cruzados ──────────────────────────────────────────
 const audio = path.join(dirSal, lista.salida + '.audio.wav');
@@ -72,12 +87,13 @@ function estadoEn(t) {
   let i = 0; while (i + 1 < pistas.length && t >= pistas[i + 1].cambio) i++;
   const p = pistas[i];
   const hechas = capturas.filter(c => c.t <= t), peces = hechas.filter(c => R.PIEZAS[c.tipo].pez);
-  const ult = hechas[hechas.length - 1], barco = barcos.filter(b => b <= t).pop();
-  const est = { escena: p.c.escena, titulo: p.c.titulo, tCancion: t - p.cambio,
+  const ult = hechas[hechas.length - 1];
+  const activos = {};
+  for (const e of eventos) if (e.t <= t && t - e.t <= (R.DUR[e.tipo] || 10)) activos[e.tipo] = t - e.t;
+  const est = { escena: p.c.escena, titulo: p.c.titulo, tCancion: t - p.cambio, tono: tonoEn(t),
     peces: peces.length, ultimoPez: peces.length ? peces[peces.length - 1].tipo : null, penultimoPez: peces.length > 1 ? peces[peces.length - 2].tipo : null,
     basura: hechas.filter(c => !R.PIEZAS[c.tipo].pez && t - c.t > 2.4).map(c => c.tipo),
-    captura: ult ? { tipo: ult.tipo, t: t - ult.t } : null,
-    tBarco: barco != null ? t - barco : null };
+    captura: ult ? { tipo: ult.tipo, t: t - ult.t } : null, eventos: activos };
   // transición de charca de 2 s centrada en el cambio de canción
   for (let k = 1; k < pistas.length; k++) {
     const b = pistas[k].cambio, a = pistas[k - 1].c.escena, n = pistas[k].c.escena;
@@ -107,5 +123,5 @@ function estadoEn(t) {
   const caps = pistas.map(p => `${mmss(p.cambio)} ${p.c.titulo}`).join('\n');
   fs.writeFileSync(path.join(dirSal, lista.salida + '.capitulos.txt'), caps + '\n');
   fs.unlinkSync(audio);
-  console.log(`✓ ${mp4} · ${(TOTAL).toFixed(1)} s · capturas: ${capturas.map(c => c.tipo).join(', ')} · ${barcos.length} barcos · ${((Date.now() - t0) / 1000).toFixed(0)} s\n${caps}`);
+  console.log(`✓ ${mp4} · ${(TOTAL).toFixed(1)} s · capturas: ${capturas.map(c => c.tipo).join(', ')} · sucesos: ${eventos.map(e => e.tipo).join(', ')} · ${((Date.now() - t0) / 1000).toFixed(0)} s\n${caps}`);
 })();

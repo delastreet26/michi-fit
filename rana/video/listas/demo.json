@@ -1,3 +1,7 @@
-{ "salida": "demo", "fps": 15, "cruce": 4, "barcos": "todos",
-  "capturas": ["azul", "bota", "koi", "lata"],
+{ "salida": "demo", "fps": 15, "cruce": 4,
+  "capturas": [ { "t": 8, "tipo": "azul" }, { "t": 40, "tipo": "bota" }, { "t": 52, "tipo": "lata" },
+                { "t": 72, "tipo": "koi" }, { "t": 104, "tipo": "chip" } ],
+  "eventos": [ { "t": 2, "tipo": "globo" }, { "t": 15, "tipo": "mosca" }, { "t": 24, "tipo": "sueno" },
+               { "t": 63, "tipo": "barco" }, { "t": 84, "tipo": "ovni" }, { "t": 95, "tipo": "mosca" } ],
+  "tono": [ [0, -1], [20, 0], [36, 0], [58, 1] ],
   "pistas": [ { "id": "primerPez", "desde": 0, "hasta": 62 }, { "id": "charcaNeon", "desde": 0, "hasta": 60 } ] }

@@ -9,7 +9,7 @@ const CANCIONES = {
 
   // ─────────────────────────────────────────────────────────────────────────
   primerPez: {
-    titulo: 'Primer pez del día',
+    titulo: 'First Catch of the Day', tituloEs: 'Primer pez del día',
     escena: 'estanque', variante: 'estanque',
     tonica: 62, escala: 'DOR', compas: '4/4', bpm: 78, registro: 62,
     secciones: {
@@ -32,7 +32,7 @@ const CANCIONES = {
 
   // ─────────────────────────────────────────────────────────────────────────
   charcaNeon: {
-    titulo: 'Charca de neón',
+    titulo: 'Neon Pond', tituloEs: 'Charca de neón',
     escena: 'neon', variante: 'neonLluvia',
     tonica: 57, escala: 'FRI', compas: '4/4', bpm: 74,
     secciones: {

@@ -10,7 +10,7 @@ pesca en distintas charcas mientras suenan temas originales compuestos y sinteti
 | `musica/motor/` | sintetizador, efectos y secuenciador (copiados de la torre y ampliados) |
 | `musica/render.js` | renderiza cada tema a WAV + MP3 a −14 LUFS |
 | `video/escena.js` | las charcas y la rana en pixel art 192×108 (estanque, lluvia, neón, sakura, farolillos) |
-| `video/generar.js` | monta el vídeo 1920×1080: fundidos cruzados, cambio de charca, título y contador de peces |
+| `video/generar.js` | monta el vídeo 1920×1080: fundidos cruzados, cambio de charca, título, contador de peces, montaña de basura, sucesos (barco, mosca, sueño, globo, ovni) y amanecer/atardecer. Se pueden fijar a mano en la lista con `capturas`, `eventos` y `tono` |
 | `video/listas/` | listas de canciones para cada vídeo |
 | `escucha/` | página de prueba |
 
