@@ -25,4 +25,7 @@ Notas para componer los siguientes temas de Ribbit Radio. Se actualizan con cada
 - El «shhh» al revés antes de cada sección: se abusaba, cansaba. Quitado.
 - Cualquier sonido que suba y baje con un ritmo fijo y se repita mucho (sonaba a «ola que se acerca»).
 - Lluvia fuerte.
+- **Eco que se nota**: a destiempo con el swing, o claro sobre piano, guitarra y koto (cada repetición suena
+  a nota fantasma). Ahora el eco va a una negra (en parte fuerte, sin swing), con poca realimentación,
+  y los instrumentos pulsados mandan un 30 % de lo normal.
 - Melodías muy rítmicas o de aventura épica.

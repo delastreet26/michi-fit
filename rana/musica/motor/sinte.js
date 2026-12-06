@@ -48,7 +48,7 @@ const INST = {
   bajoLofi: { osc: 'tri',   a: .01,  d: .5,  s: .6,  r: .09, lp: 420, arm2: 0 },
   // — instrumentos japoneses —
   // koto: cuerda pulsada brillante que se apaga rápido; sube un poco de afinación al atacar
-  koto:     { osc: 'pulso', w: .18, a: .002, d: .55, s: 0, r: .18, lp: 3400, lpFin: 900, glide: -.6, arm2: .1 },
+  koto:     { osc: 'pulso', eco: .3, w: .18, a: .002, d: .55, s: 0, r: .18, lp: 3400, lpFin: 900, glide: -.6, arm2: .1 },
   // shakuhachi: flauta de bambú, entra desde abajo, soplo constante y vibrato lento
   shaku:    { osc: 'seno',  a: .09, d: .4, s: .85, r: .2, lp: 2600, vib: [.3, .35, 4.6], arm2: .22, aliento: .12, soplo: .035, glide: -1.2, glideT: .12 },
   // sintetizador de sierra suave para lo cyberpunk (pulso ancho muy filtrado, dos voces)
@@ -56,13 +56,13 @@ const INST = {
   neonLead: { osc: 'pulso', w: .3, a: .02, d: .3, s: .75, r: .15, lp: 2100, vib: [.2, .25, 5.8] },
   // — lofi —
   // piano eléctrico tipo Rhodes: cuerpo FM suave + «tine» metálico al atacar + ladrido con la fuerza
-  rhodes:   { osc: 'rhodes', ratio: 1, indice: .9, idxDec: .28, tine: [14.2, .22, .012], a: .002, d: 2.2, s: .22, r: .35, lp: 3200, trem: [.16, 4.3], drive: 1.8 },
+  rhodes:   { osc: 'rhodes', eco: .4, ratio: 1, indice: .9, idxDec: .28, tine: [14.2, .22, .012], a: .002, d: 2.2, s: .22, r: .35, lp: 3200, trem: [.16, 4.3], drive: 1.8 },
   // bajo redondo: seno con segundo armónico y algo de saturación; ataque con un poco de «dedo»
   // guitarra de nailon (cuerda pulsada Karplus-Strong): sost = segundos hasta apagarse, brillo 0..1
-  guitarra: { osc: 'cuerda', sost: 3.4, brillo: .45, cuerpo: .35, r: .12, lp: 3600 },
-  guitarraBrillante: { osc: 'cuerda', sost: 3.2, brillo: .7, cuerpo: .25, r: .12, lp: 5200 },
+  guitarra: { osc: 'cuerda', eco: .3, sost: 3.4, brillo: .45, cuerpo: .35, r: .12, lp: 3600 },
+  guitarraBrillante: { osc: 'cuerda', eco: .3, sost: 3.2, brillo: .7, cuerpo: .25, r: .12, lp: 5200 },
   // piano de fieltro: armónicos con decaimiento propio, dos cuerdas por nota y golpe de macillo apagado
-  piano:    { osc: 'piano', sost: 2.4, brillo: .5, fieltro: 1, r: .3, lp: 2600 },
+  piano:    { osc: 'piano', eco: .3, sost: 2.4, brillo: .5, fieltro: 1, r: .3, lp: 2600 },
   bajoSub:  { osc: 'seno', a: .006, d: .45, s: .62, r: .08, lp: 700, arm2: .32, drive: 1.6, aliento: .04 },
 };
 

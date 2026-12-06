@@ -12,7 +12,7 @@
 const fs = require('fs');
 const path = require('path');
 const { execFileSync, spawnSync } = require('child_process');
-const { SR, Bus, nota, golpe, azar } = require('./motor/sinte');
+const { SR, Bus, INST, nota, golpe, azar } = require('./motor/sinte');
 const FX = require('./motor/efectos');
 const { construir } = require('./motor/secuencia');
 const { CANCIONES } = require('./canciones');
@@ -32,7 +32,8 @@ function mezclar(c, variante, opciones = {}) {
   for (const e of eventos) {
     const dest = [[BUS[e.g] || seco, 1]];
     if (e.rev) dest.push([envRev, e.rev * mezcla.rev]);
-    if (e.eco) dest.push([envEco, e.eco * mezcla.eco]);
+    // los instrumentos pulsados (piano, guitarra, koto) mandan menos al eco: cada repetición se oye como una nota
+    if (e.eco) { const I = INST[e.inst]; dest.push([envEco, e.eco * mezcla.eco * (I && I.eco != null ? I.eco : 1)]); }
     if (e.drum) { golpe(dest, e, rnd); if (e.drum === 'K' || e.drum === 'k') bombos.push([e.t, Math.min(1, e.vel / .6)]); }
     else nota(dest, e, rnd);
   }
@@ -44,9 +45,10 @@ function mezclar(c, variante, opciones = {}) {
   // batería polvorienta: sin agudos de más y un poco de saturación
   if (mezcla.lpBat) FX.biquad(bat, 'lp', mezcla.lpBat);
   FX.sumar(seco, arm); FX.sumar(seco, baj); FX.sumar(seco, bat);
-  // eco a corchea con puntillo (mismo tiempo que el eco del juego: 1,5 pasos)
+  // eco a una negra (en 6/8, a negra con puntillo): cae siempre en parte fuerte, donde no hay swing,
+  // así las repeticiones van a tempo. Realimentación contenida para que no se cuele en los silencios.
   const paso = (c.compas === '6/8' ? 60 / bpm / 3 : 60 / bpm / 2);
-  const ecoOut = FX.eco(envEco, { tiempo: paso * (c.compas === '6/8' ? 2 : 3), fb: mezcla.ecoFb || .3 });
+  const ecoOut = FX.eco(envEco, { tiempo: paso * (c.compas === '6/8' ? 3 : 2), fb: Math.min(.22, mezcla.ecoFb || .3) });
   FX.sumar(seco, ecoOut, 1);
   FX.sumar(envRev, ecoOut, .5);
   const rev = FX.reverb(envRev, { sala: mezcla.sala || .8, amort: mezcla.amort || .45 });
