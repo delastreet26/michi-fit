@@ -85,6 +85,36 @@ VARIANTES.estanqueLluvia = Object.assign({}, VARIANTES.estanque, { nombre: 'Esta
 VARIANTES.neonLluvia = Object.assign({}, VARIANTES.neon, { nombre: 'Neón con lluvia', base: 'neon',
   mezcla: Object.assign({}, VARIANTES.neon.mezcla, { lluvia: .3 }) });
 // la torre usaba estas tres; se dejan por compatibilidad con el secuenciador
+// --- JRPG de 16/32 bits: arreglo limpio, sin vinilo ni cinta; sala de piedra corta ---
+const MEZCLA_JRPG = { duck: 0, chorus: .35, rev: .2, sala: .72, amort: .5, eco: .1, ecoFb: .2, lp: 9500, swing: .06, humano: .5, cinta: 0, vinilo: 0 };
+const BASE_JRPG = {
+  tempo: 1,
+  teclas:  null, adornos: null,
+  bajo:    { modo: 'bounce', inst: 'bajoRock', vel: .36 },
+  bateria: { kit: 'jrpg', vel: .6 },
+  pad:     { inst: 'cuerdas', vel: .07 },
+  mezcla:  MEZCLA_JRPG,
+};
+// Héroe: metales al frente, flauta que contesta, arpa de arpegio y cuerdas debajo
+VARIANTES.heroe = Object.assign({}, BASE_JRPG, { nombre: 'Héroe',
+  lead:     { inst: 'metales', vel: .42, pan: 0 },
+  terceras: { inst: 'flauta', vel: .16, pan: .25 },
+  contra:   { inst: 'cuerdasCortas', vel: .1, pan: -.3 },
+  arp:      { modo: 'harp', inst: 'arpa', vel: .09, pan: 'abierto' } });
+// Camino: flauta al frente, guitarra de arpegio, pad de cuerdas
+VARIANTES.camino = Object.assign({}, BASE_JRPG, { nombre: 'Camino',
+  lead:     { inst: 'flauta', vel: .19, pan: 0 },
+  terceras: { inst: 'ocarina', vel: .14, pan: .25 },
+  contra:   { inst: 'pizz', vel: .1, pan: -.3 },
+  arp:      { modo: 'harp', inst: 'guitarra', vel: .12, pan: 'abierto' } });
+// Combate: cuerdas y metales, bajo a corcheas, marcha de timbales
+VARIANTES.combate = Object.assign({}, BASE_JRPG, { nombre: 'Combate',
+  lead:     { inst: 'metales', vel: .44, pan: 0 },
+  terceras: { inst: 'cuerdas', vel: .14, pan: .25 },
+  contra:   { inst: 'cuerdasCortas', vel: .14, pan: -.3 },
+  arp:      { modo: '16', inst: 'pulso25', vel: .05, pan: .3 },
+  bajo:     { modo: 'bounce', inst: 'bajoRock', vel: .42 },
+  bateria:  { kit: 'marcha', vel: .64 } });
 VARIANTES.dia = VARIANTES.estanque; VARIANTES.noche = VARIANTES.estanque; VARIANTES.lofi = VARIANTES.estanque;
 
 // Patrones por corchea (8 pasos = un compás de 4/4). «5K» = bombo al 50 %, «2g+» = nota fantasma
@@ -110,6 +140,18 @@ const KITS = {
     6: ['6K', '', '4z', '5r', '', '4z'],
   },
   dia: { 8: ['k h', 'h', 'r 6h', 'h', '6k h', 'k h', 'r 6h', '5z'], 6: ['k 6h', '4h', '5h', 't 6h', '4h', '5z'] },
+  // JRPG: bombo y caja secos de 16 bits, charles constante, remate con toms cada 4 compases
+  jrpg: {
+    8:    ['k 5h', '4h', 's 5h', '4h', '6k 5h', 'k 4h', 's 5h', '4h 3k+'],
+    var8: ['k 5h', '4h', 's 5h', '4h', '6k 5h', 'm 4h', 'm 5h', 's 5h 4m+'],
+    6:    ['k 5h', '4h', '4h', 's 5h', '4h', '4h'],
+  },
+  // marcha: timbal al inicio del compás, caja redoblada, platillo en el remate
+  marcha: {
+    8:    ['T 5h', '4h', 's 5h', '4h', 'T 5h', '3T+ 4h', 's 5h', 's 4h'],
+    var8: ['T 5h', '4h', 's 5h', '4h', 'T 5h', 'm 4h', 'm 5h', 'c 5s'],
+    6:    ['T 5h', '4h', '4h', 's 5h', '4h', '4h'],
+  },
 };
 
 module.exports = { VARIANTES, KITS };

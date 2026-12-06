@@ -228,8 +228,8 @@ function construir(c, nombreVar, opciones = {}) {
         const KIT = KITS[C.bateria.kit];
         // cada 4 compases, el último lleva el patrón de variación (si el kit lo tiene)
         const pat = (KIT['var' + meter] && compas % 4 === 3 ? KIT['var' + meter] : KIT[meter]);
-        const NIVEL = { k: .9, K: 1, s: .3, S: .42, g: .42, r: .22, h: .1, o: .07, z: .1, t: .45 };
-        const PAN = { h: .25, o: .25, z: -.25, r: -.1, g: .05 };
+        const NIVEL = { k: .9, K: 1, s: .3, S: .42, g: .42, r: .22, h: .1, o: .07, z: .1, t: .45, T: .6, c: .16, m: .5 };
+        const PAN = { h: .25, o: .25, z: -.25, r: -.1, g: .05, c: -.2, m: .15 };
         for (const tk of (pat[b] || '').split(' ').filter(Boolean)) {
           // «5K» = bombo al 50 % · «2g+» = nota fantasma en la semicorchea siguiente
           const m = tk.match(/^(\d?)([a-zA-Z])(\+?)$/); if (!m) continue;

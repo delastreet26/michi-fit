@@ -63,6 +63,14 @@ const INST = {
   guitarraBrillante: { osc: 'cuerda', eco: .3, sost: 3.2, brillo: .7, cuerpo: .25, r: .12, lp: 5200 },
   // piano de fieltro: armónicos con decaimiento propio, dos cuerdas por nota y golpe de macillo apagado
   piano:    { osc: 'piano', eco: .3, sost: 2.4, brillo: .5, fieltro: 1, r: .3, lp: 2600 },
+  // --- JRPG de 16 y 32 bits: sierra bandlimitada con filtro, como las orquestas de sintetizador de la época ---
+  cuerdas:  { osc: 'sierra', a: .14, d: .6, s: .88, r: .4, lp: 2300, desafina: 9, voces: 3, vib: [.12, .45, 5.1] },
+  cuerdasCortas: { osc: 'sierra', a: .012, d: .22, s: .35, r: .08, lp: 2800, desafina: 7, voces: 2 },
+  pizz:     { osc: 'pulso', w: .3, a: .002, d: .16, s: 0, r: .05, lp: 3000, lpFin: 1200, arm2: .1 },
+  metales:  { osc: 'sierra', a: .045, d: .3, s: .8, r: .14, lp: 2100, desafina: 5, voces: 2, vib: [.14, .35, 5.4], arm2: .1 },
+  corno:    { osc: 'sierra', a: .08, d: .4, s: .78, r: .2, lp: 1300, desafina: 4, voces: 2, vib: [.12, .4, 5], arm2: .06 },
+  bajoRock: { osc: 'sierra', a: .004, d: .22, s: .72, r: .06, lp: 950, drive: 1.5 },
+  organo:   { osc: 'pulso', w: .5, a: .01, d: .2, s: .9, r: .08, lp: 2800, arm2: .5, trem: [.08, 5.5] },
   bajoSub:  { osc: 'seno', a: .006, d: .45, s: .62, r: .08, lp: 700, arm2: .32, drive: 1.6, aliento: .04 },
 };
 
@@ -209,6 +217,7 @@ function nota(destinos, ev, rnd) {
           x *= .7;
           break;
         }
+        case 'sierra': x = ((2 * p - 1) - blep(p, d)) * .6; break;
         case 'tri': x = 1 - 4 * Math.abs(p - .5); break;
         case 'seno': x = Math.sin(TAU * p); break;
         case 'rhodes': {
@@ -261,6 +270,10 @@ function golpe(destinos, ev, rnd) {
     s: { len: .18, f0: 210, f1: 170, barr: .05, dec: .05, ruido: .7, tono: .35, decR: .07, hpR: 900, lpR: 4200 },
     // caja lofi: cuerpo a ~190 Hz, ruido polvoriento con cola, algo de saturación
     S: { len: .38, f0: 205, f1: 178, barr: .04, dec: .075, ruido: .75, tono: .45, decR: .13, hpR: 380, lpR: 3300, clic: .25, sat: 1.7 },
+    // timbal: golpe grave y redondo con cola; platillo: ruido largo y brillante
+    T: { len: .9, f0: 112, f1: 62, barr: .18, dec: .5, ruido: .06, tono: 1.1, lpR: 1300, clic: .15 },
+    c: { len: 1.3, ruido: 1, tono: 0, decR: .55, hpR: 4200, lpR: 11000, ataque: .004 },
+    m: { len: .35, f0: 150, f1: 70, barr: .1, dec: .22, ruido: .08, tono: 1, lpR: 1800 },
     r: { len: .08, f0: 820, f1: 760, barr: .01, dec: .018, ruido: .3, tono: .6, decR: .015, hpR: 1500, lpR: 5000 },
     h: { len: .07, ruido: 1, tono: 0, decR: .02, hpR: 6000, lpR: 9000 },
     o: { len: .3, ruido: 1, tono: 0, decR: .13, hpR: 6000, lpR: 10000 },

@@ -46,15 +46,22 @@ node video/generar.js video/listas/ribbit-01.json          # vídeo → salida/v
 - Para pasar un vídeo de más de 500 MB por el chat: `split -n 2` y luego en Windows
   `copy /b parte0 + parte1 video.mp4`.
 
-## En curso: «la pieza de 1 hora» (6 movimientos)
+## En curso: «la gran aventura» (pieza única de 1 hora, 6 movimientos) · DECISIÓN DEL USUARIO
 
-- Idea del usuario: una sola pieza lofi de 1 h con 6 movimientos, con un motivo muy pegadizo que vuelve transformado.
-  Inspirada en la FORMA de *La Ley Innata* (suite con arco emocional y tema que regresa), nunca en sus melodías.
-- Borrador de movimientos: 1 Amanecer · 2 El camino · 3 Tormenta (sin ser épica) · 4 Claro · 5 Noche · 6 Regreso.
-- Paso 1 hecho: 8 candidatos de motivo en `musica/ganchos4.js` (lm1–lm8), página de votación en `escucha/leitmotiv/`.
-  Esperando la elección del usuario.
-- Pasos siguientes: elegir motivo → definir cada movimiento (modo, tempo, instrumentos) → componer y renderizar
-  secciones largas (~10 min cada una) → unir → vídeo → subir.
+- **Cambio de rumbo:** ya no es lofi. El usuario quiere **música de JRPG de 16 y 32 bits** (estilo de aventura tipo Golden Sun
+  / Motoi Sakuraba: viaje, encuentro, poblado, enemigos). Una sola pieza de 1 h con un tema principal que vuelve transformado.
+  La inspiración es el ESTILO y la forma de suite; ninguna melodía ni progresión se copia de nadie.
+- Movimientos previstos: 1 Partida · 2 El camino · 3 El encuentro · 4 El poblado · 5 Enemigos · 6 Horizonte/regreso.
+- Los 8 candidatos de tema lofi (`ganchos4.js`, `escucha/leitmotiv/`) quedan aparcados.
+- **Motor ampliado** (`motor/sinte.js`): onda de sierra (`sierra`), `cuerdas`, `cuerdasCortas`, `pizz`, `metales`, `corno`,
+  `bajoRock`, `organo`; percusión `T` timbal, `c` platillo, `m` tom. Kits `jrpg` y `marcha`; arreglos `heroe`, `camino`,
+  `combate` en `variantes.js` (mezcla limpia: sin vinilo ni cinta).
+- **Paso 1 hecho:** 8 candidatos de tema principal en `musica/ganchos5.js` (jr1–jr8), página de votación en
+  `escucha/aventura/`. Esperando la elección del usuario.
+- Pasos siguientes: elegir tema → definir cada movimiento (modo, tempo, instrumentos, escena) → componer secciones largas
+  (~10 min cada una) → unir → vídeo (escenas de aventura, Pip de viajero) → subir. Probablemente en un canal aparte del lofi.
+- Calibración: la melodía debe quedar 4–6,5 dB por debajo del acompañamiento (`balance.js`); la flauta/ocarina con sierra
+  de fondo necesita vel ≈ .15–.19, los metales ≈ .42.
 
 ## Siguiente (por orden de preferencia del usuario, a decidir)
 
