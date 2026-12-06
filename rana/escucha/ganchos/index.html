@@ -20,6 +20,11 @@ h1 span{color:var(--rana)}
 .wrap h2{font:400 22px/1.3 var(--pix);color:var(--rana);margin:30px 0 8px}
 .sub b{color:#fff}
 .comp .num{color:var(--rana)}
+.temas{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.t{display:flex;gap:12px;background:var(--panel);border:3px solid var(--line);border-left:4px solid var(--rana);border-radius:10px;padding:10px 14px}
+.t .tx{flex:1}.t .num{color:var(--rana);padding-top:2px}.t h3{font-size:17px}.t audio{margin-top:6px;height:40px}
+.meta.noche{color:#9fb4ff;margin-top:12px}
+@media(max-width:700px){.temas{grid-template-columns:minmax(0,1fr)}}
 .lista{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .g{background:var(--panel);border:3px solid var(--line);border-radius:10px;padding:14px 16px;box-shadow:0 4px 0 var(--line);transition:border-color .15s}
 .g.on{border-color:var(--rana)}
@@ -45,8 +50,68 @@ audio{width:100%;height:44px}
 </head>
 <body>
 <div class="wrap">
-  <h1>Laboratorio de <span>ganchos</span></h1>
-  <p class="sub">Diez ideas de melodía de unos 30 segundos, cada una con su ambiente. Marca con ♥ las que se te queden en la cabeza (con 3 o 4 basta). Las elegidas las convertiremos en temas completos de unos 3 minutos. Ninguna se basa en ninguna canción existente.</p>
+  <h1>Ribbit Radio · <span>temas</span></h1>
+  <p class="sub">Arriba, los temas completos que irán al vídeo. Abajo, el laboratorio de ganchos donde los fuimos eligiendo: marca con ♥ y copia tu lista para pedirme más.</p>
+<!-- COMPLETAS -->
+  <h2>Los temas completos (14 · 46 min)</h2>
+  <p class="sub">Lo que irá al vídeo. Cada uno: intro que se abre · tema · parte B · pausa sin batería · final. Con las versiones de noche serán 28 pistas.</p>
+  <div class="temas">
+    <div class="t"><span class="num">1</span><div class="tx"><h3>First Catch of the Day</h3>
+      <p class="es">Primer pez del día · estanque · shakuhachi y koto · 78 bpm · 3:36</p>
+      <audio controls preload="none" src="completa-primerPez.mp3"></audio></div></div>
+    <div class="t"><span class="num">2</span><div class="tx"><h3>Neon Pond</h3>
+      <p class="es">Charca de neón · neón · guitarra, neón y lluvia · 74 bpm · 3:47</p>
+      <audio controls preload="none" src="completa-charcaNeon.mp3"></audio></div></div>
+    <div class="t"><span class="num">3</span><div class="tx"><h3>Rainy Bookshop</h3>
+      <p class="es">Librería con lluvia · lluvia · flauta y Rhodes · 70 bpm · 3:05</p>
+      <audio controls preload="none" src="completa-libreria.mp3"></audio></div></div>
+    <div class="t"><span class="num">4</span><div class="tx"><h3>Starlit Shrine</h3>
+      <p class="es">Santuario estrellado · farolillos · shakuhachi y koto · 66 bpm · 3:20</p>
+      <audio controls preload="none" src="completa-estrellas.mp3"></audio></div></div>
+    <div class="t"><span class="num">5</span><div class="tx"><h3>Long Way Home</h3>
+      <p class="es">El largo camino a casa · estanque · shakuhachi y koto · 76 bpm · 2:54</p>
+      <audio controls preload="none" src="completa-caminoCasa.mp3"></audio></div></div>
+    <div class="t"><span class="num">6</span><div class="tx"><h3>Sleepy Village</h3>
+      <p class="es">Aldea dormida · cerezos · piano · 68 bpm · 2:51</p>
+      <audio controls preload="none" src="completa-aldea.mp3"></audio></div></div>
+    <div class="t"><span class="num">7</span><div class="tx"><h3>Neon Noodles</h3>
+      <p class="es">Fideos de neón · neón · guitarra y neón · 74 bpm · 3:21</p>
+      <audio controls preload="none" src="completa-fideos.mp3"></audio></div></div>
+    <div class="t"><span class="num">8</span><div class="tx"><h3>Morning Dew</h3>
+      <p class="es">Rocío de la mañana · estanque · piano · 72 bpm · 3:27</p>
+      <audio controls preload="none" src="completa-rocio.mp3"></audio></div></div>
+    <div class="t"><span class="num">9</span><div class="tx"><h3>Festival Night</h3>
+      <p class="es">Noche de festival · farolillos · piano · 70 bpm · 2:46</p>
+      <audio controls preload="none" src="completa-festival.mp3"></audio></div></div>
+    <div class="t"><span class="num">10</span><div class="tx"><h3>Cat on the Roof</h3>
+      <p class="es">Gato en el tejado · cerezos · piano · 72 bpm · 3:27</p>
+      <audio controls preload="none" src="completa-gato.mp3"></audio></div></div>
+    <div class="t"><span class="num">11</span><div class="tx"><h3>Kite over the Paddy</h3>
+      <p class="es">Cometa sobre el arrozal · estanque · shakuhachi y koto · 74 bpm · 3:21</p>
+      <audio controls preload="none" src="completa-cometa.mp3"></audio></div></div>
+    <div class="t"><span class="num">12</span><div class="tx"><h3>Arcade Rain</h3>
+      <p class="es">Recreativos bajo la lluvia · neón · guitarra, neón y lluvia · 72 bpm · 3:27</p>
+      <audio controls preload="none" src="completa-recreativos.mp3"></audio></div></div>
+    <div class="t"><span class="num">13</span><div class="tx"><h3>Grandma's Garden</h3>
+      <p class="es">El huerto de la abuela · estanque · piano · 72 bpm · 3:27</p>
+      <audio controls preload="none" src="completa-huerto.mp3"></audio></div></div>
+    <div class="t"><span class="num">14</span><div class="tx"><h3>Last Train Home</h3>
+      <p class="es">Último tren a casa · neón · piano · 74 bpm · 3:21</p>
+      <audio controls preload="none" src="completa-tren.mp3"></audio></div></div>
+  </div>
+
+  <h2>Día y noche</h2>
+  <p class="sub">La versión de noche de cada tema: un poco más lenta (nunca por debajo de 64 bpm), batería con escobillas, sonido más apagado y cálido, más reverb, y en una charca nocturna. En el vídeo irán en la segunda mitad, nunca pegadas a su versión de día. Compara y dime si van por buen camino.</p>
+  <div class="lista">
+    <div class="g"><h3>Rainy Bookshop</h3>
+      <p class="meta">Día · 70 bpm · lluvia</p><audio controls preload="none" src="completa-libreria.mp3"></audio>
+      <p class="meta noche">Noche · 64 bpm · lluvia</p><audio controls preload="none" src="completa-libreriaNoche.mp3"></audio></div>
+    <div class="g"><h3>Long Way Home</h3>
+      <p class="meta">Día · 76 bpm · estanque</p><audio controls preload="none" src="completa-caminoCasa.mp3"></audio>
+      <p class="meta noche">Noche · 70 bpm · farolillos</p><audio controls preload="none" src="completa-caminoCasaNoche.mp3"></audio></div>
+  </div>
+<!-- /COMPLETAS -->
+
   <h2>Tercera tanda: 68–74 bpm</h2>
   <p class="sub">Hecha con todo lo aprendido de tus votos: ni muy lentas ni rápidas, tranquilas con algo de luz, piano y guitarra al frente y un acorde de «pellizco» en cada una.</p>
   <div class="lista">
@@ -195,32 +260,6 @@ audio{width:100%;height:44px}
       <p>Un puesto de ramen en la ciudad de neón, de noche.</p>
       <audio controls preload="none" src="fideos.mp3"></audio>
     </div>
-  </div>
-
-  <h2>Tus favoritas, ya como temas completos</h2>
-  <p class="sub">Intro apagada que se abre · tema · tema con segunda voz · <b>parte B nueva</b> · pausa sin batería con otro instrumento · B otra vez · tema con todo · final.</p>
-  <p class="sub"><b>Novedades:</b> disco de vinilo girando de fondo (con sus rayas que se repiten en cada vuelta), fūrin (campanita de viento) muy suave de vez en cuando y una parada de cinta antes de la pausa. Además, piano de verdad en Rainy Bookshop y guitarra de nailon en Long Way Home.</p>
-  <div class="lista comp">
-    <div class="g on"><div class="cab"><span class="num">7</span><div><h3>Rainy Bookshop</h3><p class="es">3:05 · lluvia</p></div></div>
-      <p class="meta">Flauta, Rhodes y piano · Si♭ mayor · 70 bpm</p>
-      <p>La B es un ii-V-I de jazz que sube hasta la nota más aguda del tema. En la pausa, la melodía la toca un piano.</p>
-      <audio controls preload="none" src="completa-libreria.mp3"></audio></div>
-    <div class="g on"><div class="cab"><span class="num">9</span><div><h3>Starlit Shrine</h3><p class="es">3:20 · farolillos de noche</p></div></div>
-      <p class="meta">Shakuhachi y koto · escala «in» · 66 bpm</p>
-      <p>La B se abre hacia un acorde mayor, como si salieran las estrellas, y vuelve despacio. En la pausa toca el koto. Batería más suave.</p>
-      <audio controls preload="none" src="completa-estrellas.mp3"></audio></div>
-    <div class="g on"><div class="cab"><span class="num">10</span><div><h3>Long Way Home</h3><p class="es">2:54 · estanque al atardecer</p></div></div>
-      <p class="meta">Ocarina, guitarra y shakuhachi · Do mayor · 76 bpm</p>
-      <p>La B empieza más grave, como hablando bajito, y al final se eleva. Arpegios de guitarra de nailon; en la pausa, la melodía pasa a la shakuhachi.</p>
-      <audio controls preload="none" src="completa-caminoCasa.mp3"></audio></div>
-    <div class="g on"><div class="cab"><span class="num">13</span><div><h3>Sleepy Village</h3><p class="es">2:51 · cerezos</p></div></div>
-      <p class="meta">Piano y guitarra · Fa mayor · 6/8 · 68 bpm (antes 60)</p>
-      <p>La B pasa a menor y sube; en su 7.º compás suena un acorde prestado que es el momento mágico. En la pausa la melodía pasa a la guitarra y luego al piano una octava más arriba, como una caja de música.</p>
-      <audio controls preload="none" src="completa-aldea.mp3"></audio></div>
-    <div class="g on"><div class="cab"><span class="num">20</span><div><h3>Neon Noodles</h3><p class="es">3:21 · neón</p></div></div>
-      <p class="meta">Guitarra, piano y koto · Do dórico · 74 bpm (antes 68)</p>
-      <p>La B es más aguda y luminosa y vuelve al tema bajando por un acorde prestado. En la pausa, la melodía la toca el koto.</p>
-      <audio controls preload="none" src="completa-fideos.mp3"></audio></div>
   </div>
 
   <h2>Primera tanda</h2>
