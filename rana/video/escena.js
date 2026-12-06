@@ -519,7 +519,7 @@
   // ── marcador: título y contador ──────────────────────────────────────────────────
   function marcador(L, est, t, escena) {
     const tc = est.tCancion || 0, ent = Math.min(1, tc / .6);
-    const tit = '♪ ' + est.titulo, w = anchoTexto(tit) + 8;
+    const tit = '♪ ' + est.titulo.replace(' (Night Version)', ' · night'), w = anchoTexto(tit) + 8;
     const y = Math.round(-14 + 18 * ent);
     const fondo = escena === 'neon' ? '#140a28' : '#1b1328';
     L.P(3, y, w, 12, fondo, .62); L.P(3, y + 11, w, 1, escena === 'neon' ? '#ff4fa3' : '#e6c27a', .8);
@@ -532,9 +532,10 @@
     const num = '× ' + peces, wn = anchoTexto(num) + 18, xn = W - 3 - wn;
     const salta = esPez && cap.t >= 2.4 && cap.t < 2.9 ? -1 : 0;
     const u = PIEZAS[(esPez && cap.t < 2.4 ? est.penultimoPez : est.ultimoPez) || 'naranja'];
-    L.P(xn, 4, wn, 12, fondo, .62);
-    L.P(xn + 4, 8 + salta, 7, 4, u.c); L.P(xn + 11, 7 + salta, 2, 6, u.a); L.P(xn + 5, 9 + salta, 1, 1, '#1b1328');
-    texto(L, num, xn + 15, 6 + salta, salta ? '#ffd75e' : '#fff6ea');
+    const yc = 3 + w > xn - 3 ? 15 : 0;  // título largo: el contador baja a la segunda fila
+    L.P(xn, 4 + yc, wn, 12, fondo, .62);
+    L.P(xn + 4, 8 + yc + salta, 7, 4, u.c); L.P(xn + 11, 7 + yc + salta, 2, 6, u.a); L.P(xn + 5, 9 + yc + salta, 1, 1, '#1b1328');
+    texto(L, num, xn + 15, 6 + yc + salta, salta ? '#ffd75e' : '#fff6ea');
   }
 
   // amanecer (tono < 0) y atardecer (tono > 0) en las charcas de día
