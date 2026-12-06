@@ -64,6 +64,17 @@ node video/generar.js video/listas/ribbit-01.json          # vídeo → salida/v
   instrumentos que se suman por capas, el ritmo que entra tarde, contramelodías, subida de tono, «oda a la aventura».
   Se toma la TÉCNICA de construcción, no ninguna nota. Cada movimiento debe crecer por dentro, y la pieza entera también.
   (Claude no puede oír el vídeo: pedir al usuario que describa el momento que más le gusta.)
+- **Análisis de *Set Sail!* hecho** (mp3 aportado por el usuario; herramienta: `musica/herramientas/analiza_forma.py`).
+  Solo se usa la FORMA. Hallazgos (138 s, ~117 bpm):
+  - El volumen es plano (−21/−22 dB): el crescendo NO es de volumen, es de **textura y brillo** (capas, graves, agudos).
+  - Crece en **olas**: cada ola empieza delgada y vuelve a llenarse, y cada pico es más grande que el anterior.
+    Ola 1: intro delgada 0–12 s → salto a las 12 s (+agudos y +graves a la vez) → pico a las 44–49 s.
+    Ola 2: caída a 64 s (parte delgada hasta 76 s) → salto a las 76 s → ascenso a 93–97 s.
+    Ola 3: 106–113 s, el mayor pico de graves (+71 %) → plena hasta 129 s.
+    Final: caída brusca a las 129 s y desvanecimiento. La batería/pulso está presente desde el inicio.
+  - Cambia de centro tonal entre secciones (sol → fa/re → … → sol): modulaciones por sección.
+  - Plantilla para nuestros movimientos: 3 olas, cada una con capas nuevas, más graves y más brillo, con modulación
+    por sección y un final que cae de golpe y se desvanece.
 - Calibración: la melodía debe quedar 4–6,5 dB por debajo del acompañamiento (`balance.js`); la flauta/ocarina con sierra
   de fondo necesita vel ≈ .15–.19, los metales ≈ .42.
 
