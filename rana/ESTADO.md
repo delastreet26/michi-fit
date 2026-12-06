@@ -1,0 +1,65 @@
+# Ribbit Radio · estado del proyecto
+
+**Léelo al empezar cada sesión nueva.** Resume lo hecho, lo decidido y lo que falta.
+Rama de trabajo: `claude/rana-lofi` del repo `michi-fit`. Carpeta: `rana/`.
+
+## Cómo trabajamos
+
+- Hablamos en **español**. Todo lo que se ve en pantalla o va a YouTube, en **inglés**.
+- Las melodías son **100 % originales**: nunca copiar ni imitar temas existentes.
+- Gustos musicales aprendidos votando: **`musica/GUSTOS.md`** (tempo de 66 a 76 bpm, piano y guitarra de nailon,
+  acordes de jazz, lluvia baja, poco eco en los instrumentos pulsados, nada de «shhh» al revés).
+- Se hace commit y push sobre la marcha. No se abre PR salvo que se pida.
+- Sin escuchar el audio, la calidad se comprueba con mediciones: LUFS, balance melodía/acompañamiento, choques
+  de semitono e imágenes de los fotogramas.
+
+## Hecho
+
+- **Canal de YouTube creado:** «Ribbit Radio», handle **@RibbitRadioLofi**. Icono, banner y descripción puestos.
+  - Imágenes: `node video/canal.js` → `salida/canal/`. Textos: `youtube/canal.md`.
+  - Copia en Google Drive: carpeta «Ribbit Radio».
+- **Vídeo 01 SUBIDO:** «lofi day & night 🐸 a frog fishing from sunrise to starlight», 1 h 34 min.
+  - 28 pistas: 14 temas de día (amanece al empezar, atardece con *Long Way Home*) y sus 14 *Night Versions*.
+  - Escenarios: estanque, sakura, lluvia y ruinas (día); farolillos, neón y luciérnagas (noche).
+  - Lista: `video/listas/ribbit-01.js` → `.json`. Textos y capítulos: `youtube/ribbit-01.md`.
+    Miniatura: `node video/miniatura.js`.
+  - Enlace del vídeo: _(pendiente de apuntar)_
+- **Temas** (`musica/canciones.js`):
+  - primerPez, charcaNeon, libreria, estrellas, caminoCasa, aldea, fideos, rocio, festival, gato, cometa,
+    recreativos, huerto, tren.
+  - Cada uno tiene versión `<id>Noche`, generada por `versionNoche()`.
+  - Ganchos de prueba sin usar todavía: `ganchos.js`, `ganchos2.js` y `ganchos3.js`. Las favoritas ya están
+    convertidas en temas.
+- **Página de escucha:** https://claude.ai/artifact/TaeNiYn3s2CmeQz519VjFC (artifact `d7402eb0-13c4-4cf8-be93-21f64e3cd07f`).
+  Se reconstruye con `node escucha/ganchos/construir.js`.
+
+## Cómo regenerar (las salidas no están en git)
+
+```bash
+cd rana
+node musica/render.js pista todas                          # todos los temas → musica/salida/pistas/
+node video/listas/ribbit-01.js                             # crea la lista con los tiempos del día y la noche
+node video/generar.js video/listas/ribbit-01.json          # vídeo → salida/video/ (unos 18 min)
+```
+
+- Hace falta Node ≥ 18 y ffmpeg.
+- Para pasar un vídeo de más de 500 MB por el chat: `split -n 2` y luego en Windows
+  `copy /b parte0 + parte1 video.mp4`.
+
+## Siguiente (por orden de preferencia del usuario, a decidir)
+
+1. **Shorts** verticales (1080×1920) con fragmentos del vídeo 01, uno por tema.
+2. **Vídeo 02** con temas NUEVOS y otra estación, para no caer en «contenido repetitivo»: otoño con hojas rojas,
+   o invierno con nieve y pesca en el hielo. Antes, nueva ronda de ganchos para votar.
+3. **Herramienta para su PC:** empaquetar el motor (música + vídeo) para usarlo en local.
+   Más adelante, «lofi-ificar» cualquier canción:
+   - A: filtro lofi + detección de pulso;
+   - B: separar pistas con Demucs;
+   - C: transcribir con Basic Pitch y rearreglar.
+   Aviso dado: las versiones de canciones con copyright no se pueden monetizar.
+
+## Normas de YouTube que hay que recordar siempre
+
+- Marcar **«contenido alterado o sintético: Sí»** al subir.
+- **Contenido repetitivo / poco auténtico:** cada vídeo largo con temas, escenas, título y miniatura nuevos.
+- No está «hecho para niños».

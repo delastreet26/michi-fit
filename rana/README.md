@@ -1,5 +1,7 @@
 # La rana pescadora · canal de lofi
 
+> **Estado del proyecto y próximos pasos: [ESTADO.md](ESTADO.md)** (léelo al empezar una sesión nueva).
+
 Lofi japonés (con toques cyberpunk) para estudiar y trabajar. Una rana con sombrero de paja
 pesca en distintas charcas mientras suenan temas originales compuestos y sintetizados por código.
 
