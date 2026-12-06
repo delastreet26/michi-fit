@@ -35,9 +35,9 @@ const VARIANTES = {
   }),
 };
 VARIANTES.estanqueLluvia = Object.assign({}, VARIANTES.estanque, { nombre: 'Estanque con lluvia', base: 'estanque',
-  mezcla: Object.assign({}, VARIANTES.estanque.mezcla, { lluvia: .8 }) });
+  mezcla: Object.assign({}, VARIANTES.estanque.mezcla, { lluvia: .35 }) });
 VARIANTES.neonLluvia = Object.assign({}, VARIANTES.neon, { nombre: 'Neón con lluvia', base: 'neon',
-  mezcla: Object.assign({}, VARIANTES.neon.mezcla, { lluvia: .7 }) });
+  mezcla: Object.assign({}, VARIANTES.neon.mezcla, { lluvia: .3 }) });
 // la torre usaba estas tres; se dejan por compatibilidad con el secuenciador
 VARIANTES.dia = VARIANTES.estanque; VARIANTES.noche = VARIANTES.estanque; VARIANTES.lofi = VARIANTES.estanque;
 

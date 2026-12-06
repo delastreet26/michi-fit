@@ -128,7 +128,7 @@ function lluvia(n, { nivel = 1, semilla = 23 } = {}) {
   for (const [canal, sd] of [['L', 0], ['R', 1]]) {
     const r2 = azar(semilla + sd * 101);
     let b0 = 0, b1 = 0, b2 = 0, lp = 0, lp2 = 0, hp = 0, hx = 0;
-    const c = 1 - Math.exp(-TAU * 3200 / SR);
+    const c = 1 - Math.exp(-TAU * 1900 / SR);
     const gotas = [];
     const y = out[canal];
     for (let k = 0; k < n; k++) {
@@ -139,11 +139,11 @@ function lluvia(n, { nivel = 1, semilla = 23 } = {}) {
       // intensidad que respira lentamente
       const resp = .8 + .2 * Math.sin(TAU * k / SR / 17 + sd);
       let s = lp2 * .05 * resp;
-      if (r2() < 30 / SR) gotas.push({ k, f: 1800 + r2() * 3500, a: .004 + r2() * .01 });
+      if (r2() < 14 / SR) gotas.push({ k, f: 900 + r2() * 1600, a: .0015 + r2() * .004 });
       for (let g = gotas.length - 1; g >= 0; g--) {
         const G = gotas[g], t = (k - G.k) / SR;
         if (t > .025) { gotas.splice(g, 1); continue; }
-        s += G.a * Math.sin(TAU * G.f * t * (1 - t * 8)) * Math.exp(-t * 220);
+        s += G.a * Math.sin(TAU * G.f * t * (1 - t * 8)) * Math.exp(-t * 160);
       }
       const h = .996 * (hp + s - hx); hx = s; hp = h;
       y[k] = h * nivel;
