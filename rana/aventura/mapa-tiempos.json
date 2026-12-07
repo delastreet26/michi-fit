@@ -1,5 +1,5 @@
 {
- "duracion": 3487.7,
+ "duracion": 3741.6,
  "solape": 4.5,
  "canciones": [
   {
@@ -13,7 +13,7 @@
    "tonica": 48,
    "escala": "MAY",
    "bpm": 90,
-   "nota": "Pip se despierta en casa; la luz entra por la ventana, tema del hogar en voz baja.",
+   "nota": "INICIO DEL JUEGO: Pip se despierta en casa; la luz entra por la ventana, tema del hogar en voz baja.",
    "secciones": [
     {
      "seccion": "intro",
@@ -24,7 +24,7 @@
      "t": 5.8
     },
     {
-     "seccion": "A",
+     "seccion": "C",
      "t": 27.2
     },
     {
@@ -44,7 +44,7 @@
      "t": 101.8
     },
     {
-     "seccion": "A",
+     "seccion": "C",
      "t": 123.2
     },
     {
@@ -68,7 +68,7 @@
      "t": 219.2
     },
     {
-     "seccion": "A",
+     "seccion": "C",
      "t": 240.5
     },
     {
@@ -116,7 +116,7 @@
      "t": 355
     },
     {
-     "seccion": "A",
+     "seccion": "C",
      "t": 364.6
     },
     {
@@ -124,39 +124,31 @@
      "t": 383.8
     },
     {
-     "seccion": "B",
+     "seccion": "A",
      "t": 388.6
     },
     {
-     "seccion": "A",
-     "t": 398.2
+     "seccion": "B",
+     "t": 407.8
     },
     {
-     "seccion": "A",
+     "seccion": "C",
      "t": 417.4
     },
     {
-     "seccion": "B",
+     "seccion": "A",
      "t": 436.6
     },
     {
-     "seccion": "A",
-     "t": 446.2
-    },
-    {
-     "seccion": "puente",
-     "t": 465.4
-    },
-    {
-     "seccion": "A",
-     "t": 470.2
+     "seccion": "B",
+     "t": 455.8
     },
     {
      "seccion": "fin",
-     "t": 489.4
+     "t": 465.4
     }
    ],
-   "fin": 495.6536507936508
+   "fin": 471.6536507936508
   },
   {
    "n": 3,
@@ -164,7 +156,7 @@
    "titulo": "I. Packing the Bag",
    "tituloEs": "I. Preparando la mochila",
    "movimiento": 1,
-   "inicio": 495.6536507936508,
+   "inicio": 471.6536507936508,
    "escena": "lluvia",
    "tonica": 52,
    "escala": "MEN",
@@ -173,58 +165,58 @@
    "secciones": [
     {
      "seccion": "intro",
-     "t": 496.2
+     "t": 472.2
     },
     {
      "seccion": "A",
-     "t": 500.3
+     "t": 476.3
     },
     {
      "seccion": "A",
-     "t": 516.8
+     "t": 492.8
     },
     {
      "seccion": "B",
-     "t": 533.4
+     "t": 509.4
     },
     {
-     "seccion": "A",
-     "t": 541.7
+     "seccion": "C",
+     "t": 517.7
     },
     {
      "seccion": "puente",
-     "t": 558.2
+     "t": 534.2
     },
     {
      "seccion": "A",
-     "t": 562.4
+     "t": 538.4
     },
     {
      "seccion": "B",
-     "t": 578.9
+     "t": 554.9
+    },
+    {
+     "seccion": "C",
+     "t": 563.2
     },
     {
      "seccion": "A",
-     "t": 587.2
+     "t": 579.7
     },
     {
-     "seccion": "A",
-     "t": 603.7
+     "seccion": "C",
+     "t": 596.3
     },
     {
      "seccion": "B",
-     "t": 620.3
-    },
-    {
-     "seccion": "A",
-     "t": 628.6
+     "t": 612.8
     },
     {
      "seccion": "fin",
-     "t": 645.1
+     "t": 621.1
     }
    ],
-   "fin": 650.632925170068
+   "fin": 626.632925170068
   },
   {
    "n": 4,
@@ -232,7 +224,7 @@
    "titulo": "II. The Road",
    "tituloEs": "II. El camino",
    "movimiento": 2,
-   "inicio": 650.632925170068,
+   "inicio": 626.632925170068,
    "escena": "estanque",
    "tonica": 48,
    "escala": "MAY",
@@ -241,66 +233,66 @@
    "secciones": [
     {
      "seccion": "intro",
-     "t": 651.1
+     "t": 627.1
     },
     {
      "seccion": "A",
-     "t": 655.4
+     "t": 631.4
     },
     {
-     "seccion": "A",
-     "t": 672.6
+     "seccion": "C",
+     "t": 648.6
     },
     {
      "seccion": "B",
-     "t": 689.7
+     "t": 665.7
     },
     {
      "seccion": "A",
-     "t": 706.8
+     "t": 682.8
     },
     {
      "seccion": "puente",
-     "t": 724
+     "t": 700
     },
     {
      "seccion": "A",
-     "t": 732.6
+     "t": 708.6
     },
     {
-     "seccion": "B",
-     "t": 749.7
+     "seccion": "C",
+     "t": 725.7
     },
     {
      "seccion": "A",
-     "t": 766.8
+     "t": 742.8
     },
     {
      "seccion": "puente",
-     "t": 784
+     "t": 760
     },
     {
-     "seccion": "A",
-     "t": 792.6
+     "seccion": "C",
+     "t": 768.6
     },
     {
      "seccion": "B",
-     "t": 809.7
+     "t": 785.7
     },
     {
      "seccion": "A",
-     "t": 826.8
+     "t": 802.8
     },
     {
      "seccion": "A",
-     "t": 844
+     "t": 820
     },
     {
      "seccion": "fin",
-     "t": 861.1
+     "t": 837.1
     }
    ],
-   "fin": 866.8078911564626
+   "fin": 842.8078911564626
   },
   {
    "n": 5,
@@ -308,7 +300,7 @@
    "titulo": "II. Meadow Breeze",
    "tituloEs": "II. Brisa en la pradera",
    "movimiento": 2,
-   "inicio": 866.8078911564626,
+   "inicio": 842.8078911564626,
    "escena": "estanque",
    "tonica": 53,
    "escala": "MAY",
@@ -317,78 +309,122 @@
    "secciones": [
     {
      "seccion": "intro",
-     "t": 867.3
+     "t": 843.3
     },
     {
      "seccion": "A",
-     "t": 869.8
+     "t": 845.8
     },
     {
      "seccion": "A",
-     "t": 879.8
+     "t": 855.8
     },
     {
      "seccion": "B",
-     "t": 889.8
+     "t": 865.8
     },
     {
-     "seccion": "A",
-     "t": 894.8
+     "seccion": "C",
+     "t": 870.8
     },
     {
      "seccion": "puente",
-     "t": 904.8
+     "t": 880.8
     },
     {
      "seccion": "A",
-     "t": 907.3
+     "t": 883.3
     },
     {
      "seccion": "B",
-     "t": 917.3
+     "t": 893.3
+    },
+    {
+     "seccion": "C",
+     "t": 898.3
     },
     {
      "seccion": "A",
-     "t": 922.3
+     "t": 908.3
     },
     {
-     "seccion": "A",
-     "t": 932.3
+     "seccion": "C",
+     "t": 918.3
     },
     {
      "seccion": "B",
-     "t": 942.3
-    },
-    {
-     "seccion": "A",
-     "t": 947.3
-    },
-    {
-     "seccion": "puente",
-     "t": 957.3
-    },
-    {
-     "seccion": "A",
-     "t": 959.8
-    },
-    {
-     "seccion": "B",
-     "t": 969.8
+     "t": 928.3
     },
     {
      "seccion": "fin",
-     "t": 974.8
+     "t": 933.3
     }
    ],
-   "fin": 978.5275283446712
+   "fin": 937.0275283446712
   },
   {
    "n": 6,
+   "id": "mov2e",
+   "titulo": "II. Gone Fishing",
+   "tituloEs": "II. A pescar",
+   "movimiento": 2,
+   "inicio": 937.0275283446712,
+   "escena": "estanque",
+   "tonica": 53,
+   "escala": "MAY",
+   "bpm": 80,
+   "nota": "MOMENTO DE PESCA: Pip en un muelle de madera lanza la caña, espera, pica un pez grande y lo saca (sección C = el tirón).",
+   "secciones": [
+    {
+     "seccion": "intro",
+     "t": 937.5
+    },
+    {
+     "seccion": "A",
+     "t": 943.5
+    },
+    {
+     "seccion": "A",
+     "t": 967.5
+    },
+    {
+     "seccion": "B",
+     "t": 991.5
+    },
+    {
+     "seccion": "C",
+     "t": 1015.5
+    },
+    {
+     "seccion": "puente",
+     "t": 1039.5
+    },
+    {
+     "seccion": "B",
+     "t": 1045.5
+    },
+    {
+     "seccion": "A",
+     "t": 1069.5
+    },
+    {
+     "seccion": "C",
+     "t": 1093.5
+    },
+    {
+     "seccion": "fin",
+     "t": 1117.5
+    }
+   ],
+   "fin": 1125.25410430839
+  },
+  {
+   "n": 7,
    "id": "mov2c",
    "titulo": "II. Mountain Pass",
    "tituloEs": "II. El paso de montaña",
    "movimiento": 2,
-   "inicio": 978.5275283446712,
+   "inicio": 1125.25410430839,
    "escena": "ruinas",
    "tonica": 50,
    "escala": "DOR",
@@ -397,62 +433,66 @@
    "secciones": [
     {
      "seccion": "intro",
-     "t": 979
+     "t": 1125.8
     },
     {
      "seccion": "A",
-     "t": 983.6
+     "t": 1130.4
     },
     {
      "seccion": "A",
-     "t": 1002.1
+     "t": 1148.8
     },
     {
      "seccion": "B",
-     "t": 1020.6
+     "t": 1167.3
     },
     {
-     "seccion": "A",
-     "t": 1029.8
+     "seccion": "C",
+     "t": 1176.5
     },
     {
      "seccion": "puente",
-     "t": 1048.3
+     "t": 1195
     },
     {
      "seccion": "A",
-     "t": 1052.9
+     "t": 1199.6
     },
     {
      "seccion": "B",
-     "t": 1071.3
+     "t": 1218.1
+    },
+    {
+     "seccion": "C",
+     "t": 1227.3
     },
     {
      "seccion": "A",
-     "t": 1080.6
+     "t": 1245.8
     },
     {
-     "seccion": "A",
-     "t": 1099
+     "seccion": "C",
+     "t": 1264.2
     },
     {
      "seccion": "B",
-     "t": 1117.5
+     "t": 1282.7
     },
     {
      "seccion": "fin",
-     "t": 1126.7
+     "t": 1291.9
     }
    ],
-   "fin": 1132.7543990929705
+   "fin": 1297.9425170068027
   },
   {
-   "n": 7,
+   "n": 8,
    "id": "mov2d",
    "titulo": "II. Starry Camp",
    "tituloEs": "II. Campamento bajo las estrellas",
    "movimiento": 2,
-   "inicio": 1132.7543990929705,
+   "inicio": 1297.9425170068027,
    "escena": "luciernagas",
    "tonica": 58,
    "escala": "MAY",
@@ -461,98 +501,102 @@
    "secciones": [
     {
      "seccion": "intro",
-     "t": 1133.3
+     "t": 1298.4
     },
     {
      "seccion": "A",
-     "t": 1139.6
+     "t": 1304.8
     },
     {
      "seccion": "B",
-     "t": 1164.8
+     "t": 1330
     },
     {
-     "seccion": "A",
-     "t": 1177.5
+     "seccion": "C",
+     "t": 1342.7
     },
     {
      "seccion": "puente",
-     "t": 1202.7
-    },
-    {
-     "seccion": "B",
-     "t": 1209
+     "t": 1393.2
     },
     {
      "seccion": "A",
-     "t": 1221.7
+     "t": 1399.5
+    },
+    {
+     "seccion": "B",
+     "t": 1424.8
     },
     {
      "seccion": "fin",
-     "t": 1246.9
+     "t": 1437.4
     }
    ],
-   "fin": 1255.0192063492063
+   "fin": 1445.4704988662131
   },
   {
-   "n": 8,
+   "n": 9,
    "id": "mov3a",
    "titulo": "III. A Stranger Appears",
    "tituloEs": "III. Aparece un desconocido",
    "movimiento": 3,
-   "inicio": 1255.0192063492063,
+   "inicio": 1445.4704988662131,
    "escena": "ruinas",
    "tonica": 55,
    "escala": "MEN",
    "bpm": 84,
-   "nota": "Una figura encapuchada aparece entre las ruinas; Pip se asusta y luego se acerca.",
+   "nota": "PRIMER COMPAÑERO: una figura encapuchada aparece entre las ruinas; Pip se asusta y luego se acerca y se hacen amigos.",
    "secciones": [
     {
      "seccion": "intro",
-     "t": 1255.5
+     "t": 1446
     },
     {
      "seccion": "A",
-     "t": 1261.2
+     "t": 1451.7
     },
     {
      "seccion": "A",
-     "t": 1284.1
+     "t": 1474.5
     },
     {
      "seccion": "B",
-     "t": 1306.9
+     "t": 1497.4
     },
     {
-     "seccion": "A",
-     "t": 1318.4
+     "seccion": "C",
+     "t": 1508.8
     },
     {
      "seccion": "puente",
-     "t": 1341.2
-    },
-    {
-     "seccion": "B",
-     "t": 1346.9
+     "t": 1531.7
     },
     {
      "seccion": "A",
-     "t": 1358.4
+     "t": 1537.4
+    },
+    {
+     "seccion": "B",
+     "t": 1560.3
+    },
+    {
+     "seccion": "C",
+     "t": 1571.7
     },
     {
      "seccion": "fin",
-     "t": 1381.2
+     "t": 1594.5
     }
    ],
-   "fin": 1388.6397505668933
+   "fin": 1601.948185941043
   },
   {
-   "n": 9,
+   "n": 10,
    "id": "mov3b",
    "titulo": "III. Companions",
    "tituloEs": "III. Compañeros",
    "movimiento": 3,
-   "inicio": 1388.6397505668933,
+   "inicio": 1601.948185941043,
    "escena": "sakura",
    "tonica": 51,
    "escala": "MAY",
@@ -561,50 +605,54 @@
    "secciones": [
     {
      "seccion": "intro",
-     "t": 1389.1
+     "t": 1602.4
     },
     {
      "seccion": "A",
-     "t": 1394.4
+     "t": 1607.7
     },
     {
      "seccion": "A",
-     "t": 1415.2
+     "t": 1628.5
     },
     {
      "seccion": "B",
-     "t": 1436.1
+     "t": 1649.4
     },
     {
-     "seccion": "A",
-     "t": 1446.5
+     "seccion": "C",
+     "t": 1659.8
     },
     {
      "seccion": "puente",
-     "t": 1467.4
+     "t": 1680.7
     },
     {
      "seccion": "B",
-     "t": 1472.6
+     "t": 1685.9
     },
     {
      "seccion": "A",
-     "t": 1483.1
+     "t": 1696.4
+    },
+    {
+     "seccion": "C",
+     "t": 1717.2
     },
     {
      "seccion": "fin",
-     "t": 1503.9
+     "t": 1738.1
     }
    ],
-   "fin": 1510.6136054421768
+   "fin": 1744.7916099773242
   },
   {
-   "n": 10,
+   "n": 11,
    "id": "mov3c",
    "titulo": "III. Sharing a Meal",
    "tituloEs": "III. Compartiendo la comida",
    "movimiento": 3,
-   "inicio": 1510.6136054421768,
+   "inicio": 1744.7916099773242,
    "escena": "farolillos",
    "tonica": 58,
    "escala": "MAY",
@@ -613,142 +661,134 @@
    "secciones": [
     {
      "seccion": "intro",
-     "t": 1511.1
+     "t": 1745.3
     },
     {
      "seccion": "A",
-     "t": 1513.3
+     "t": 1747.5
     },
     {
      "seccion": "A",
-     "t": 1522.2
+     "t": 1756.4
     },
     {
      "seccion": "B",
-     "t": 1531.1
+     "t": 1765.3
     },
     {
-     "seccion": "A",
-     "t": 1535.6
+     "seccion": "C",
+     "t": 1769.7
     },
     {
      "seccion": "puente",
-     "t": 1544.4
+     "t": 1778.6
     },
     {
      "seccion": "A",
-     "t": 1546.7
+     "t": 1780.8
     },
     {
      "seccion": "B",
-     "t": 1555.6
+     "t": 1789.7
+    },
+    {
+     "seccion": "C",
+     "t": 1794.2
     },
     {
      "seccion": "A",
-     "t": 1560
+     "t": 1803.1
     },
     {
-     "seccion": "A",
-     "t": 1568.9
+     "seccion": "C",
+     "t": 1812
     },
     {
      "seccion": "B",
-     "t": 1577.8
-    },
-    {
-     "seccion": "A",
-     "t": 1582.2
-    },
-    {
-     "seccion": "puente",
-     "t": 1591.1
-    },
-    {
-     "seccion": "A",
-     "t": 1593.3
+     "t": 1820.8
     },
     {
      "seccion": "fin",
-     "t": 1602.2
+     "t": 1825.3
     }
    ],
-   "fin": 1605.6421768707482
+   "fin": 1828.7090702947846
   },
   {
-   "n": 11,
+   "n": 12,
    "id": "mov4a",
    "titulo": "IV. Village Square",
    "tituloEs": "IV. La plaza del pueblo",
    "movimiento": 4,
-   "inicio": 1605.6421768707482,
+   "inicio": 1828.7090702947846,
    "escena": "farolillos",
    "tonica": 53,
    "escala": "MAY",
    "bpm": 120,
-   "nota": "Llegan a una plaza de pueblo con farolillos; Pip mira todo asombrado.",
+   "nota": "MOMENTO DE PUEBLO: llegan a una plaza con farolillos; Pip mira todo asombrado.",
    "secciones": [
     {
      "seccion": "intro",
-     "t": 1606.1
+     "t": 1829.2
     },
     {
      "seccion": "A",
-     "t": 1610.1
+     "t": 1833.2
     },
     {
      "seccion": "A",
-     "t": 1626.1
+     "t": 1849.2
     },
     {
      "seccion": "B",
-     "t": 1642.1
+     "t": 1865.2
     },
     {
-     "seccion": "A",
-     "t": 1650.1
+     "seccion": "C",
+     "t": 1873.2
     },
     {
      "seccion": "puente",
-     "t": 1666.1
+     "t": 1889.2
     },
     {
      "seccion": "B",
-     "t": 1670.1
+     "t": 1893.2
+    },
+    {
+     "seccion": "C",
+     "t": 1901.2
     },
     {
      "seccion": "A",
-     "t": 1678.1
+     "t": 1917.2
     },
     {
-     "seccion": "A",
-     "t": 1694.1
-    },
-    {
-     "seccion": "A",
-     "t": 1710.1
+     "seccion": "C",
+     "t": 1933.2
     },
     {
      "seccion": "B",
-     "t": 1726.1
+     "t": 1949.2
     },
     {
      "seccion": "A",
-     "t": 1734.1
+     "t": 1957.2
     },
     {
      "seccion": "fin",
-     "t": 1750.1
+     "t": 1973.2
     }
    ],
-   "fin": 1755.5054648526077
+   "fin": 1978.572358276644
   },
   {
-   "n": 12,
+   "n": 13,
    "id": "mov4b",
    "titulo": "IV. Market Day",
    "tituloEs": "IV. Día de mercado",
    "movimiento": 4,
-   "inicio": 1755.5054648526077,
+   "inicio": 1978.572358276644,
    "escena": "neon",
    "tonica": 48,
    "escala": "MAY",
@@ -757,62 +797,66 @@
    "secciones": [
     {
      "seccion": "intro",
-     "t": 1756
+     "t": 1979.1
     },
     {
      "seccion": "A",
-     "t": 1760.4
+     "t": 1983.5
     },
     {
      "seccion": "A",
-     "t": 1778.2
+     "t": 2001.3
     },
     {
      "seccion": "B",
-     "t": 1796
+     "t": 2019.1
     },
     {
-     "seccion": "A",
-     "t": 1804.9
+     "seccion": "C",
+     "t": 2028
     },
     {
      "seccion": "puente",
-     "t": 1822.7
+     "t": 2045.7
     },
     {
      "seccion": "B",
-     "t": 1827.1
+     "t": 2050.2
+    },
+    {
+     "seccion": "C",
+     "t": 2059.1
     },
     {
      "seccion": "A",
-     "t": 1836
+     "t": 2076.9
     },
     {
-     "seccion": "A",
-     "t": 1853.8
+     "seccion": "C",
+     "t": 2094.6
     },
     {
      "seccion": "B",
-     "t": 1871.6
+     "t": 2112.4
     },
     {
      "seccion": "A",
-     "t": 1880.4
+     "t": 2121.3
     },
     {
      "seccion": "fin",
-     "t": 1898.2
+     "t": 2139.1
     }
    ],
-   "fin": 1904.0757823129252
+   "fin": 2144.920453514739
   },
   {
-   "n": 13,
+   "n": 14,
    "id": "mov4c",
    "titulo": "IV. Inn at Night",
    "tituloEs": "IV. La posada de noche",
    "movimiento": 4,
-   "inicio": 1904.0757823129252,
+   "inicio": 2144.920453514739,
    "escena": "lluvia",
    "tonica": 55,
    "escala": "MAY",
@@ -821,50 +865,54 @@
    "secciones": [
     {
      "seccion": "intro",
-     "t": 1904.6
+     "t": 2145.4
     },
     {
      "seccion": "A",
-     "t": 1911.2
+     "t": 2152.1
     },
     {
      "seccion": "A",
-     "t": 1937.9
+     "t": 2178.8
     },
     {
      "seccion": "B",
-     "t": 1964.6
+     "t": 2205.4
     },
     {
-     "seccion": "A",
-     "t": 1977.9
+     "seccion": "C",
+     "t": 2218.8
     },
     {
      "seccion": "puente",
-     "t": 2004.6
+     "t": 2245.4
     },
     {
      "seccion": "B",
-     "t": 2011.2
+     "t": 2252.1
+    },
+    {
+     "seccion": "C",
+     "t": 2265.4
     },
     {
      "seccion": "A",
-     "t": 2024.6
+     "t": 2292.1
     },
     {
      "seccion": "fin",
-     "t": 2051.2
+     "t": 2318.8
     }
    ],
-   "fin": 2059.71641723356
+   "fin": 2327.2277551020406
   },
   {
-   "n": 14,
+   "n": 15,
    "id": "mov4d",
    "titulo": "IV. Festival",
    "tituloEs": "IV. La fiesta",
    "movimiento": 4,
-   "inicio": 2059.71641723356,
+   "inicio": 2327.2277551020406,
    "escena": "farolillos",
    "tonica": 50,
    "escala": "MAY",
@@ -873,74 +921,74 @@
    "secciones": [
     {
      "seccion": "intro",
-     "t": 2060.2
+     "t": 2327.7
     },
     {
      "seccion": "A",
-     "t": 2062.1
+     "t": 2329.6
     },
     {
      "seccion": "A",
-     "t": 2069.7
+     "t": 2337.3
     },
     {
      "seccion": "B",
-     "t": 2077.4
+     "t": 2344.9
     },
     {
-     "seccion": "A",
-     "t": 2081.2
+     "seccion": "C",
+     "t": 2348.7
     },
     {
      "seccion": "puente",
-     "t": 2088.8
+     "t": 2356.3
     },
     {
      "seccion": "B",
-     "t": 2090.7
+     "t": 2358.2
     },
     {
      "seccion": "A",
-     "t": 2094.5
+     "t": 2362
+    },
+    {
+     "seccion": "C",
+     "t": 2369.6
     },
     {
      "seccion": "A",
-     "t": 2102.1
-    },
-    {
-     "seccion": "A",
-     "t": 2109.7
+     "t": 2377.3
     },
     {
      "seccion": "B",
-     "t": 2117.4
+     "t": 2384.9
     },
     {
-     "seccion": "A",
-     "t": 2121.2
+     "seccion": "C",
+     "t": 2388.7
     },
     {
      "seccion": "puente",
-     "t": 2128.8
+     "t": 2396.3
     },
     {
      "seccion": "A",
-     "t": 2130.7
+     "t": 2398.2
     },
     {
      "seccion": "fin",
-     "t": 2138.3
+     "t": 2405.8
     }
    ],
-   "fin": 2141.3837641723358
+   "fin": 2408.8951020408163
   },
   {
-   "n": 15,
+   "n": 16,
    "id": "mov5a",
    "titulo": "V. Shadows Gather",
    "tituloEs": "V. Las sombras se juntan",
    "movimiento": 5,
-   "inicio": 2141.3837641723358,
+   "inicio": 2408.8951020408163,
    "escena": "ruinas",
    "tonica": 47,
    "escala": "MEN",
@@ -949,118 +997,122 @@
    "secciones": [
     {
      "seccion": "intro",
-     "t": 2141.9
+     "t": 2409.4
     },
     {
      "seccion": "A",
-     "t": 2147.3
+     "t": 2414.8
     },
     {
      "seccion": "A",
-     "t": 2169.2
+     "t": 2436.7
     },
     {
      "seccion": "B",
-     "t": 2191
+     "t": 2458.5
     },
     {
-     "seccion": "A",
-     "t": 2201.9
+     "seccion": "C",
+     "t": 2469.4
     },
     {
      "seccion": "puente",
-     "t": 2223.7
+     "t": 2491.2
     },
     {
      "seccion": "B",
-     "t": 2229.2
+     "t": 2496.7
     },
     {
      "seccion": "A",
-     "t": 2240.1
+     "t": 2507.6
+    },
+    {
+     "seccion": "C",
+     "t": 2529.4
     },
     {
      "seccion": "fin",
-     "t": 2261.9
+     "t": 2551.2
     }
    ],
-   "fin": 2268.998843537415
+   "fin": 2558.3283446712016
   },
   {
-   "n": 16,
+   "n": 17,
    "id": "mov5b",
    "titulo": "V. Battle!",
    "tituloEs": "V. ¡Batalla!",
    "movimiento": 5,
-   "inicio": 2268.998843537415,
+   "inicio": 2558.3283446712016,
    "escena": "neon",
    "tonica": 52,
    "escala": "MEN",
-   "bpm": 144,
-   "nota": "Combate: Pip y su grupo contra criaturas de sombra (destellos, golpes).",
+   "bpm": 168,
+   "nota": "MOMENTO DE BATALLA (rápida, orquesta): Pip y su grupo contra criaturas de sombra (destellos, golpes).",
    "secciones": [
     {
      "seccion": "intro",
-     "t": 2269.5
+     "t": 2558.8
     },
     {
      "seccion": "A",
-     "t": 2272.8
+     "t": 2561.7
     },
     {
      "seccion": "A",
-     "t": 2286.2
+     "t": 2573.1
     },
     {
      "seccion": "B",
-     "t": 2299.5
+     "t": 2584.5
     },
     {
      "seccion": "V",
-     "t": 2306.2
+     "t": 2590.3
     },
     {
      "seccion": "puente",
-     "t": 2319.5
+     "t": 2601.7
     },
     {
      "seccion": "C",
-     "t": 2322.8
+     "t": 2604.5
     },
     {
      "seccion": "A",
-     "t": 2336.2
+     "t": 2616
     },
     {
      "seccion": "B",
-     "t": 2349.5
+     "t": 2627.4
     },
     {
      "seccion": "V",
-     "t": 2356.2
+     "t": 2633.1
     },
     {
      "seccion": "C",
-     "t": 2369.5
+     "t": 2644.5
     },
     {
      "seccion": "A",
-     "t": 2382.8
+     "t": 2656
     },
     {
      "seccion": "fin",
-     "t": 2396.2
+     "t": 2667.4
     }
    ],
-   "fin": 2400.700680272109
+   "fin": 2671.4299092970523
   },
   {
-   "n": 17,
+   "n": 18,
    "id": "mov5c",
    "titulo": "V. Dungeon Depths",
    "tituloEs": "V. Las profundidades",
    "movimiento": 5,
-   "inicio": 2400.700680272109,
+   "inicio": 2671.4299092970523,
    "escena": "ruinas",
    "tonica": 45,
    "escala": "FRI",
@@ -1069,126 +1121,126 @@
    "secciones": [
     {
      "seccion": "intro",
-     "t": 2401.2
+     "t": 2671.9
     },
     {
      "seccion": "A",
-     "t": 2407.9
+     "t": 2678.6
     },
     {
      "seccion": "A",
-     "t": 2434.5
+     "t": 2705.3
     },
     {
      "seccion": "B",
-     "t": 2461.2
+     "t": 2731.9
     },
     {
      "seccion": "C",
-     "t": 2474.5
+     "t": 2745.3
     },
     {
      "seccion": "puente",
-     "t": 2501.2
+     "t": 2771.9
     },
     {
      "seccion": "A",
-     "t": 2507.9
+     "t": 2778.6
     },
     {
      "seccion": "B",
-     "t": 2534.5
+     "t": 2805.3
     },
     {
      "seccion": "C",
-     "t": 2547.9
+     "t": 2818.6
     },
     {
      "seccion": "A",
-     "t": 2574.5
+     "t": 2845.3
     },
     {
      "seccion": "fin",
-     "t": 2601.2
+     "t": 2871.9
     }
    ],
-   "fin": 2609.674648526077
+   "fin": 2880.4038775510203
   },
   {
-   "n": 18,
+   "n": 19,
    "id": "mov5d",
    "titulo": "V. The Final Foe",
    "tituloEs": "V. El enemigo final",
    "movimiento": 5,
-   "inicio": 2609.674648526077,
+   "inicio": 2880.4038775510203,
    "escena": "neon",
    "tonica": 57,
    "escala": "MEN",
-   "bpm": 152,
+   "bpm": 176,
    "nota": "Jefe final: el combate más intenso; cámara temblando.",
    "secciones": [
     {
      "seccion": "intro",
-     "t": 2610.2
+     "t": 2880.9
     },
     {
      "seccion": "A",
-     "t": 2613.3
+     "t": 2883.6
     },
     {
      "seccion": "A",
-     "t": 2626
+     "t": 2894.5
     },
     {
      "seccion": "B",
-     "t": 2638.6
+     "t": 2905.4
     },
     {
      "seccion": "V",
-     "t": 2644.9
+     "t": 2910.9
     },
     {
      "seccion": "puente",
-     "t": 2657.5
+     "t": 2921.8
     },
     {
      "seccion": "C",
-     "t": 2660.7
+     "t": 2924.5
     },
     {
      "seccion": "V",
-     "t": 2673.3
+     "t": 2935.4
     },
     {
      "seccion": "B",
-     "t": 2686
+     "t": 2946.4
     },
     {
      "seccion": "A",
-     "t": 2692.3
+     "t": 2951.8
     },
     {
      "seccion": "C",
-     "t": 2704.9
+     "t": 2962.7
     },
     {
      "seccion": "V",
-     "t": 2717.5
+     "t": 2973.6
     },
     {
      "seccion": "fin",
-     "t": 2730.2
+     "t": 2984.5
     }
    ],
-   "fin": 2734.5237641723356
+   "fin": 2988.4326530612243
   },
   {
-   "n": 19,
+   "n": 20,
    "id": "mov5e",
    "titulo": "V. Victory!",
    "tituloEs": "V. ¡Victoria!",
    "movimiento": 5,
-   "inicio": 2734.5237641723356,
+   "inicio": 2988.4326530612243,
    "escena": "sakura",
    "tonica": 48,
    "escala": "MAY",
@@ -1197,138 +1249,138 @@
    "secciones": [
     {
      "seccion": "intro",
-     "t": 2735
+     "t": 2988.9
     },
     {
      "seccion": "A",
-     "t": 2739
+     "t": 2992.9
     },
     {
      "seccion": "B",
-     "t": 2755
+     "t": 3008.9
     },
     {
      "seccion": "A",
-     "t": 2763
+     "t": 3016.9
     },
     {
      "seccion": "puente",
-     "t": 2779
+     "t": 3032.9
     },
     {
      "seccion": "C",
-     "t": 2783
+     "t": 3036.9
     },
     {
      "seccion": "V",
-     "t": 2799
+     "t": 3052.9
     },
     {
      "seccion": "B",
-     "t": 2815
+     "t": 3068.9
     },
     {
      "seccion": "C",
-     "t": 2823
+     "t": 3076.9
     },
     {
      "seccion": "V",
-     "t": 2839
+     "t": 3092.9
     },
     {
      "seccion": "fin",
-     "t": 2855
+     "t": 3108.9
     }
    ],
-   "fin": 2860.326507936508
+   "fin": 3114.235396825397
   },
   {
-   "n": 20,
+   "n": 21,
    "id": "mov6a",
    "titulo": "VI. Set Sail (I) · The March",
    "tituloEs": "VI. Zarpar (I) · La marcha",
    "movimiento": 6,
-   "inicio": 2860.326507936508,
+   "inicio": 3114.235396825397,
    "escena": "ruinas",
    "tonica": 53,
    "escala": "MAY",
    "bpm": 126,
-   "nota": "Marcha militar hacia el puerto: Pip y la tripulación suben al barco.",
+   "nota": "MOMENTO DE BARCO: marcha militar hacia el puerto; Pip y la tripulación suben al barco.",
    "secciones": [
     {
      "seccion": "intro",
-     "t": 2860.8
+     "t": 3114.7
     },
     {
      "seccion": "A",
-     "t": 2864.6
+     "t": 3118.5
     },
     {
      "seccion": "A",
-     "t": 2879.9
+     "t": 3133.8
     },
     {
      "seccion": "F",
-     "t": 2895.1
+     "t": 3149
     },
     {
      "seccion": "B",
-     "t": 2902.7
+     "t": 3156.6
     },
     {
      "seccion": "C",
-     "t": 2918
+     "t": 3171.9
     },
     {
      "seccion": "A",
-     "t": 2933.2
+     "t": 3187.1
     },
     {
      "seccion": "C",
-     "t": 2948.4
+     "t": 3202.4
     },
     {
      "seccion": "F",
-     "t": 2963.7
+     "t": 3217.6
     },
     {
      "seccion": "B",
-     "t": 2971.3
+     "t": 3225.2
     },
     {
      "seccion": "A",
-     "t": 2986.5
+     "t": 3240.4
     },
     {
      "seccion": "A",
-     "t": 3001.8
+     "t": 3255.7
     },
     {
      "seccion": "C",
-     "t": 3017
+     "t": 3270.9
     },
     {
      "seccion": "F",
-     "t": 3032.3
+     "t": 3286.2
     },
     {
      "seccion": "A",
-     "t": 3039.9
+     "t": 3293.8
     },
     {
      "seccion": "fin",
-     "t": 3055.1
+     "t": 3309
     }
    ],
-   "fin": 3060.210068027211
+   "fin": 3314.1189569160997
   },
   {
-   "n": 21,
+   "n": 22,
    "id": "mov6b",
    "titulo": "VI. Set Sail (II) · Open Sea",
    "tituloEs": "VI. Zarpar (II) · La mar abierta",
    "movimiento": 6,
-   "inicio": 3060.210068027211,
+   "inicio": 3314.1189569160997,
    "escena": "farolillos",
    "tonica": 57,
    "escala": "MAY",
@@ -1337,78 +1389,78 @@
    "secciones": [
     {
      "seccion": "intro",
-     "t": 3060.7
+     "t": 3314.6
     },
     {
      "seccion": "A",
-     "t": 3063.1
+     "t": 3317
     },
     {
      "seccion": "A",
-     "t": 3072.7
+     "t": 3326.6
     },
     {
      "seccion": "B",
-     "t": 3082.3
+     "t": 3336.2
     },
     {
      "seccion": "V",
-     "t": 3091.9
+     "t": 3345.8
     },
     {
      "seccion": "puente",
-     "t": 3101.5
+     "t": 3355.4
     },
     {
      "seccion": "A",
-     "t": 3106.3
+     "t": 3360.2
     },
     {
      "seccion": "C",
-     "t": 3115.9
+     "t": 3369.8
     },
     {
      "seccion": "B",
-     "t": 3125.5
+     "t": 3379.4
     },
     {
      "seccion": "V",
-     "t": 3135.1
+     "t": 3389
     },
     {
      "seccion": "puente",
-     "t": 3144.7
+     "t": 3398.6
     },
     {
      "seccion": "A",
-     "t": 3149.5
+     "t": 3403.4
     },
     {
      "seccion": "C",
-     "t": 3159.1
+     "t": 3413
     },
     {
      "seccion": "B",
-     "t": 3168.7
+     "t": 3422.6
     },
     {
      "seccion": "A",
-     "t": 3178.3
+     "t": 3432.2
     },
     {
      "seccion": "fin",
-     "t": 3187.9
+     "t": 3441.8
     }
    ],
-   "fin": 3191.5560544217687
+   "fin": 3445.4649433106574
   },
   {
-   "n": 22,
+   "n": 23,
    "id": "mov6c",
    "titulo": "VI. Horizon",
    "tituloEs": "VI. El horizonte",
    "movimiento": 6,
-   "inicio": 3191.5560544217687,
+   "inicio": 3445.4649433106574,
    "escena": "farolillos",
    "tonica": 48,
    "escala": "MAY",
@@ -1417,66 +1469,66 @@
    "secciones": [
     {
      "seccion": "intro",
-     "t": 3192.1
+     "t": 3446
     },
     {
      "seccion": "A",
-     "t": 3196.5
+     "t": 3450.4
     },
     {
      "seccion": "A",
-     "t": 3214.3
+     "t": 3468.2
     },
     {
      "seccion": "B",
-     "t": 3232.1
+     "t": 3486
     },
     {
      "seccion": "C",
-     "t": 3240.9
+     "t": 3494.9
     },
     {
      "seccion": "A",
-     "t": 3258.7
+     "t": 3512.6
     },
     {
      "seccion": "B",
-     "t": 3276.5
+     "t": 3530.4
     },
     {
      "seccion": "C",
-     "t": 3285.4
+     "t": 3539.3
     },
     {
      "seccion": "A",
-     "t": 3303.2
+     "t": 3557.1
     },
     {
      "seccion": "B",
-     "t": 3320.9
+     "t": 3574.9
     },
     {
      "seccion": "puente",
-     "t": 3329.8
+     "t": 3583.7
     },
     {
      "seccion": "A",
-     "t": 3334.3
+     "t": 3588.2
     },
     {
      "seccion": "fin",
-     "t": 3352.1
+     "t": 3606
     }
    ],
-   "fin": 3357.9714285714285
+   "fin": 3611.8803174603177
   },
   {
-   "n": 23,
+   "n": 24,
    "id": "mov6d",
    "titulo": "VI. Home, from Afar",
    "tituloEs": "VI. Hogar, desde lejos",
    "movimiento": 6,
-   "inicio": 3357.9714285714285,
+   "inicio": 3611.8803174603177,
    "escena": "luciernagas",
    "tonica": 48,
    "escala": "MAY",
@@ -1485,30 +1537,30 @@
    "secciones": [
     {
      "seccion": "intro",
-     "t": 3358.5
+     "t": 3612.4
     },
     {
      "seccion": "A",
-     "t": 3365.1
+     "t": 3619
     },
     {
      "seccion": "A",
-     "t": 3391.8
+     "t": 3645.7
     },
     {
      "seccion": "B",
-     "t": 3418.5
+     "t": 3672.4
     },
     {
      "seccion": "A",
-     "t": 3445.1
+     "t": 3699
     },
     {
      "seccion": "fin",
-     "t": 3471.8
+     "t": 3725.7
     }
    ],
-   "fin": 3487.6823809523808
+   "fin": 3741.59126984127
   }
  ]
 }

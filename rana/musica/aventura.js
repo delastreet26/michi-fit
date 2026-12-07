@@ -14,6 +14,10 @@ const HOGAR = {
       '5 - - 7 - 8 - 7 | 5 - - - 4 - 2 - | 5 - - 7 - 8 - 9 | 8 - - - 7 - - - |' +
       '5 - - 7 - 8 - 7 | 9 - - - 8 - 7 - | 5 - 4 - 2 - 4 - | 4 - - - _ _ _ _',
     acordes: ['vi9', 'IVmaj9', 'ii9', 'V7sus4', 'vi9', 'Imaj9', 'IVmaj9', 'V7sus4'] },
+  C: { melodia:
+      '10 - - - 9 - 7 - | 7 - - - 4 - 2 - | 5 - - 4 - 2 - 0 | 3 - - - 2 - - - |' +
+      '6 - - - 4 - 6 - | 5 - 7 - 9 - 7 - | 8 - - - 10 - 8 - | 4 - - - _ _ _ _',
+    acordes: ['IVmaj9', 'Imaj9', 'vi9', 'IVmaj7', 'iii7', 'vi7', 'ii9', 'V7sus4'] },
   puente: { melodia: '', acordes: ['IVmaj9', 'Imaj7', 'vi9', 'V7sus4'] },
   intro: { melodia: '', acordes: ['Imaj7', 'vi7'] },
   fin: { melodia: '2 - 1 - 0 - - - | 0 - - - - - - -', acordes: ['ii9', 'Imaj9'], rit: .3, final: 1 },
@@ -42,20 +46,20 @@ const MOV1 = {
     // ── ola 1: el hogar, en voz baja ─────────────────────────────────────────
     { s: 'intro', ...SOLO, lead: 0, arp: { vel: .17 }, pad: { vel: .1 } },
     { s: 'A', ...SOLO },
-    { s: 'A', ...SOLO, bajo: bajoSuave, contra: { inst: 'pizz', vel: .1 } },
+    { s: 'C', ...SOLO, bajo: bajoSuave, contra: { inst: 'pizz', vel: .1 } },
     { s: 'B', ...SOLO, bajo: bajoSuave, terceras: { inst: 'ocarina', vel: .14 }, contra: { inst: 'pizz', vel: .1 } },
     { s: 'A', bajo: bajoSuave, terceras: { inst: 'ocarina', vel: .14 }, contra: { inst: 'cuerdasCortas', vel: .1 }, bateria: kit('suave', .5) },
     { s: 'puente', ...SOLO, lead: 0, arp: { vel: .17 }, pad: { vel: .1 } },
     // ── ola 2: un tono más arriba, entra el ritmo ───────────────────────────
     { s: 'A', trans: 2, ...SOLO, bajo: bajoSuave, terceras: { inst: 'ocarina', vel: .14 } },
-    { s: 'A', trans: 2, bajo: bajoMarcha, terceras: { inst: 'ocarina', vel: .14 }, contra: { inst: 'pizz', vel: .11 }, bateria: kit('jrpg', .45) },
+    { s: 'C', trans: 2, bajo: bajoMarcha, terceras: { inst: 'ocarina', vel: .14 }, contra: { inst: 'pizz', vel: .11 }, bateria: kit('jrpg', .45) },
     { s: 'B', trans: 2, bajo: bajoMarcha, lead: { inst: 'metales', vel: .3 }, terceras: { inst: 'flauta', vel: .15 }, contra: { inst: 'cuerdasCortas', vel: .11 }, arp: chispas, bateria: kit('jrpg', .52), pad: { inst: 'cuerdas', vel: .08 } },
     { s: 'A', trans: 2, oct: 1, bajo: bajoMarcha, lead: metales, terceras: { inst: 'flauta', vel: .17 }, contra: { inst: 'cuerdasCortas', vel: .12 }, arp: chispas, bateria: kit('jrpg', .58), pad: { inst: 'cuerdas', vel: .09 } },
     { s: 'puente', trans: 2, ...SOLO, lead: 0, arp: { vel: .17 }, pad: { inst: 'cuerdas', vel: .11 } },
     // ── ola 3: dos tonos más, todo el grupo ────────────────────────────────
     { s: 'A', trans: 4, bajo: bajoMarcha, terceras: { inst: 'ocarina', vel: .15 }, arp: chispas, bateria: kit('jrpg', .5) },
     { s: 'B', trans: 4, bajo: bajoMarcha, lead: metales, terceras: { inst: 'flauta', vel: .17 }, contra: { inst: 'cuerdasCortas', vel: .12 }, arp: chispas, bateria: kit('jrpg', .58), pad: { inst: 'cuerdas', vel: .09 } },
-    { s: 'A', trans: 4, oct: 1, bajo: bajoMarcha, lead: metales, terceras: { inst: 'metales', vel: .2 }, contra: { inst: 'cuerdasCortas', vel: .13 }, arp: chispas, bateria: kit('marcha', .62), pad: { inst: 'cuerdas', vel: .11 } },
+    { s: 'C', trans: 4, oct: 1, bajo: bajoMarcha, lead: metales, terceras: { inst: 'metales', vel: .2 }, contra: { inst: 'cuerdasCortas', vel: .13 }, arp: chispas, bateria: kit('marcha', .62), pad: { inst: 'cuerdas', vel: .11 } },
     { s: 'A', trans: 4, oct: 1, bajo: { ...bajoMarcha, vel: .46 }, lead: metales, terceras: { inst: 'metales', vel: .22 }, contra: { inst: 'cuerdasCortas', vel: .14 }, arp: chispas, bateria: kit('marcha', .66), pad: { inst: 'cuerdas', vel: .12 } },
     // ── caída brusca y vuelta a casa ──────────────────────────────────────
     { s: 'A', ...SOLO },
@@ -88,6 +92,10 @@ const CAMINO = {
       '0 - 2 - 4 - 5 - | 7 - 5 - 4 - 2 - | 1 - 3 - 5 - 7 - | 8 - 7 - 5 - 4 - |' +
       '2 - 4 - 5 - 7 - | 9 - 8 - 7 - 5 - | 6 - 4 - 5 - 7 - | 8 - - - _ _ _ _',
     acordes: ['I6', 'vi7', 'ii7', 'ii9', 'vi7', 'vi9', 'V9', 'V7sus4'] },
+  C: { melodia:
+      '4 - 4 5 - 4 2 - | 1 - - - 3 - 4 - | 5 - 7 - 9 - 7 - | 6 - - - 4 - 2 - |' +
+      '3 - 5 - 7 - 9 - | 11 - - 9 - 7 - 4 | 5 - 3 - 1 - 3 - | 4 - - - _ _ _ _',
+    acordes: ['Imaj7', 'V7sus4', 'vi7', 'iii7', 'IVmaj9', 'Imaj7', 'ii9', 'V7sus4'] },
   puente: { melodia: '', acordes: ['IVmaj9', 'Imaj7', 'vi9', 'V7sus4'] },
   intro: { melodia: '', acordes: ['Imaj7', 'IVmaj9'] },
   fin: { melodia: '2 - 1 - 0 - - - | 0 - - - - - - -', acordes: ['ii9', 'Imaj9'], rit: .3, final: 1 },
@@ -106,17 +114,17 @@ const MOV2 = {
     // ola 1 · do mayor: el camino empieza, ligero
     { s: 'intro', ...SOLO, lead: 0, pad: 0, contra: pz },
     { s: 'A', ...SOLO, bateria: J(.4) },
-    { s: 'A', ...SOLO, bajo: bajoR, contra: pz, bateria: J(.45) },
+    { s: 'C', ...SOLO, bajo: bajoR, contra: pz, bateria: J(.45) },
     { s: 'B', bajo: bajoR, terceras: oca, contra: pz, bateria: J(.5) },
     { s: 'A', bajo: bajoR, terceras: oca, contra: cc, bateria: J(.52) },
     { s: 'puente', ...SOLO, lead: 0, arp: { vel: .17 }, pad: cuerd(.1) },
     // ola 2 · re mayor: sube el flautín y los metales
     { s: 'A', trans: 2, bajo: bajoR, terceras: pic, bateria: J(.5) },
-    { s: 'B', trans: 2, bajo: bajoR, lead: { inst: 'metales', vel: .3 }, terceras: pic, contra: cc, bateria: J(.55), pad: cuerd(.08) },
+    { s: 'C', trans: 2, bajo: bajoR, lead: { inst: 'metales', vel: .3 }, terceras: pic, contra: cc, bateria: J(.55), pad: cuerd(.08) },
     { s: 'A', trans: 2, oct: 1, bajo: tubaB, lead: metales, terceras: pic, contra: cc, bateria: J(.58), pad: viol(.07) },
     { s: 'puente', trans: 2, ...SOLO, lead: 0, arp: { vel: .17 }, pad: viol(.1) },
     // ola 3 · fa mayor: todos los registros a la vez (tuba abajo, flautín arriba)
-    { s: 'A', trans: 5, bajo: tubaB, terceras: pic, contra: cc, bateria: J(.55), pad: viol(.08) },
+    { s: 'C', trans: 5, bajo: tubaB, terceras: pic, contra: cc, bateria: J(.55), pad: viol(.08) },
     { s: 'B', trans: 5, bajo: tubaB, lead: metales, terceras: { ...graveD, vel: .22 }, contra: cc, bateria: kit('marcha', .6), pad: viol(.09), arp: chispas },
     { s: 'A', trans: 5, oct: 1, bajo: { ...tubaB, vel: .42 }, lead: metales, terceras: pic, contra: cc, bateria: kit('marcha', .64), pad: viol(.11), arp: chispas },
     // caída y vuelta

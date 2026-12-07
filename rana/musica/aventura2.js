@@ -99,7 +99,10 @@ A.mov1b = cancion('mov1b', {
   i: ['Imaj7', 'vi7'], fin: FIN_SUAVE, cF: ['IVmaj9', 'Imaj9'],
   lead: L('guitarraBrillante'), arp: { modo: 'harp', inst: 'koto', vel: .09, pan: 'abierto' }, pad: { inst: 'organo', vel: .05 },
   bajo: bajoL, con: pz, ter: L('flauta', .7), kit: 'suave', hi: L('flauta'),
-  plan: 'i A0 A1 B1 A2 p B2 A3 @2 A3 B3 A3^ @0 p A2 f',
+  C: '5 - - 7 - 9 - 7 | 11 - - - 9 - 7 - | 12 - - 11 - 9 - 7 | 8 - - - 11 - - - |' +
+     '10 - - 12 - 14 - 12 | 13 - - - 11 - 9 - | 8 - 10 - 12 - 10 - | 11 - - - 8 - - -',
+  cC: ['IVmaj9', 'Imaj9', 'vi9', 'V7sus4', 'IVmaj9', 'iii7', 'ii9', 'V7sus4'],
+  plan: 'i A0 A1 B1 C2 p A2 B2 @2 C3 A3^ B3 @0 f',
 });
 
 A.mov1c = cancion('mov1c', {
@@ -113,7 +116,10 @@ A.mov1c = cancion('mov1c', {
   i: ['i7', 'iv9'], fin: FIN_SUAVE, cF: ['iv9', 'i7'],
   lead: L('koto'), arp: { modo: 'harp', inst: 'guitarraBrillante', vel: .1, pan: 'abierto' }, pad: cuerd(.06),
   bajo: bajoR, con: pz, ter: oca, kit: 'jrpg', hi: L('flauta', 1.1),
-  plan: 'i A0 A1 B2 A2 p A3 B3 A3^ @3 A3 B3 A3^ @0 f',
+  C: '9 - 9 11 - 9 6 - | 8 - 8 10 - 8 5 - | 7 - 9 - 11 - 13 - | 12 - - - 10 - - - |' +
+     '9 - 9 11 - 13 - 11 | 12 - 10 - 8 - 10 - | 7 - 9 - 11 - 9 - | 7 - - - 4 - - -',
+  cC: ['bIIImaj7', 'bVII7', 'i7', 'iv9', 'bIIImaj7', 'bVII7', 'bVImaj7', 'i7'],
+  plan: 'i A0 A1 B2 C2 p A3 B3 C3 @3 A3 C3 B3^ @0 f',
 });
 
 // ═══ II · El camino ═════════════════════════════════════════════════════════════════════
@@ -128,7 +134,28 @@ A.mov2b = cancion('mov2b', {
   i: ['Imaj7', 'IVmaj7'], fin: '4 - 2 - 0 - | 0 - - - - -', cF: ['IVmaj9', 'Imaj9'],
   lead: L('ocarina'), arp: { modo: 'harp', inst: 'arpa', vel: .1, pan: 'abierto' }, pad: cuerd(.06),
   bajo: bajoL, con: pz, ter: L('flauta', .7), kit: 'suave', hi: L('flauta'),
-  plan: 'i A0 A1 B1 A1 p A2 B2 A2 @2 A2 B3 A3 @0 p A2 B2 f',
+  C: '9 - 7 5 - 7 | 7 - - 5 - 3 | 4 - 5 7 - 9 | 8 - 7 - - - |' +
+     '9 - 11 12 - 11 | 10 - 9 8 - 7 | 7 - 5 3 - 5 | 4 - - - - -',
+  cC: ['vi7', 'IVmaj7', 'Imaj7', 'V7sus4', 'vi7', 'ii7', 'IVmaj9', 'Imaj9'],
+  plan: 'i A0 A1 B1 C1 p A2 B2 C2 @2 A2 C3 B3 @0 f',
+});
+
+A.mov2e = cancion('mov2e', {
+  titulo: 'II. Gone Fishing', tituloEs: 'II. A pescar', mov: 2, escena: 'estanque',
+  tonica: 53, escala: 'MAY', bpm: 80, registro: 53,
+  A: '4 - 4 2 - 0 - 2 | 2 - - - 4 - - - | 5 - 5 4 - 2 - 0 | 2 - - - 0 - - - |' +
+     '4 - 4 2 - 0 - 2 | 4 - - - 6 - 4 - | 5 - 3 - 1 - 3 - | 4 - - - _ _ _ _',
+  cA: ['Imaj7', 'vi7', 'IVmaj9', 'Imaj9', 'Imaj7', 'iii7', 'ii9', 'V7sus4'],
+  B: '7 - - - 5 - 3 - | 4 - - - 2 - 4 - | 5 - 7 - 9 - 7 - | 8 - - - 10 - - - |' +
+     '12 - - 10 - 9 - 7 | 11 - - - 9 - 7 - | 8 - 10 - 12 - 10 - | 11 - - - 8 - - -',
+  cB: ['IVmaj9', 'Imaj9', 'vi9', 'ii9', 'IVmaj9', 'Imaj9', 'ii9', 'V7sus4'],
+  C: '4 - 7 - 9 - 7 4 | 8 - 6 - 4 - 6 - | 9 - 7 - 5 - 7 - | 6 - 4 - 2 - 4 - |' +
+     '3 - 5 - 7 - 9 - | 11 - 9 - 7 - 4 - | 8 - 10 - 12 - 10 - | 4 - - - _ _ _ _',
+  cC: ['Imaj7', 'V7', 'vi7', 'iii7', 'IVmaj7', 'Imaj7', 'ii7', 'V7sus4'],
+  i: ['Imaj7', 'IVmaj7'], fin: FIN_SUAVE, cF: ['IVmaj9', 'Imaj9'], rit: .4,
+  lead: L('guitarra'), arp: { modo: 'harp', inst: 'koto', vel: .08, pan: 'abierto' }, pad: cuerd(.05),
+  bajo: bajoL, con: pz, ter: L('flauta', .7), kit: 'suave', hi: L('flauta', 1.05),
+  plan: 'i A0 A1 B1 C2 p B2 A2 C2 f',
 });
 
 A.mov2c = cancion('mov2c', {
@@ -142,7 +169,10 @@ A.mov2c = cancion('mov2c', {
   i: ['i7', 'IV9'], fin: '3 - 2 - 0 - - - | 0 - - - - - - -', cF: ['IV9', 'i7'],
   lead: L('corno'), arp: 0, pad: cuerd(.07), mezcla: { rev: .2, sala: .72 },
   bajo: oomPah, con: cc, ter: { ...graveD, vel: .16 }, kit: 'marcha', hi: L('metales', 1.1),
-  plan: 'i A0 A1 B2 A2 p A3 B3 A3^ @2 A3 B3 @0 f',
+  C: '4 - - 6 - 4 2 - | 6 - - - 8 - 7 - | 7 - 9 - 10 - 9 - | 11 - - - 9 - 7 - |' +
+     '9 - 11 - 13 - 11 - | 14 - - - 13 - 12 - | 12 - 10 - 7 - 10 - | 7 - - - _ _ _ _',
+  cC: ['i9', 'bVIImaj7', 'IV9', 'i7', 'bIIImaj7', 'bVIImaj7', 'IV9', 'i11'],
+  plan: 'i A0 A1 B2 C2 p A3 B3 C3^ @2 A3 C3 B3 @0 f',
 });
 
 A.mov2d = cancion('mov2d', {
@@ -156,7 +186,12 @@ A.mov2d = cancion('mov2d', {
   i: ['Imaj7', 'Imaj9'], fin: FIN_SUAVE, cF: ['IVmaj9', 'Imaj9'], rit: .4,
   lead: L('piano'), arp: { modo: 'harp', inst: 'arpa', vel: .09, pan: 'abierto' }, pad: cuerd(.05),
   bajo: null, con: pz, ter: L('ocarina', .6), kit: null,
-  plan: 'i A0 B0 A1 p B1 A1 f',
+  C: '9 - - - 11 - 9 - | 10 - - - 12 - - - | 14 - - - 11 - 9 - | 8 - - - 11 - - - |' +
+     '9 - 11 - 12 - 14 - | 17 - - - 16 - 14 - | 13 - - - 11 - 9 - | 8 - - - 10 - 12 - |' +
+     '12 - - 10 - 12 - 14 | 14 - - - 11 - 9 - | 9 - 11 - 14 - 12 - | 15 - - - 12 - 10 - |' +
+     '10 - - 12 - 14 - 12 | 13 - - - 11 - - - | 8 - 10 - 12 - 10 - | 11 - - - 8 - - -',
+  cC: ['vi9', 'IVmaj9', 'Imaj9', 'V7sus4', 'vi9', 'IVmaj9', 'iii7', 'ii9', 'IVmaj9', 'Imaj9', 'vi9', 'ii9', 'IVmaj9', 'iii7', 'ii9', 'V7sus4'],
+  plan: 'i A0 B0 C1 p A1 B1 f',
 });
 
 // ═══ III · El encuentro ═════════════════════════════════════════════════════════════════
@@ -172,7 +207,10 @@ A.mov3a = cancion('mov3a', {
   lead: L('ocarina'), arp: { modo: 'harp', inst: 'campana', vel: .06, pan: 'abierto' }, pad: cuerd(.06),
   bajo: dron, con: pz, ter: { ...graveD, vel: .15 }, kit: 'marcha', hi: L('corno', .9),
   respiro: { bajo: { ...dron, vel: .2 } },
-  plan: 'i A0 A1 B1 A2 p B2 A2 f',
+  C: '4 - - - 2 - 4 - | 5 - - - 7 - - - | 9 - - 8 - 6 - 4 | 6 - - - 8 - 7 - |' +
+     '9 - 11 - 9 - 7 - | 5 - - - 7 - 5 - | 5 - 7 - 9 - 7 - | 4 - - - _ _ _ _',
+  cC: ['i9', 'bVImaj7', 'bIIImaj7', 'bVII7', 'i9', 'iv9', 'bVImaj7', 'v7'],
+  plan: 'i A0 A1 B1 C2 p A2 B2 C3 f',
 });
 
 A.mov3b = cancion('mov3b', {
@@ -186,7 +224,10 @@ A.mov3b = cancion('mov3b', {
   i: ['Imaj7', 'vi7'], fin: FIN_SUAVE, cF: ['ii9', 'Imaj9'],
   lead: L('violines', .9), arp: { modo: 'harp', inst: 'arpa', vel: .1, pan: 'abierto' }, pad: cuerd(.06),
   bajo: bajoL, con: pz, ter: L('flauta', .7), kit: 'suave', hi: L('violines'), ter2: L('flauta', .8),
-  plan: 'i A0 A1 B1 A2 p B2 A3 f',
+  C: '3 - 5 - 7 - 5 - | 9 - - - 11 - 9 - | 12 - - 11 - 9 - 7 | 8 - - - 10 - 8 - |' +
+     '10 - 12 - 14 - 12 - | 13 - - - 11 - 13 - | 15 - 14 - 12 - 10 - | 11 - - - 8 - - -',
+  cC: ['IVmaj9', 'Imaj9', 'vi7', 'ii7', 'IVmaj7', 'iii7', 'ii9', 'V7sus4'],
+  plan: 'i A0 A1 B1 C2 p B2 A2 C3 f',
 });
 
 A.mov3c = cancion('mov3c', {
@@ -200,7 +241,10 @@ A.mov3c = cancion('mov3c', {
   i: ['Imaj7', 'IVmaj7'], fin: '4 - 2 - 0 - | 0 - - - - -', cF: ['IVmaj9', 'Imaj9'],
   lead: L('organo'), arp: { modo: 'harp', inst: 'guitarraBrillante', vel: .1, pan: 'abierto' }, pad: cuerd(.05),
   bajo: bajoL, con: pz, ter: L('flauta', .7), kit: 'suave', hi: L('flauta', 1.1),
-  plan: 'i A0 A1 B1 A1 p A2 B2 A2 @2 A2 B3 A3 @0 p A2 f',
+  C: '9 - 7 5 - 7 | 8 - 10 12 - 10 | 7 - 9 11 - 9 | 10 - - 12 - 10 |' +
+     '9 - 11 12 - 14 | 11 - - 8 - - | 10 - 9 7 - 5 | 4 - - - - -',
+  cC: ['vi7', 'ii7', 'Imaj7', 'IVmaj7', 'vi7', 'V7sus4', 'IVmaj9', 'Imaj9'],
+  plan: 'i A0 A1 B1 C1 p A2 B2 C2 @2 A2 C3 B3 @0 f',
 });
 
 // ═══ IV · El poblado ════════════════════════════════════════════════════════════════════
@@ -215,7 +259,10 @@ A.mov4a = cancion('mov4a', {
   i: ['Imaj7', 'IVmaj9'], fin: FIN_SUAVE, cF: ['IVmaj9', 'Imaj9'],
   lead: L('flauta'), arp: { modo: 'harp', inst: 'guitarraBrillante', vel: .12, pan: 'abierto' }, pad: cuerd(.06),
   bajo: oomPah, con: pz, ter: pic, kit: 'jrpg', hi: L('metales', .85), chis: 1,
-  plan: 'i A1 A2 B2 A3 p B3 A3^ A4 @2 A3 B3 A4^ @0 f',
+  C: '3 - 5 7 - 7 9 7 | 11 - 9 - 7 - 4 - | 8 - 10 - 12 - 10 - | 11 - 8 - 11 - - - |' +
+     '10 - 12 14 - 14 12 10 | 9 - 7 - 5 - 7 - | 8 - 10 - 12 - 15 - | 14 - - - _ _ _ _',
+  cC: ['IVmaj9', 'Imaj7', 'ii7', 'V7sus4', 'IVmaj9', 'vi7', 'ii9', 'Imaj9'],
+  plan: 'i A1 A2 B2 C3 p B3 C3^ A3 @2 C3 B3 A4^ @0 f',
 });
 
 A.mov4b = cancion('mov4b', {
@@ -229,7 +276,10 @@ A.mov4b = cancion('mov4b', {
   i: ['Imaj7', 'vi7'], fin: FIN_SUAVE, cF: ['ii9', 'Imaj9'],
   lead: L('koto'), arp: { modo: 'harp', inst: 'guitarraBrillante', vel: .1, pan: 'abierto' }, pad: cuerd(.05),
   bajo: bajoR, con: pz, ter: { inst: 'campana', paso: 0, oct: 1, vel: .1 }, kit: 'jrpg', hi: L('flauta', 1.05),
-  plan: 'i A1 A2 B2 A3 p B3 A3 @2 A3 B3 A3^ @0 f',
+  C: '4 - 7 - 9 - 7 - | 10 - 9 - 7 - 5 - | 9 - 11 - 13 - 11 - | 12 - - - 9 - 7 - |' +
+     '10 - 8 - 5 - 8 - | 4 - 7 - 8 - 7 - | 10 - 12 - 14 - 12 - | 11 - - - 9 - - -',
+  cC: ['Imaj7', 'IVmaj7', 'iii7', 'vi7', 'ii7', 'V7sus4', 'IVmaj9', 'Imaj9'],
+  plan: 'i A1 A2 B2 C3 p B3 C3 A3 @2 C3 B3 A3^ @0 f',
 });
 
 A.mov4c = cancion('mov4c', {
@@ -244,7 +294,10 @@ A.mov4c = cancion('mov4c', {
   lead: L('piano'), arp: { modo: 'harp', inst: 'rhodes', vel: .06, pan: 'abierto' }, pad: cuerd(.04),
   bajo: { modo: 'lofi', inst: 'bajoRock', vel: .26 }, con: pz, ter: L('ocarina', .6), kit: 'noche', hi: L('piano', 1.1),
   var: { mezcla: { rev: .3, sala: .8, lluvia: .06 } },
-  plan: 'i A0 A1 B1 A1 p B2 A2 f',
+  C: '9 - - - 7 - 5 - | 3 - - - 5 - 7 - | 9 - - - 11 - 9 - | 13 - - - 11 - 9 - |' +
+     '12 - - - 9 - 7 - | 8 - - - 10 - 12 - | 14 - - - 12 - 10 - | 9 - - - 7 - - -',
+  cC: ['vi7', 'IVmaj7', 'Imaj9', 'iii7', 'vi9', 'ii7', 'IVmaj9', 'Imaj9'],
+  plan: 'i A0 A1 B1 C1 p B2 C2 A2 f',
 });
 
 A.mov4d = cancion('mov4d', {
@@ -258,7 +311,10 @@ A.mov4d = cancion('mov4d', {
   i: ['Imaj7', 'V7sus4'], fin: '4 - 2 - 0 - | 0 - - - - -', cF: ['IVmaj9', 'Imaj9'],
   lead: L('flauta', 1.05), arp: { modo: 'harp', inst: 'guitarraBrillante', vel: .12, pan: 'abierto' }, pad: cuerd(.06),
   bajo: oomPah, con: pz, ter: pic, kit: 'jrpg', hi: L('metales', .9), chis: 1,
-  plan: 'i A1 A2 B2 A3 p B3 A3^ A4 @2 A3 B3 A4^ @0 p A3 f',
+  C: '7 - 9 11 - 9 | 8 - 11 13 - 11 | 12 - 11 9 - 7 | 10 - 12 14 - 12 |' +
+     '11 - 9 7 - 9 | 8 - 10 12 - 10 | 11 - 13 11 - 8 | 14 - - - - -',
+  cC: ['Imaj7', 'V7', 'vi7', 'IVmaj7', 'Imaj9', 'ii7', 'V7', 'Imaj9'],
+  plan: 'i A1 A2 B2 C3 p B3 A3^ C3 @2 A3 B3 C4^ @0 p A3 f',
 });
 
 // ═══ V · Enemigos ═══════════════════════════════════════════════════════════════════════
@@ -274,19 +330,22 @@ A.mov5a = cancion('mov5a', {
   lead: L('corno'), arp: { modo: 'harp', inst: 'campana', vel: .05, pan: 'abierto' }, pad: cuerd(.07),
   bajo: dron, con: cc, ter: viol(.12), kit: 'marcha', hi: L('metales', .95),
   respiro: { bajo: { ...dron, vel: .22 } }, mezcla: { rev: .24, sala: .76 },
-  plan: 'i A0 A1 B1 A2 p B2 A3 f',
+  C: '4 - - - 2 - 0 - | 5 - - - 4 - 2 - | 6 - - - 4 - 6 - | 5 - - - 3 - 1 - |' +
+     '3 - 5 - 7 - 5 - | 9 - - - 7 - 4 - | 8 - - - 6 - - - | 7 - - - _ _ _ _',
+  cC: ['i7', 'bVImaj7', 'bIIImaj7', 'bVII7', 'iv9', 'bVImaj7', 'v7', 'i9'],
+  plan: 'i A0 A1 B1 C2 p B2 A3 C3 f',
 });
 
 A.mov5b = cancion('mov5b', {
   titulo: 'V. Battle!', tituloEs: 'V. ¡Batalla!', mov: 5, escena: 'neon', variante: 'combate',
-  tonica: 52, escala: 'MEN', bpm: 144, registro: 52,
+  tonica: 52, escala: 'MEN', bpm: 168, registro: 52,
   A: '0 - 0 2 - 0 4 - | 3 - 2 1 - 0 - - | 0 - 0 2 - 0 4 - | 5 - 4 3 - 2 - - |' +
      '7 - 7 9 - 7 11 - | 10 - 9 8 - 7 - - | 5 - 7 - 9 - 8 - | 7 - - - _ _ _ _',
   cA: ['i7', 'iv9', 'i7', 'bVImaj7', 'i7', 'iv9', 'bVImaj7', 'i9'],
   B: '4 - 4 - 6 - 4 - | 3 - 3 - 5 - 3 - | 2 - 2 - 4 - 2 - | 1 - - - 0 - - -',
   cB: ['i7', 'iv9', 'bVImaj7', 'i9'],
   i: ['i7', 'bVImaj7'], fin: '4 - 2 - 0 - - - | 0 - - - - - - -', cF: ['i7', 'i7'], rit: .2,
-  lead: L('metales', 1.15), arp: { modo: '16', inst: 'pulso25', vel: .05, pan: .3 }, pad: cuerd(.08),
+  lead: L('metales', 1.15), arp: { modo: '16', inst: 'cuerdasCortas', vel: .07, pan: .3 }, pad: cuerd(.08),
   bajo: { modo: 'bounce', inst: 'bajoRock', vel: .44 }, con: cc, ter: viol(.14), kit: 'marcha', hi: L('metales', 1.25), chis: 0, kit2: 'desfile',
   C: '7 - 9 - 11 - 9 - | 10 - - - 8 - 9 - | 7 - 9 - 11 - 13 - | 14 - - - - - 11 - |' +
      '9 - 11 - 12 - 11 - | 10 - 12 - 13 - 10 - | 10 - - 9 - 7 - 9 | 11 - - - 8 - - -',
@@ -317,14 +376,14 @@ A.mov5c = cancion('mov5c', {
 
 A.mov5d = cancion('mov5d', {
   titulo: 'V. The Final Foe', tituloEs: 'V. El enemigo final', mov: 5, escena: 'neon', variante: 'combate',
-  tonica: 57, escala: 'MEN', bpm: 152, registro: 57,
+  tonica: 57, escala: 'MEN', bpm: 176, registro: 57,
   A: '0 - 0 - 4 - 0 - | 5 - 4 - 2 - - - | 0 - 0 - 4 - 7 - | 6 - 5 - 4 - - - |' +
      '7 - 7 - 11 - 7 - | 12 - 11 - 9 - - - | 7 - 9 - 11 - 9 - | 7 - - - _ _ _ _',
   cA: ['i7', 'bVImaj7', 'i7', 'bVImaj9', 'i7', 'bVImaj7', 'i7', 'i9'],
   B: '7 - 9 - 11 - 9 - | 8 - - - 7 - - - | 5 - 7 - 9 - 7 - | 4 - - - 0 - - -',
   cB: ['i7', 'i9', 'bVImaj7', 'i7'],
   i: ['i7', 'bVImaj7'], fin: '7 - 9 - 11 - 14 - | 14 - - - - - - -', cF: ['bVImaj9', 'i9'], rit: .2,
-  lead: L('metales', 1.15), arp: { modo: '16', inst: 'pulso25', vel: .05, pan: .3 }, pad: viol(.08),
+  lead: L('metales', 1.15), arp: { modo: '16', inst: 'cuerdasCortas', vel: .07, pan: .3 }, pad: viol(.08),
   bajo: { modo: 'bounce', inst: 'bajoRock', vel: .46 }, con: cc, ter: pic, kit: 'marcha', hi: L('metales', 1.25), chis: 0, kit2: 'desfile',
   C: '14 - - - 12 - 11 - | 13 - - - 10 - 12 - | 14 - 11 - 9 - 11 - | 7 - - - 9 - 11 - |' +
      '12 - - 14 - 12 - 11 | 13 - - - 15 - 13 - | 10 - 12 - 14 - 12 - | 11 - - - 8 - - -',
