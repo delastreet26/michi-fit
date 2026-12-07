@@ -1,6 +1,6 @@
 # La gran aventura · mapa de tiempos
 
-Duración total: **56:02**. Cada mini canción empieza donde acaba de entrar su intro; el final de la anterior se solapa 4.5 s con ella (el inicio de cada una es el momento en que empieza a sonar la nueva).
+Duración total: **58:08**. Cada mini canción empieza donde acaba de entrar su intro; el final de la anterior se solapa 4.5 s con ella (el inicio de cada una es el momento en que empieza a sonar la nueva).
 Para las animaciones de Pip: `inicio`–`fin` es el tramo de la canción; `secciones` marca los cambios internos (cada «A» con subida de tono es una ola nueva).
 
 ## I · El hogar
@@ -42,16 +42,16 @@ Para las animaciones de Pip: `inicio`–`fin` es el tramo de la canción; `secci
 | # | Minutos | Canción | Escena | Tono · bpm | Animación de Pip |
 |---|---|---|---|---|---|
 | 15 | 35:41 – 37:49 | Shadows Gather | ruinas | MEN · 88 | Cielo que se oscurece, sombras que se alargan por el camino. |
-| 16 | 37:49 – 39:54 | Battle! | neon | MEN · 144 | Combate: Pip y su grupo contra criaturas de sombra (destellos, golpes). |
-| 17 | 39:54 – 42:30 | Dungeon Depths | ruinas | FRI · 72 | Descenso a una mazmorra; antorchas, ojos que brillan. |
-| 18 | 42:30 – 44:28 | The Final Foe | neon | MEN · 152 | Jefe final: el combate más intenso; cámara temblando. |
-| 19 | 44:28 – 46:42 | Victory! | sakura | MAY · 120 | Victoria: amanece, confeti de pétalos, Pip salta de alegría. |
+| 16 | 37:49 – 40:01 | Battle! | neon | MEN · 144 | Combate: Pip y su grupo contra criaturas de sombra (destellos, golpes). |
+| 17 | 40:01 – 43:30 | Dungeon Depths | ruinas | FRI · 72 | Descenso a una mazmorra; antorchas, ojos que brillan. |
+| 18 | 43:30 – 45:35 | The Final Foe | neon | MEN · 152 | Jefe final: el combate más intenso; cámara temblando. |
+| 19 | 45:35 – 47:40 | Victory! | sakura | MAY · 120 | Victoria: amanece, confeti de pétalos, Pip salta de alegría. |
 
 ## VI · Zarpar
 
 | # | Minutos | Canción | Escena | Tono · bpm | Animación de Pip |
 |---|---|---|---|---|---|
-| 20 | 46:42 – 49:31 | Set Sail (I) · The March | ruinas | MAY · 126 | Marcha militar hacia el puerto: Pip y la tripulación suben al barco. |
-| 21 | 49:31 – 51:24 | Set Sail (II) · Open Sea | farolillos | MAY · 100 | El barco zarpa; mar abierta, gaviotas, olas; clímax de la pieza. |
-| 22 | 51:24 – 53:52 | Horizon | farolillos | MAY · 108 | Atardecer en el mar con el horizonte al frente; Pip mira lejos. |
-| 23 | 53:52 – 56:02 | Home, from Afar | luciernagas | MAY · 72 | Pip en la proa recuerda su casa (luciérnagas); el tema del hogar cierra la pieza. |
+| 20 | 47:40 – 51:00 | Set Sail (I) · The March | ruinas | MAY · 126 | Marcha militar hacia el puerto: Pip y la tripulación suben al barco. |
+| 21 | 51:00 – 53:12 | Set Sail (II) · Open Sea | farolillos | MAY · 100 | El barco zarpa; mar abierta, gaviotas, olas; clímax de la pieza. |
+| 22 | 53:12 – 55:58 | Horizon | farolillos | MAY · 108 | Atardecer en el mar con el horizonte al frente; Pip mira lejos. |
+| 23 | 55:58 – 58:08 | Home, from Afar | luciernagas | MAY · 72 | Pip en la proa recuerda su casa (luciérnagas); el tema del hogar cierra la pieza. |

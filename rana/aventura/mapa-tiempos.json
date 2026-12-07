@@ -1,5 +1,5 @@
 {
- "duracion": 3361.9,
+ "duracion": 3487.7,
  "solape": 4.5,
  "canciones": [
   {
@@ -1016,7 +1016,7 @@
      "t": 2299.5
     },
     {
-     "seccion": "A",
+     "seccion": "V",
      "t": 2306.2
     },
     {
@@ -1024,35 +1024,35 @@
      "t": 2319.5
     },
     {
-     "seccion": "A",
+     "seccion": "C",
      "t": 2322.8
     },
     {
-     "seccion": "B",
+     "seccion": "A",
      "t": 2336.2
     },
     {
-     "seccion": "A",
-     "t": 2342.8
+     "seccion": "B",
+     "t": 2349.5
     },
     {
-     "seccion": "A",
+     "seccion": "V",
      "t": 2356.2
     },
     {
-     "seccion": "B",
+     "seccion": "C",
      "t": 2369.5
     },
     {
      "seccion": "A",
-     "t": 2376.2
+     "t": 2382.8
     },
     {
      "seccion": "fin",
-     "t": 2389.5
+     "t": 2396.2
     }
    ],
-   "fin": 2394.0340136054424
+   "fin": 2400.700680272109
   },
   {
    "n": 17,
@@ -1060,7 +1060,7 @@
    "titulo": "V. Dungeon Depths",
    "tituloEs": "V. Las profundidades",
    "movimiento": 5,
-   "inicio": 2394.0340136054424,
+   "inicio": 2400.700680272109,
    "escena": "ruinas",
    "tonica": 45,
    "escala": "FRI",
@@ -1069,42 +1069,50 @@
    "secciones": [
     {
      "seccion": "intro",
-     "t": 2394.5
-    },
-    {
-     "seccion": "A",
      "t": 2401.2
     },
     {
      "seccion": "A",
-     "t": 2427.9
-    },
-    {
-     "seccion": "B",
-     "t": 2454.5
+     "t": 2407.9
     },
     {
      "seccion": "A",
-     "t": 2467.9
-    },
-    {
-     "seccion": "puente",
-     "t": 2494.5
+     "t": 2434.5
     },
     {
      "seccion": "B",
+     "t": 2461.2
+    },
+    {
+     "seccion": "C",
+     "t": 2474.5
+    },
+    {
+     "seccion": "puente",
      "t": 2501.2
     },
     {
      "seccion": "A",
-     "t": 2514.5
+     "t": 2507.9
+    },
+    {
+     "seccion": "B",
+     "t": 2534.5
+    },
+    {
+     "seccion": "C",
+     "t": 2547.9
+    },
+    {
+     "seccion": "A",
+     "t": 2574.5
     },
     {
      "seccion": "fin",
-     "t": 2541.2
+     "t": 2601.2
     }
    ],
-   "fin": 2549.674648526077
+   "fin": 2609.674648526077
   },
   {
    "n": 18,
@@ -1112,7 +1120,7 @@
    "titulo": "V. The Final Foe",
    "tituloEs": "V. El enemigo final",
    "movimiento": 5,
-   "inicio": 2549.674648526077,
+   "inicio": 2609.674648526077,
    "escena": "neon",
    "tonica": 57,
    "escala": "MEN",
@@ -1121,58 +1129,58 @@
    "secciones": [
     {
      "seccion": "intro",
-     "t": 2550.2
+     "t": 2610.2
     },
     {
      "seccion": "A",
-     "t": 2553.3
-    },
-    {
-     "seccion": "A",
-     "t": 2566
-    },
-    {
-     "seccion": "B",
-     "t": 2578.6
-    },
-    {
-     "seccion": "A",
-     "t": 2584.9
-    },
-    {
-     "seccion": "puente",
-     "t": 2597.5
-    },
-    {
-     "seccion": "A",
-     "t": 2600.7
-    },
-    {
-     "seccion": "B",
      "t": 2613.3
     },
     {
      "seccion": "A",
-     "t": 2619.6
-    },
-    {
-     "seccion": "A",
-     "t": 2632.3
+     "t": 2626
     },
     {
      "seccion": "B",
+     "t": 2638.6
+    },
+    {
+     "seccion": "V",
      "t": 2644.9
     },
     {
+     "seccion": "puente",
+     "t": 2657.5
+    },
+    {
+     "seccion": "C",
+     "t": 2660.7
+    },
+    {
+     "seccion": "V",
+     "t": 2673.3
+    },
+    {
+     "seccion": "B",
+     "t": 2686
+    },
+    {
      "seccion": "A",
-     "t": 2651.2
+     "t": 2692.3
+    },
+    {
+     "seccion": "C",
+     "t": 2704.9
+    },
+    {
+     "seccion": "V",
+     "t": 2717.5
     },
     {
      "seccion": "fin",
-     "t": 2663.9
+     "t": 2730.2
     }
    ],
-   "fin": 2668.2079591836737
+   "fin": 2734.5237641723356
   },
   {
    "n": 19,
@@ -1180,7 +1188,7 @@
    "titulo": "V. Victory!",
    "tituloEs": "V. ¡Victoria!",
    "movimiento": 5,
-   "inicio": 2668.2079591836737,
+   "inicio": 2734.5237641723356,
    "escena": "sakura",
    "tonica": 48,
    "escala": "MAY",
@@ -1189,54 +1197,50 @@
    "secciones": [
     {
      "seccion": "intro",
-     "t": 2668.7
+     "t": 2735
     },
     {
      "seccion": "A",
-     "t": 2672.7
+     "t": 2739
     },
     {
      "seccion": "B",
-     "t": 2688.7
+     "t": 2755
     },
     {
      "seccion": "A",
-     "t": 2696.7
+     "t": 2763
     },
     {
      "seccion": "puente",
-     "t": 2712.7
+     "t": 2779
     },
     {
-     "seccion": "A",
-     "t": 2716.7
+     "seccion": "C",
+     "t": 2783
     },
     {
-     "seccion": "B",
-     "t": 2732.7
-    },
-    {
-     "seccion": "A",
-     "t": 2740.7
-    },
-    {
-     "seccion": "A",
-     "t": 2756.7
+     "seccion": "V",
+     "t": 2799
     },
     {
      "seccion": "B",
-     "t": 2772.7
+     "t": 2815
     },
     {
-     "seccion": "A",
-     "t": 2780.7
+     "seccion": "C",
+     "t": 2823
+    },
+    {
+     "seccion": "V",
+     "t": 2839
     },
     {
      "seccion": "fin",
-     "t": 2796.7
+     "t": 2855
     }
    ],
-   "fin": 2802.010702947846
+   "fin": 2860.326507936508
   },
   {
    "n": 20,
@@ -1244,7 +1248,7 @@
    "titulo": "VI. Set Sail (I) · The March",
    "tituloEs": "VI. Zarpar (I) · La marcha",
    "movimiento": 6,
-   "inicio": 2802.010702947846,
+   "inicio": 2860.326507936508,
    "escena": "ruinas",
    "tonica": 53,
    "escala": "MAY",
@@ -1253,62 +1257,70 @@
    "secciones": [
     {
      "seccion": "intro",
-     "t": 2802.5
+     "t": 2860.8
     },
     {
      "seccion": "A",
-     "t": 2806.3
+     "t": 2864.6
     },
     {
      "seccion": "A",
-     "t": 2821.6
+     "t": 2879.9
     },
     {
      "seccion": "F",
-     "t": 2836.8
+     "t": 2895.1
     },
     {
      "seccion": "B",
-     "t": 2844.4
+     "t": 2902.7
+    },
+    {
+     "seccion": "C",
+     "t": 2918
     },
     {
      "seccion": "A",
-     "t": 2859.7
+     "t": 2933.2
     },
     {
-     "seccion": "A",
-     "t": 2874.9
+     "seccion": "C",
+     "t": 2948.4
     },
     {
      "seccion": "F",
-     "t": 2890.1
+     "t": 2963.7
     },
     {
      "seccion": "B",
-     "t": 2897.7
+     "t": 2971.3
     },
     {
      "seccion": "A",
-     "t": 2913
+     "t": 2986.5
     },
     {
      "seccion": "A",
-     "t": 2928.2
+     "t": 3001.8
+    },
+    {
+     "seccion": "C",
+     "t": 3017
     },
     {
      "seccion": "F",
-     "t": 2943.5
+     "t": 3032.3
     },
     {
      "seccion": "A",
-     "t": 2951.1
+     "t": 3039.9
     },
     {
      "seccion": "fin",
-     "t": 2966.3
+     "t": 3055.1
     }
    ],
-   "fin": 2971.4180725623582
+   "fin": 3060.210068027211
   },
   {
    "n": 21,
@@ -1316,7 +1328,7 @@
    "titulo": "VI. Set Sail (II) · Open Sea",
    "tituloEs": "VI. Zarpar (II) · La mar abierta",
    "movimiento": 6,
-   "inicio": 2971.4180725623582,
+   "inicio": 3060.210068027211,
    "escena": "farolillos",
    "tonica": 57,
    "escala": "MAY",
@@ -1325,62 +1337,70 @@
    "secciones": [
     {
      "seccion": "intro",
-     "t": 2971.9
-    },
-    {
-     "seccion": "A",
-     "t": 2974.3
-    },
-    {
-     "seccion": "A",
-     "t": 2983.9
-    },
-    {
-     "seccion": "B",
-     "t": 2993.5
-    },
-    {
-     "seccion": "A",
-     "t": 3003.1
-    },
-    {
-     "seccion": "puente",
-     "t": 3012.7
-    },
-    {
-     "seccion": "A",
-     "t": 3017.5
-    },
-    {
-     "seccion": "B",
-     "t": 3027.1
-    },
-    {
-     "seccion": "A",
-     "t": 3036.7
-    },
-    {
-     "seccion": "puente",
-     "t": 3046.3
-    },
-    {
-     "seccion": "A",
-     "t": 3051.1
-    },
-    {
-     "seccion": "B",
      "t": 3060.7
     },
     {
      "seccion": "A",
-     "t": 3070.3
+     "t": 3063.1
+    },
+    {
+     "seccion": "A",
+     "t": 3072.7
+    },
+    {
+     "seccion": "B",
+     "t": 3082.3
+    },
+    {
+     "seccion": "V",
+     "t": 3091.9
+    },
+    {
+     "seccion": "puente",
+     "t": 3101.5
+    },
+    {
+     "seccion": "A",
+     "t": 3106.3
+    },
+    {
+     "seccion": "C",
+     "t": 3115.9
+    },
+    {
+     "seccion": "B",
+     "t": 3125.5
+    },
+    {
+     "seccion": "V",
+     "t": 3135.1
+    },
+    {
+     "seccion": "puente",
+     "t": 3144.7
+    },
+    {
+     "seccion": "A",
+     "t": 3149.5
+    },
+    {
+     "seccion": "C",
+     "t": 3159.1
+    },
+    {
+     "seccion": "B",
+     "t": 3168.7
+    },
+    {
+     "seccion": "A",
+     "t": 3178.3
     },
     {
      "seccion": "fin",
-     "t": 3079.9
+     "t": 3187.9
     }
    ],
-   "fin": 3083.564058956916
+   "fin": 3191.5560544217687
   },
   {
    "n": 22,
@@ -1388,7 +1408,7 @@
    "titulo": "VI. Horizon",
    "tituloEs": "VI. El horizonte",
    "movimiento": 6,
-   "inicio": 3083.564058956916,
+   "inicio": 3191.5560544217687,
    "escena": "farolillos",
    "tonica": 48,
    "escala": "MAY",
@@ -1397,54 +1417,58 @@
    "secciones": [
     {
      "seccion": "intro",
-     "t": 3084.1
+     "t": 3192.1
     },
     {
      "seccion": "A",
-     "t": 3088.5
+     "t": 3196.5
     },
     {
      "seccion": "A",
-     "t": 3106.3
+     "t": 3214.3
     },
     {
      "seccion": "B",
-     "t": 3124.1
+     "t": 3232.1
+    },
+    {
+     "seccion": "C",
+     "t": 3240.9
     },
     {
      "seccion": "A",
-     "t": 3133
+     "t": 3258.7
     },
     {
      "seccion": "B",
-     "t": 3150.7
+     "t": 3276.5
+    },
+    {
+     "seccion": "C",
+     "t": 3285.4
     },
     {
      "seccion": "A",
-     "t": 3159.6
+     "t": 3303.2
     },
     {
      "seccion": "B",
-     "t": 3177.4
-    },
-    {
-     "seccion": "A",
-     "t": 3186.3
+     "t": 3320.9
     },
     {
      "seccion": "puente",
-     "t": 3204.1
+     "t": 3329.8
     },
     {
      "seccion": "A",
-     "t": 3208.5
+     "t": 3334.3
     },
     {
      "seccion": "fin",
-     "t": 3226.3
+     "t": 3352.1
     }
    ],
-   "fin": 3232.201655328798
+   "fin": 3357.9714285714285
   },
   {
    "n": 23,
@@ -1452,7 +1476,7 @@
    "titulo": "VI. Home, from Afar",
    "tituloEs": "VI. Hogar, desde lejos",
    "movimiento": 6,
-   "inicio": 3232.201655328798,
+   "inicio": 3357.9714285714285,
    "escena": "luciernagas",
    "tonica": 48,
    "escala": "MAY",
@@ -1461,30 +1485,30 @@
    "secciones": [
     {
      "seccion": "intro",
-     "t": 3232.7
+     "t": 3358.5
     },
     {
      "seccion": "A",
-     "t": 3239.4
+     "t": 3365.1
     },
     {
      "seccion": "A",
-     "t": 3266
+     "t": 3391.8
     },
     {
      "seccion": "B",
-     "t": 3292.7
+     "t": 3418.5
     },
     {
      "seccion": "A",
-     "t": 3319.4
+     "t": 3445.1
     },
     {
      "seccion": "fin",
-     "t": 3346
+     "t": 3471.8
     }
    ],
-   "fin": 3361.912607709751
+   "fin": 3487.6823809523808
   }
  ]
 }
