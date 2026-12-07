@@ -137,6 +137,10 @@ const MARCHA = {
       '2 - 4 - 5 - 7 - | 9 - 8 - 7 - - - | 5 - 7 - 9 - 11 - | 10 - - - 9 - - - |' +
       '7 - 9 - 11 - 9 - | 10 - - - 8 - - - | 7 - 5 - 4 - 2 - | 7 - - - _ _ _ _',
     acordes: ['I6', 'ii7', 'vi7', 'IVmaj9', 'Imaj7', 'ii7', 'I6', 'Imaj9'] },
+  C: { melodia:
+      '7 - - 7 - 9 - 11 | 10 - - 10 - 9 - 7 | 11 - - 11 - 13 - 11 | 14 - - - - - 11 - |' +
+      '12 - - 12 - 11 - 9 | 10 - - 12 - 14 - 12 | 11 - - - 8 - - - | 7 - - - _ _ _ _',
+    acordes: ['Imaj7', 'IVmaj7', 'V7', 'Imaj7', 'vi7', 'IVmaj7', 'V7sus4', 'Imaj7'] },
   intro: { melodia: '', acordes: ['Imaj7', 'V7sus4'] },
   puente: { melodia: '', acordes: ['Imaj7', 'V7sus4', 'Imaj7', 'V7sus4'] },
   fin: { melodia: '7 - 9 - 11 - 14 - | 14 - - - - - - -', acordes: ['IVmaj9', 'Imaj9'], rit: .25, final: 1 },
@@ -158,14 +162,16 @@ const MOV6A = {
     { s: 'A', terceras: pic, contra: cc, bajo: oomPah, bateria: D(.58) },
     { s: 'F', terceras: { ...graveD, vel: .24 }, contra: cc, bajo: oomPah, bateria: D(.6), lead: { inst: 'metales', vel: .44 } },
     { s: 'B', lead: viol(.3), terceras: { inst: 'flauta', vel: .13 }, contra: pz, bajo: oomPah, bateria: D(.42), pad: cuerd(.09) },
-    { s: 'A', terceras: pic, contra: cc, bajo: oomPah, bateria: D(.6), pad: cuerd(.08) },
+    { s: 'C', lead: { inst: 'organo', vel: .22 }, terceras: pic, contra: cc, bajo: oomPah, bateria: D(.6), pad: cuerd(.08) },
     // ola 2 · sol mayor: a bordo, más fuerte
     { s: 'A', trans: 2, terceras: pic, contra: cc, bajo: tubaB, bateria: D(.62), pad: viol(.08) },
+    { s: 'C', trans: 2, lead: { inst: 'guitarraBrillante', vel: .42 }, terceras: pic, contra: cc, bajo: tubaB, bateria: D(.64), pad: viol(.09) },
     { s: 'F', trans: 2, terceras: { ...graveD, vel: .26 }, contra: cc, bajo: tubaB, bateria: D(.66), pad: viol(.09), lead: { inst: 'metales', vel: .46 } },
     { s: 'B', trans: 2, lead: viol(.3), terceras: pic, contra: cc, bajo: tubaB, bateria: D(.5), pad: viol(.1), arp: chispas },
     { s: 'A', trans: 2, oct: 1, terceras: pic, contra: cc, bajo: tubaB, bateria: D(.66), pad: viol(.1), arp: chispas },
     // ola 3 · la mayor: zarpan
     { s: 'A', trans: 4, terceras: pic, contra: cc, bajo: tubaB, bateria: D(.68), pad: viol(.1), arp: chispas },
+    { s: 'C', trans: 4, lead: viol(.36), terceras: { ...graveD, vel: .24 }, contra: cc, bajo: tubaB, bateria: D(.7), pad: viol(.1), arp: chispas },
     { s: 'F', trans: 4, oct: 0, terceras: { ...graveD, vel: .28 }, contra: cc, bajo: { ...tubaB, vel: .42 }, bateria: D(.7), pad: viol(.11), arp: chispas, lead: { inst: 'metales', vel: .48 } },
     { s: 'A', trans: 4, oct: 1, terceras: pic, contra: cc, bajo: { ...tubaB, vel: .42 }, bateria: D(.72), pad: viol(.12), arp: chispas },
     { s: 'fin', trans: 4, terceras: pic, contra: cc, bajo: tubaB, bateria: D(.7), pad: viol(.12) },
@@ -182,6 +188,14 @@ const MAR = {
       '4 - 5 7 - 9 | 11 - - 9 - - | 8 - 7 5 - 4 | 5 - - - - - |' +
       '4 - 5 7 - 9 | 11 - 12 14 - 12 | 11 - 9 8 7 5 | 7 - - - - -',
     acordes: ['IVmaj9', 'Imaj9', 'ii7', 'vi7', 'IVmaj9', 'Imaj9', 'V7', 'Imaj9'] },
+  C: { melodia:
+      '10 - - 12 - 10 | 11 - 13 - - 11 | 12 - - 14 - 12 | 10 - - - - - |' +
+      '14 - 12 11 - 9 | 8 - 10 12 - 10 | 11 - 9 8 - 6 | 7 - - - - -',
+    acordes: ['IVmaj9', 'V7', 'vi7', 'IVmaj7', 'Imaj9', 'ii7', 'V7', 'Imaj9'] },
+  V: { melodia:
+      '4 - 4 5 - 4 | 2 - - 0 - - | 4 - 4 7 - 4 | 6 - 4 - - - |' +
+      '7 - 7 9 - 7 | 5 - 5 7 - 5 | 6 - 4 - 1 - | 0 - - - - -',
+    acordes: ['Imaj7', 'vi7', 'Imaj7', 'V7', 'Imaj7', 'IVmaj7', 'V13', 'Imaj9'] },
   intro: { melodia: '', acordes: ['Imaj7', 'V7'] },
   puente: { melodia: '', acordes: ['IVmaj9', 'Imaj7', 'V7', 'Imaj7'] },
   fin: { melodia: '4 - 2 - 0 - | 0 - - - - -', acordes: ['IVmaj9', 'Imaj9'], rit: .35, final: 1 },
@@ -202,15 +216,17 @@ const MOV6B = {
     { s: 'A', ...SOLO },
     { s: 'A', ...SOLO, bajo: bajoR, contra: pz, bateria: J(.4) },
     { s: 'B', oct: -1, bajo: bajoR, lead: viol(.3), terceras: oca, contra: pz, bateria: J(.45) },
-    { s: 'A', bajo: bajoR, terceras: oca, contra: cc, bateria: J(.5) },
+    { s: 'V', bajo: bajoR, lead: { inst: 'guitarraBrillante', vel: .3 }, terceras: oca, contra: cc, bateria: J(.5) },
     { s: 'puente', ...SOLO, lead: 0, arp: { vel: .17 }, pad: cuerd(.11) },
     // ola 2 · viento a favor: si mayor
     { s: 'A', trans: 2, bajo: bajoR, terceras: pic, bateria: J(.52) },
+    { s: 'C', trans: 2, oct: -1, bajo: tubaB, lead: { inst: 'organo', vel: .17 }, terceras: { inst: 'flauta', vel: .14 }, contra: cc, bateria: J(.54), pad: viol(.08) },
     { s: 'B', trans: 2, oct: -1, bajo: tubaB, lead: viol(.32), terceras: { inst: 'flauta', vel: .14 }, contra: cc, bateria: J(.56), pad: viol(.08) },
-    { s: 'A', trans: 2, oct: 1, bajo: tubaB, lead: metales, terceras: pic, contra: cc, bateria: J(.6), pad: viol(.09), arp: chispas },
+    { s: 'V', trans: 2, oct: 1, bajo: tubaB, lead: metales, terceras: pic, contra: cc, bateria: J(.6), pad: viol(.09), arp: chispas },
     { s: 'puente', trans: 2, ...SOLO, lead: 0, arp: { vel: .17 }, pad: viol(.11) },
     // ola 3 · tormenta de gloria: do mayor, el clímax de toda la pieza
     { s: 'A', trans: 3, bajo: tubaB, terceras: pic, contra: cc, bateria: kit('marcha', .62), pad: viol(.09), arp: chispas },
+    { s: 'C', trans: 3, oct: -1, bajo: tubaB, lead: viol(.36), terceras: pic, contra: cc, bateria: kit('marcha', .64), pad: viol(.1), arp: chispas },
     { s: 'B', trans: 3, oct: -1, bajo: tubaB, lead: metales, terceras: { ...graveD, vel: .24 }, contra: cc, bateria: kit('marcha', .66), pad: viol(.1), arp: chispas },
     { s: 'A', trans: 3, oct: 1, bajo: { ...tubaB, vel: .44 }, lead: metales, terceras: pic, contra: cc, bateria: kit('marcha', .7), pad: viol(.12), arp: chispas },
     { s: 'fin', trans: 3, terceras: pic, contra: cc, bajo: tubaB, bateria: kit('marcha', .66), pad: viol(.12) },
