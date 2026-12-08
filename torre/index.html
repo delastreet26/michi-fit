@@ -243,7 +243,8 @@ function parseLevel(def){
   // emitters: def.em lists "<dir><group>" for each Z in reading order (dir URDL, group 0/1 = lever side, 2 = always on)
   const ems=em.map((i,k)=>{const c=(def.em||[])[k]||'R2';return {i,d:'URDL'.indexOf(c[0]),g:+c[1]};});
   // fans: def.fan lists "<dir><group>" for each V in reading order (group 0/1 = lever side, 2 = always, B = only while a beam hits it)
-  const fans=fn.map((i,k)=>{const c=(def.fan||[])[k]||'R2';return {i,d:'URDL'.indexOf(c[0]),g:c[1]==='B'?'B':+c[1]};});
+  // a third char '*' makes the fan turnable: walking into it turns it 90° clockwise (its heading lives in r[i])
+  const fans=fn.map((i,k)=>{const c=(def.fan||[])[k]||'R2';const f={i,d:'URDL'.indexOf(c[0]),g:c[1]==='B'?'B':+c[1],rot:c[2]==='*'}; if(f.rot) r[i]=f.d; return f;});
   const Lv={W,H,start,exit,grp,adir,ems,fans,gemsTotal,def,init:{p:start,type,r,ice,keys:0,sw:false,ph:0,gems:0,win:false}};
   if(fans.length) settle(Lv,Lv.init,[]);
   return Lv;
@@ -275,12 +276,13 @@ function winds(L,s,all){
   const out=[];
   for(const f of L.fans){
     const on=fanOn(L,s,f); if(!on&&!all) continue;
+    const d=f.rot?s.r[f.i]:f.d;
     const cells=[]; let x=f.i%L.W, y=(f.i/L.W)|0, block=-1;
-    for(;;){x+=DIRS[f.d][0]; y+=DIRS[f.d][1];
+    for(;;){x+=DIRS[d][0]; y+=DIRS[d][1];
       if(x<0||y<0||x>=L.W||y>=L.H) break;
       const i=y*L.W+x; if(BEAM_STOP.has(s.type[i])) break;
       const k=s.ice.indexOf(i); if(k>=0){block=k;break;} cells.push(i);}
-    out.push({i:f.i,d:f.d,g:f.g,on,cells,block});
+    out.push({i:f.i,d,g:f.g,on,cells,block,rot:f.rot});
   }
   return out;
 }
@@ -334,6 +336,8 @@ function tryMove(L,s,d){
     n.ph=1-n.ph;
     ev.push({k:'lever',i:ni}); settle(L,n,ev); shock(L,n,ev); return {s:n,ev};
   }
+  if(n.type[ni]===T.FAN){ const f=L.fans.find(f=>f.i===ni);
+    if(f&&f.rot){ n.r[ni]=(n.r[ni]+1)%4; ev.push({k:'rotate',i:ni}); settle(L,n,ev); shock(L,n,ev); return {s:n,ev}; } }
   const k=n.ice.indexOf(ni);
   if(k>=0){
     const moved=slideIce(L,n,k,dx,dy,ev);
@@ -510,7 +514,7 @@ function drawEmitter(x,y,d,g,on,t){
   // group dot on top
   P(x+7,y+3,2,2,on?c:'#5a5478');
 }
-function drawFan(x,y,d,on,t){
+function drawFan(x,y,d,on,t,rot){
   P(x+1,y-2,14,15,'#3d4a5c'); P(x+1,y-2,14,3,'#6d7d94'); P(x+1,y-2,14,1,'#9fb0c8'); P(x+1,y+13,14,1,'#1b2230');
   P(x+3,y+2,10,10,'#1e2633');
   // blades: 4 frames when running
@@ -520,6 +524,8 @@ function drawFan(x,y,d,on,t){
   P(cx-1,cy-1,2,2,on?'#7fe0ff':'#5a6478');
   // grille on the side it blows to
   const g=[[4,-2,8,1],[14,3,1,8],[4,12,8,1],[1,3,1,8]][d]; P(x+g[0],y+g[1],g[2],g[3],on?'#7fe0ff':'#556');
+  // turnable: yellow corner badge with a little turning arrow
+  if(rot){ P(x+10,y-4,6,6,'#ffd75e'); P(x+11,y-3,4,1,'#2b2233'); P(x+14,y-3,1,3,'#2b2233'); P(x+13,y-1,3,1,'#2b2233'); P(x+11,y-3,1,3,'#2b2233'); }
 }
 function drawWind(w,t){
   const horiz=w.d===1||w.d===3, sgn=(w.d===1||w.d===2)?1:-1;
@@ -802,6 +808,7 @@ function playEvents(prev,ev){
     if(e.k==='carry'){ const [fx,fy]=cxy(e.from),[tx2,ty2]=cxy(e.to), dist=Math.abs(fx-tx2)+Math.abs(fy-ty2);
       const t0=anim?anim.t0+anim.dur:t; anim={from:e.from,to:e.to,t0:t0,dur:110+dist*80,slide:true,from0:anim?anim.from:null,pre:anim};
       if(S.r[e.from]===0&&S.type[e.from]!==T.ICEFLOOR) crumbles.push({i:e.from,t0:t0+50}); setTimeout(()=>sfx('wind'),Math.max(0,t0-t)); }
+    if(e.k==='rotate'){ sfx('lever'); shake=2; burst(e.i,['#ffd75e','#ffffff'],10); }
     if(e.k==='gust'){ burst(e.i,['#ffffff','#9aa7b8'],14,true); sfx('fizz'); }
     if(e.k==='slide'||e.k==='melt'||e.k==='sink'){
       const [ax,ay]=cxy(e.from),[bx,by]=cxy(e.to), dur=70+(Math.abs(ax-bx)+Math.abs(ay-by))*55;
@@ -923,6 +930,7 @@ const MECH=[
   {k:'C',test:m=>m.includes('C'),title:'Cofres y candados',text:'Pisa el cofre para coger una llave. Con ella abres una baldosa con candado.',icon:()=>{slab(0,0,'#a9a3bf','#d6d1e6','#6c6687','#4a4563');spr(4,2,SPR.lock,{k:'#2b2540',g:'#ffd75e'});}},
   {k:'=',test:m=>m.includes('='),title:'Suelo de hielo',text:'Al pisarlo resbalas hasta la primera baldosa que no es hielo. El hielo no se rompe ni hace falta pisarlo, y puedes cruzarlo las veces que quieras. Cuidado: si al final hay un agujero, te caes.',icon:()=>drawIceFloor(0,0,0,0)},
   {k:'I2',test:m=>(m.match(/I/g)||[]).length>=2,title:'Choque de bloques',text:'Si un bloque que va resbalando choca con otro, se para en seco y el otro sale disparado en la misma dirección. Dos bloques pegados no se pueden empujar: hace falta espacio para coger impulso.',icon:()=>drawIce(0,2)},
+  {k:'V*',test:(m,l)=>!!(l&&l.fan&&l.fan.some(c=>c[2]==='*')),title:'Ventiladores giratorios',text:'Los ventiladores con la esquina amarilla se pueden girar: camina contra ellos y giran un cuarto de vuelta en el sentido de las agujas del reloj. Tú no te mueves.',icon:()=>drawFan(0,2,1,true,0,true)},
   {k:'V',test:m=>m.includes('V'),title:'Ventiladores',text:'Soplan en línea recta. Si pisas la corriente, te lleva volando hasta el final (¡cuidado con los agujeros!). También empujan bloques de hielo y apagan el fuego para siempre. Algunos solo funcionan con la palanca o si les llega un rayo.',icon:()=>drawFan(0,2,1,true,0)},
   {k:'F',test:m=>m.includes('F'),title:'Hielo y fuego',text:'Empuja el hielo caminando contra él: resbala hasta chocar. Si llega al fuego, lo apaga y esa baldosa se puede pisar.',icon:()=>drawIce(0,0)},
   {k:'~',test:m=>m.includes('~'),title:'Agua',text:'No se puede pisar. Empuja un bloque de hielo dentro y se convierte en una baldosa más.',icon:()=>drawWater(0,0,0,0)},
@@ -1006,7 +1014,7 @@ function draw(t){
   // beams and emitters
   if(L.ems.length){ const bs=beams(L,S,true); bs.filter(b=>!b.on).forEach(b=>drawBeam(b,t)); bs.filter(b=>b.on).forEach(b=>drawBeam(b,t));
     for(const b of bs){const X=(b.i%L.W)*CELL, Y=((b.i/L.W)|0)*CELL; drawEmitter(X,Y,b.d,b.g,b.on,t);} }
-  if(L.fans.length){ const ws=winds(L,S,true); ws.forEach(w=>drawWind(w,t)); for(const w of ws){const X=(w.i%L.W)*CELL,Y=((w.i/L.W)|0)*CELL; drawFan(X,Y,w.d,w.on,t);} }
+  if(L.fans.length){ const ws=winds(L,S,true); ws.forEach(w=>drawWind(w,t)); for(const w of ws){const X=(w.i%L.W)*CELL,Y=((w.i/L.W)|0)*CELL; drawFan(X,Y,w.d,w.on,t,w.rot);} }
   // ice
   S.ice.forEach((i,k)=>{
     const a=iceAnim[k];
