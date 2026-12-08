@@ -202,11 +202,15 @@ const LEVELS = [
   {"name":"Esclusas","tip":"Dos charcos y dos compuertas.","map":["....GE",".S.I.~",".I...G","......","~...o."],"par":55},
   {"name":"Deshielo","tip":"Un hielo apaga, el otro construye.","map":["F..I..","......","EX....","##S...","#$.2I.","#$..~."],"par":55},
   {"name": "Brisa", "tip": "Pisa la corriente y el viento te lleva hasta el final.", "map": ["V.#.E", ".....", ".....", "..S.#"], "fan": ["R2"], "par": 30},
-  {"name": "Viento helado", "tip": "Hielo y viento: no siempre quieres llegar al final.", "map": ["..=..", ".E=..", "V.=.F", "#.I..", "#..S."], "fan": ["R2"], "par": 40},
+{"name": "Viento helado", "tip": "Hielo y viento: no siempre quieres llegar al final.", "map": ["..=..", ".E=..", "V.=..", "#.I..", "#..S."], "fan": ["R2"], "par": 40},
   {"name": "Enchufe", "tip": "Este ventilador solo gira cuando le llega el rayo.", "map": ["E.V#Z", ".....", "...S.", "....#", "....K"], "fan": ["DB"], "em": ["L0"], "par": 40},
   {"name": "Apagón", "tip": "Enciende el ventilador y sopla las llamas.", "map": ["VK...", ".E...", "F....", "F....", "..#S."], "fan": ["D1"], "par": 35},
   {"name": "Soplo", "tip": "El viento apaga el fuego y empuja el hielo.", "map": ["..S..", ".....", "V.FI.", "#....", "K...E"], "fan": ["R1"], "par": 35},
-  {"name": "Torbellino", "tip": "La última planta. Dos ventiladores, un bloque y un pasadizo secreto.", "map": ["K#..S.", "V#....", "....I.", ".$$...", ".E.F.V"], "fan": ["R1", "L2"], "par": 50}
+{"name": "Veleta", "tip": "Camina contra el ventilador de la esquina amarilla para girarlo.", "map": ["V..#F", ".#S..", "..#..", ".....", "E...."], "fan": ["D2*"], "par": 40},
+{"name": "Aspas y chispas", "tip": "Un rayo, un bloque y un ventilador que gira. Cada cosa a su tiempo.", "map": ["F...##", "#.E.##", "V....Z", "SI....", "..K..."], "fan": ["R2*"], "em": ["L0"], "par": 45},
+{"name": "Rosa de los vientos", "tip": "Primero apaga el fuego. Luego deja que el viento te lleve.", "map": ["V..#E", ".....", "....#", "#.S..", "F...."], "fan": ["R2*"], "par": 45},
+{"name": "Ráfagas", "tip": "Tres veces la palanca. Cada ráfaga, en su momento.", "map": ["VF..#E", "......", ".#K#..", "...S..", "....#V"], "fan": ["R1", "U2"], "par": 45},
+{"name": "Torbellino", "tip": "La última planta. El viento empuja el hielo... y a ti.", "map": ["##..S.", "V#....", ".#..I.", ".$$...", ".E...V"], "fan": ["U2*", "L2"], "par": 50}
 ];
 // LOGIC CORE
 const DIRS=[[0,-1],[1,0],[0,1],[-1,0]];
