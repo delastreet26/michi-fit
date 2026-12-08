@@ -182,32 +182,31 @@ const LEVELS = [
   {"name": "Escarcha", "tip": "Algo brilla entre el hielo.", "map": ["S..E.", ".==$.", "...$#", ".===.", "....."], "par": 30},
   {"name": "Cámara frigorífica", "tip": "Cruz de hielo, dos bloques y una llama.", "map": ["#=.$EF", "===$.I", ".=....", "..S.I.", "......"], "par": 30},
   {"name":"La llave","tip":"Primero el cofre, después el candado.","map":[".....","C#E..",".##L.","....S"],"par":35},
-  {"name":"El archivo","tip":"Cofre, candado, doble y un pasadizo escondido.","map":["..C..","....S","E..2.","$$XL.","###.."],"par":40},
   {"name":"Charco","tip":"Rellena el agua con el hielo para crear una baldosa.","map":["~.I..",".E##.","...#.","...S."],"par":35},
   {"name":"Compuertas","tip":"Las rejas se abren al pisar el interruptor rojo.","map":[".....","..E#.",".G##.","oG##.","S...."],"par":40},
+  {"name":"El archivo","tip":"Cofre, candado, doble y un pasadizo escondido.","map":["..C..","....S","E..2.","$$XL.","###.."],"par":40},
   {"name":"Cámara acorazada","tip":"Interruptor, cofre y candado. El orden importa.","map":["G.#$E","...$.",".L..G",".o..C","...S."],"par":40},
-  {"name": "Corriente", "tip": "Un rayo corta el paso. Camina contra la palanca para apagarlo.", "map": ["...Z", "....", "..#.", ".EKS"], "em": ["L0"], "par": 40},
-  {"name": "Cortocircuito", "tip": "Dos rayos y una palanca: cuando uno se apaga, el otro se enciende.", "map": ["#...E", "S...Z", "..K..", "Z...."], "em": ["L1", "R0"], "par": 40},
-  {"name":"Pasillo doble","tip":"Dos baldosas dobles juntas. ¿Cómo pasas dos veces por cada una?","map":[".22..","..S..","#XX..",".E...","....."],"par":45},
-  {"name": "Hielo eléctrico", "tip": "Este rayo no se apaga. Pero un bloque de hielo lo corta.", "map": ["#..E.", ".IS..", ".....", "Z...."], "em": ["R2"], "par": 40},
-  {"name":"Inundación","tip":"El cofre está lejos y el agua en medio.","map":[".....","I$$E.","~#..S",".L...",".....","..C.."],"par":50},
-  {"name":"Calderas","tip":"Fuego, rejas y una baldosa doble.","map":["##F...","$$I2..","EG..S.","G.....","o....."],"par":50},
-  {"name": "Generador", "tip": "Un rayo que se apaga, otro que no, y un charco.", "map": ["KS~..", ".I...", ".....", ".....", "ZE.#Z"], "em": ["R0", "U2"], "par": 40},
   {"name":"Dos bloques","tip":"Dos hielos, dos fuegos, un solo camino.","map":["FI..$#",".F..$#","...SX#",".I...E","......"],"par":45},
   {"name":"Doble llave","tip":"Dos cofres, dos candados. Cualquier llave abre cualquier candado.","map":["..C.$#","C2.S$#","....##","....##",".LEL##"],"par":40},
-  {"name":"Esclusas","tip":"Dos charcos y dos compuertas.","map":["....GE",".S.I.~",".I...G","......","~...o."],"par":55},
-  {"name": "Alta tensión", "tip": "Cuenta las veces que cambias la palanca.", "map": [".....", "....E", "..KS.", ".....", "#Z..Z"], "em": ["U1", "U0"], "par": 40},
-  {"name":"Deshielo","tip":"Un hielo apaga, el otro construye.","map":["F..I..","......","EX....","##S...","#$.2I.","#$..~."],"par":55},
-  {"name": "Sala de control", "tip": "Rayos, fuego y un bloque de hielo en la misma sala.", "map": ["X...Z", ".F#..", "EI.K.", "S....", "....Z"], "em": ["L1", "U0"], "par": 40},
   {"name":"El almacén","tip":"Planea el hielo antes de abrir el cofre.","map":["####EF","####$.","L.S#$.",".2C#..",".I...I","..~..."],"par":45},
+  {"name":"Inundación","tip":"El cofre está lejos y el agua en medio.","map":[".....","I$$E.","~#..S",".L...",".....","..C.."],"par":50},
+  {"name":"Calderas","tip":"Fuego, rejas y una baldosa doble.","map":["##F...","$$I2..","EG..S.","G.....","o....."],"par":50},
+  {"name": "Corriente", "tip": "Un rayo corta el paso. Camina contra la palanca para apagarlo.", "map": ["...Z", "....", "..#.", ".EKS"], "em": ["L0"], "par": 40},
   {"name": "Laberinto vivo", "tip": "Tres rayos. La línea de puntos te dice cuáles vienen.", "map": ["Z...Z#", "..K...", ".#..#.", ".#....", "SE...Z"], "em": ["R0", "D1", "L1"], "par": 40},
+  {"name": "Hielo eléctrico", "tip": "Este rayo no se apaga. Pero un bloque de hielo lo corta.", "map": ["#..E.", ".IS..", ".....", "Z...."], "em": ["R2"], "par": 40},
+  {"name": "Cortocircuito", "tip": "Dos rayos y una palanca: cuando uno se apaga, el otro se enciende.", "map": ["#...E", "S...Z", "..K..", "Z...."], "em": ["L1", "R0"], "par": 40},
+  {"name": "Sala de control", "tip": "Rayos, fuego y un bloque de hielo en la misma sala.", "map": ["X...Z", ".F#..", "EI.K.", "S....", "....Z"], "em": ["L1", "U0"], "par": 40},
+  {"name": "El fondo", "tip": "Fuego, hielo y dos rayos a la vez.", "map": ["ZF.S.", ".....", "EI...", "Z.#K.", "#...."], "em": ["R1", "R0"], "par": 40},
+  {"name": "Generador", "tip": "Un rayo que se apaga, otro que no, y un charco.", "map": ["KS~..", ".I...", ".....", ".....", "ZE.#Z"], "em": ["R0", "U2"], "par": 40},
+  {"name": "Alta tensión", "tip": "Cuenta las veces que cambias la palanca.", "map": [".....", "....E", "..KS.", ".....", "#Z..Z"], "em": ["U1", "U0"], "par": 40},
+  {"name":"Esclusas","tip":"Dos charcos y dos compuertas.","map":["....GE",".S.I.~",".I...G","......","~...o."],"par":55},
+  {"name":"Deshielo","tip":"Un hielo apaga, el otro construye.","map":["F..I..","......","EX....","##S...","#$.2I.","#$..~."],"par":55},
   {"name": "Brisa", "tip": "Pisa la corriente y el viento te lleva hasta el final.", "map": ["V.#.E", ".....", ".....", "..S.#"], "fan": ["R2"], "par": 30},
+  {"name": "Viento helado", "tip": "Hielo y viento: no siempre quieres llegar al final.", "map": ["..=..", ".E=..", "V.=.F", "#.I..", "#..S."], "fan": ["R2"], "par": 40},
+  {"name": "Enchufe", "tip": "Este ventilador solo gira cuando le llega el rayo.", "map": ["E.V#Z", ".....", "...S.", "....#", "....K"], "fan": ["DB"], "em": ["L0"], "par": 40},
   {"name": "Apagón", "tip": "Enciende el ventilador y sopla las llamas.", "map": ["VK...", ".E...", "F....", "F....", "..#S."], "fan": ["D1"], "par": 35},
   {"name": "Soplo", "tip": "El viento apaga el fuego y empuja el hielo.", "map": ["..S..", ".....", "V.FI.", "#....", "K...E"], "fan": ["R1"], "par": 35},
-  {"name": "Enchufe", "tip": "Este ventilador solo gira cuando le llega el rayo.", "map": ["E.V#Z", ".....", "...S.", "....#", "....K"], "fan": ["DB"], "em": ["L0"], "par": 40},
-  {"name": "Viento helado", "tip": "Hielo y viento: no siempre quieres llegar al final.", "map": ["..=..", ".E=..", "V.=.F", "#.I..", "#..S."], "fan": ["R2"], "par": 40},
-  {"name": "Torbellino", "tip": "Dos ventiladores, un bloque y un pasadizo secreto.", "map": ["K#..S.", "V#....", "....I.", ".$$...", ".E.F.V"], "fan": ["R1", "L2"], "par": 50},
-  {"name": "El fondo", "tip": "La última planta. Fuego, hielo y dos rayos.", "map": ["ZF.S.", ".....", "EI...", "Z.#K.", "#...."], "em": ["R1", "R0"], "par": 40}
+  {"name": "Torbellino", "tip": "La última planta. Dos ventiladores, un bloque y un pasadizo secreto.", "map": ["K#..S.", "V#....", "....I.", ".$$...", ".E.F.V"], "fan": ["R1", "L2"], "par": 50}
 ];
 // LOGIC CORE
 const DIRS=[[0,-1],[1,0],[0,1],[-1,0]];
@@ -333,16 +332,14 @@ function tryMove(L,s,d){
   if(n.type[ni]===T.ARROW&&n.r[ni]>0&&L.adir[ni]!==d&&n.ice.indexOf(ni)<0){tryMove.why='arrowIn';return null;}
   if(n.type[ni]===T.LEVER){
     n.ph=1-n.ph;
-    if(zapped(L,n,n.p)){tryMove.why='zap';return null;}
-    ev.push({k:'lever',i:ni}); settle(L,n,ev); if(!n.dead&&zapped(L,n,n.p)){tryMove.why='zap';return null;} return {s:n,ev};
+    ev.push({k:'lever',i:ni}); settle(L,n,ev); shock(L,n,ev); return {s:n,ev};
   }
   const k=n.ice.indexOf(ni);
   if(k>=0){
     const moved=slideIce(L,n,k,dx,dy,ev);
     if(!moved){tryMove.why='ice';return null;}
     if(n.ice[k]===ni){ // our block stayed put but knocked another one away
-      if(zapped(L,n,n.p)){tryMove.why='zap';return null;}
-      settle(L,n,ev); return {s:n,ev};
+      settle(L,n,ev); shock(L,n,ev); return {s:n,ev};
     }
   }
   if(!canEnter(L,n,ni)){
@@ -365,7 +362,7 @@ function tryMove(L,s,d){
       if(canEnter(L,n,ti)&&!(tt===T.ARROW&&L.adir[ti]!==d)){c=ti;}
       break;
     }
-    if(n.type[c]===T.ICEFLOOR){ev.push({k:'step',from:s.p,to:c});n.p=c;settle(L,n,ev);return {s:n,ev};}
+    if(n.type[c]===T.ICEFLOOR){ev.push({k:'step',from:s.p,to:c});n.p=c;settle(L,n,ev);shock(L,n,ev);return {s:n,ev};}
     ni=c;
   }
   const t=n.type[ni];
@@ -381,9 +378,11 @@ function tryMove(L,s,d){
     ev.push({k:'switch',i:ni});
   }
   n.p=ni;
-  settle(L,n,ev);
+  settle(L,n,ev); shock(L,n,ev);
   return {s:n,ev};
 }
+// a beam that lands on the player (lever, a block knocked or blown out of its way) is a death
+function shock(L,n,ev){ if(!n.dead&&!n.win&&zapped(L,n,n.p)){ n.dead=true; ev.push({k:'shock',i:n.p}); } }
 // slides ice block k; a sliding block that hits another stops there and the other one shoots on (chains).
 // returns true if anything moved
 function slideIce(L,n,k,dx,dy,ev){
@@ -474,6 +473,14 @@ function drawIceFloor(x,y,t,i){
   P(x+2,y+2,12,10,'#a6e6fb');
   for(const [ox,oy,l] of [[3,9,4],[8,5,5],[10,10,3]]) for(let k=0;k<l;k++) P(x+ox+k,y+oy-k,1,1,'#ffffff');
   const f=(Math.floor(t/150)+i*7)%30; if(f<3) P(x+4+((i*5)%8),y+3+((i*3)%6),1,1,'#ffffff');
+}
+// yellow-black bumper on ice that touches the edge of the room: you stop here instead of falling
+function drawRails(x,y,i){
+  const gx=i%L.W, gy=(i/L.W)|0, st=k=>(k>>1)%2?'#2b2233':'#ffd75e';
+  if(gx===0) for(let k=0;k<16;k++) P(x-2,y+k,2,1,st(k));
+  if(gx===L.W-1) for(let k=0;k<16;k++) P(x+16,y+k,2,1,st(k));
+  if(gy===0) for(let k=0;k<16;k++) P(x+k,y-2,1,2,st(k));
+  if(gy===L.H-1) for(let k=0;k<16;k++) P(x+k,y+16,1,2,st(k));
 }
 function drawExit(x,y,t,open){
   if(open){
@@ -789,7 +796,7 @@ function playEvents(prev,ev){
       const [fx,fy]=cxy(e.from),[tx2,ty2]=cxy(e.to), dist=Math.abs(fx-tx2)+Math.abs(fy-ty2);
       anim={from:e.from,to:e.to,t0:t,dur:dist>1?120+dist*85:115,slide:dist>1};
       if(S.r[e.from]===0&&S.type[e.from]!==T.ICEFLOOR) crumbles.push({i:e.from,t0:t+50});
-      if(dist>1) sfx('ice');
+      if(dist>1){ sfx('ice'); if(S.type[e.to]===T.ICEFLOOR&&!S.dead) setTimeout(()=>{sfx('bump');shake=2;},anim.dur); }
       sfx('step');
     }
     if(e.k==='carry'){ const [fx,fy]=cxy(e.from),[tx2,ty2]=cxy(e.to), dist=Math.abs(fx-tx2)+Math.abs(fy-ty2);
@@ -811,6 +818,8 @@ function playEvents(prev,ev){
     if(e.k==='lever'){sfx('lever');shake=3;burst(e.i,[GROUP[S.ph],'#ffffff'],10);}
     if(e.k==='win'){const w=anim?Math.max(120,anim.t0+anim.dur-t):120; falling={t0:t+w};sfx('fall');}
     if(e.k==='fall'){const w=anim?anim.t0+anim.dur-t:0; falling={t0:t+w,dead:true};setTimeout(()=>sfx('fall'),w);}
+    if(e.k==='shock'){const w=anim?Math.max(0,anim.t0+anim.dur-t):0; falling={t0:t+w,dead:true,shock:true};
+      setTimeout(()=>{sfx('zap');shake=6;burst(e.i,['#ffffff','#4be3ff','#ffd75e'],26);try{navigator.vibrate&&navigator.vibrate([40,30,60]);}catch(_){}},w);}
   }
   if(!S.win&&remaining(S)===0&&remaining(prev)>0){flashes.push({i:L.exit,t0:t});sfx('open');setTip('¡Trampilla abierta! Ve hacia ella.',true);}
   if(!S.win&&!S.dead&&!hasMove(L,S)){
@@ -831,10 +840,11 @@ function burst(i,cols,n,steam){
 }
 
 /* win / fail */
-function loseFall(){
+function loseFall(zap){
   over=true; playing=false;
   sfx('fail'); try{navigator.vibrate&&navigator.vibrate(80);}catch(e){}
-  modal(`<h2>¡Al vacío!</h2><p class="sub">Resbalaste por el hielo hasta un agujero. Al salir del hielo siempre acabas una baldosa más allá.</p>
+  modal(zap?`<h2>¡Calambrazo!</h2><p class="sub">El rayo te ha alcanzado. Antes de usar la palanca (o de apartar un bloque), mira la línea de puntos: es por donde pasará el rayo.</p>
+    <div class="btnrow"><button type="button" class="primary" data-a="restart">Reiniciar</button></div>`:`<h2>¡Al vacío!</h2><p class="sub">Resbalaste por el hielo hasta un agujero. Al salir del hielo siempre acabas una baldosa más allá.</p>
     <div class="btnrow"><button type="button" class="primary" data-a="restart">Reiniciar</button></div>`,{restart:()=>restart()});
 }
 function winLevel(){
@@ -969,7 +979,7 @@ function draw(t){
       if(ty===T.EMIT||ty===T.FAN) continue;
       if(ty===T.SECRET){ if(r>0){drawSecret(X,Y,t,i,revealed.has(i)); if(revealed.has(i)) drawGem(X,Y,t);} else if(here){slab(X,Y,'#2e2648','#3a3058','#1f1934','#110d1d');} continue;}
       if(ty===T.VOID) continue;
-      if(ty===T.ICEFLOOR){drawIceFloor(X,Y,t,i);continue;}
+      if(ty===T.ICEFLOOR){drawIceFloor(X,Y,t,i);drawRails(X,Y,i);continue;}
       if(r===0&&!here) continue;
       if(ty===T.FIRE){slab(X,Y,'#5c1f2e','#7a2b3d','#341020','#1c0810');spr(X+4,Y+2,SPR.flame,{r:'#ff4d3d',o:'#ff9a3d',y:'#ffe07a'},Math.floor(t/160)%2===1);continue;}
       if(ty===T.GATE){drawGate(X,Y);continue;}
@@ -1034,8 +1044,15 @@ function draw(t){
   const bob=anim?0:(Math.floor(t/420)%2);
   if(falling){
     const u=Math.max(0,(t-falling.t0)/650);
-    if(u<1){o.save();o.translate(Math.round(px)+8,Math.round(py)+6);o.rotate(u*5);o.scale(1-u,1-u);drawPlayer(-8,-8,facing,t,false);o.restore();}
-    if(u>=1.2&&!over){ if(falling.dead) loseFall(); else winLevel(); }
+    if(falling.shock){
+      const jx=u<1?Math.round((Math.random()-.5)*3):0;
+      if(t<falling.t0) drawPlayer(Math.round(px),Math.round(py)-4,facing,t,false);
+      else if(u<1){ drawPlayer(Math.round(px)+jx,Math.round(py)-4,facing,t,true);
+        if(Math.floor(t/60)%2){ o.globalCompositeOperation='source-atop'; o.globalAlpha=.85; P(Math.round(px)-2,Math.round(py)-8,20,20,'#ffffff'); o.globalAlpha=1; o.globalCompositeOperation='source-over'; }
+        if(Math.random()<.5) parts.push({x:px+8+(Math.random()-.5)*12,y:py+4+(Math.random()-.5)*10,vx:(Math.random()-.5)*1.4,vy:-Math.random()*1.2,life:.6,c:Math.random()<.5?'#4be3ff':'#ffffff'}); }
+      else{ o.globalAlpha=Math.max(0,1-(u-1)*4); drawPlayer(Math.round(px),Math.round(py)-4,facing,t,true); o.globalAlpha=1; }
+    }else if(u<1){o.save();o.translate(Math.round(px)+8,Math.round(py)+6);o.rotate(u*5);o.scale(1-u,1-u);drawPlayer(-8,-8,facing,t,false);o.restore();}
+    if(u>=1.2&&!over){ if(falling.dead) loseFall(falling.shock); else winLevel(); }
   }else drawPlayer(Math.round(px),Math.round(py)-4-hop+bob,facing,t,blink);
   // particles
   parts=parts.filter(p=>p.life>0);
@@ -1195,6 +1212,7 @@ function sfx(k){
     case 'lever': tone(220,.05,'square',.06); tone(440,.08,'sawtooth',.03,null,.05); break;
     case 'open': [523,659,784].forEach((f,i)=>tone(f,.1,'square',.045,null,i*.07)); break;
     case 'fall': tone(700,.5,'square',.05,90); break;
+    case 'zap': tone(1200,.25,'sawtooth',.05,200); tone(90,.3,'square',.06,40); break;
     case 'win': [523,659,784,1046].forEach((f,i)=>tone(f,.12,'square',.04,null,i*.08)); break;
     case 'star0': tone(784,.12,'square',.05); break;
     case 'star1': tone(988,.12,'square',.05); break;
