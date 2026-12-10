@@ -499,11 +499,14 @@ function drawIceFloor(x,y,t,i){
 }
 // yellow-black bumper on ice that touches the edge of the room: you stop here instead of falling
 function drawRails(x,y,i){
+  // a rail marks every side where a slide stops on flat ground: the board edge, fire, water or a closed hatch
   const gx=i%L.W, gy=(i/L.W)|0, st=k=>(k>>1)%2?'#2b2233':'#ffd75e';
-  if(gx===0) for(let k=0;k<16;k++) P(x-2,y+k,2,1,st(k));
-  if(gx===L.W-1) for(let k=0;k<16;k++) P(x+16,y+k,2,1,st(k));
-  if(gy===0) for(let k=0;k<16;k++) P(x+k,y-2,1,2,st(k));
-  if(gy===L.H-1) for(let k=0;k<16;k++) P(x+k,y+16,1,2,st(k));
+  const stop=(X,Y)=>{ if(X<0||Y<0||X>=L.W||Y>=L.H) return true; const j=Y*L.W+X, t=S.type[j];
+    return t===T.FIRE||t===T.WATER||(t===T.EXIT&&remaining(S)>0); };
+  if(stop(gx-1,gy)) for(let k=0;k<16;k++) P(x-2,y+k,2,1,st(k));
+  if(stop(gx+1,gy)) for(let k=0;k<16;k++) P(x+16,y+k,2,1,st(k));
+  if(stop(gx,gy-1)) for(let k=0;k<16;k++) P(x+k,y-2,1,2,st(k));
+  if(stop(gx,gy+1)) for(let k=0;k<16;k++) P(x+k,y+16,1,2,st(k));
 }
 // path helpers: a move may jump through a portal (via=[in,out]); positions are in grid units
 function pdist(f,t2,via){ const m=(a,b)=>{const [ax,ay]=cxy(a),[bx,by]=cxy(b);return Math.abs(ax-bx)+Math.abs(ay-by);}; return via?m(f,via[0])+m(via[1],t2):m(f,t2); }
@@ -1027,7 +1030,7 @@ function draw(t){
       if(ty===T.PORTAL){drawPortal(X,Y,t,L.ppair[i]);continue;}
       if(ty===T.SECRET){ if(r>0){drawSecret(X,Y,t,i,revealed.has(i)); if(revealed.has(i)) drawGem(X,Y,t);} else if(here){slab(X,Y,'#2e2648','#3a3058','#1f1934','#110d1d');} continue;}
       if(ty===T.VOID) continue;
-      if(ty===T.ICEFLOOR){drawIceFloor(X,Y,t,i);drawRails(X,Y,i);continue;}
+      if(ty===T.ICEFLOOR){drawIceFloor(X,Y,t,i);continue;}
       if(r===0&&!here) continue;
       if(ty===T.FIRE){slab(X,Y,'#5c1f2e','#7a2b3d','#341020','#1c0810');spr(X+4,Y+2,SPR.flame,{r:'#ff4d3d',o:'#ff9a3d',y:'#ffe07a'},Math.floor(t/160)%2===1);continue;}
       if(ty===T.GATE){drawGate(X,Y);continue;}
@@ -1040,6 +1043,8 @@ function draw(t){
       if(ty===T.SWITCH) drawSwitch(X,Y,false);
     }
   }
+  // rails go on top of the neighbouring tiles, which are drawn later in the loop
+  for(let i=0;i<L.W*L.H;i++) if(S.type[i]===T.ICEFLOOR) drawRails((i%L.W)*CELL,((i/L.W)|0)*CELL,i);
   // crumbling pieces
   crumbles=crumbles.filter(c=>t-c.t0<380);
   for(const c of crumbles){
