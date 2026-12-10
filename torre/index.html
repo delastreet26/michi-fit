@@ -1058,7 +1058,12 @@ function draw(t){
   o.clearRect(0,0,off.width,off.height);
   o.save(); o.translate(PADX,PADT);
   const blink=(t%3800)<130;
+  // floors: the one you stand on is lit; floors above are gone once finished (dimmed if tiles are left); floors below sit in shadow
+  const flo=y=>{ let k=0; if(L.sep) for(const q of L.sep) if(q<y) k++; return k; }, cur=flo((S.p/L.W)|0);
+  const pend=f=>{ for(let i=0;i<L.W*L.H;i++) if(flo((i/L.W)|0)===f&&S.r[i]>0&&REQ.has(S.type[i])&&S.ice.indexOf(i)<0) return true; return false; };
+  const hide=new Set(), dim=new Set(); if(L.sep) for(let f=0;f<cur;f++) (pend(f)?dim:hide).add(f);
   for(let y=0;y<L.H;y++){
+    if(hide.has(flo(y))) continue;
     for(let x=0;x<L.W;x++){
       const i=y*L.W+x, X=x*CELL, Y=y*CELL, ty=S.type[i], r=S.r[i], here=S.p===i;
       if(ty===T.EXIT){drawExit(X,Y,t,remaining(S)===0);continue;}
@@ -1086,11 +1091,14 @@ function draw(t){
   if(L.sep){
     // the floor below sits deeper, in shadow
     const seps=[...L.sep].sort((a,b)=>a-b);
-    seps.forEach((y,k)=>{ o.globalAlpha=.2; P(0,(y+1)*CELL,L.W*CELL,(L.H-y-1)*CELL+4,'#000'); o.globalAlpha=1;
-      const Y=y*CELL+7; for(let x=0;x<L.W*CELL;x+=4) P(x,Y,2,1,'#ffd75e'); });
+    const rowsOf=f=>{ const a=f===0?0:seps[f-1]+1, b=f<seps.length?seps[f]:L.H; return [a,b]; };
+    for(let f=0;f<=seps.length;f++){ const [a,b]=rowsOf(f);
+      if(f>cur||dim.has(f)){ o.globalAlpha=f>cur?.2:.55; P(0,a*CELL,L.W*CELL,(b-a)*CELL+4,'#000'); o.globalAlpha=1; } }
+    seps.forEach(y=>{ if(hide.has(flo(y))) return; const Y=y*CELL+7; for(let x=0;x<L.W*CELL;x+=4) P(x,Y,2,1,'#ffd75e'); });
     const pulse=.55+.45*Math.sin(t/220), [qx,qy]=cxy(S.p);
     for(const k in L.below){ const i=+k, dst=L.below[k], [tx,ty]=cxy(i), [dx,dy]=cxy(dst);
       // an arrow on the floor line under each hatch's column
+      if(hide.has(flo(ty))) continue;
       const sy=seps.find(y=>y>ty), Y=sy*CELL+7, X=tx*CELL+7;
       P(X,Y+2,2,3,'#ffd75e'); P(X-2,Y+4,6,1,'#ffd75e'); P(X-1,Y+5,4,1,'#ffd75e'); P(X,Y+6,2,1,'#ffd75e');
       if(S.r[i]>0) continue;
@@ -1104,7 +1112,7 @@ function draw(t){
       o.globalAlpha=1; }
   }
   // rails go on top of the neighbouring tiles, which are drawn later in the loop
-  for(let i=0;i<L.W*L.H;i++) if(S.type[i]===T.ICEFLOOR) drawRails((i%L.W)*CELL,((i/L.W)|0)*CELL,i);
+  for(let i=0;i<L.W*L.H;i++) if(S.type[i]===T.ICEFLOOR&&!hide.has(flo((i/L.W)|0))) drawRails((i%L.W)*CELL,((i/L.W)|0)*CELL,i);
   // crumbling pieces
   crumbles=crumbles.filter(c=>t-c.t0<380);
   for(const c of crumbles){
