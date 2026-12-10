@@ -220,14 +220,17 @@ const LEVELS = [
 {"name": "Puente a domicilio", "tip": "El río está aquí. El hielo, en la otra sala.", "map": ["...", ".P.", "~~~", "..E", "...", "###", "...", "...", ".IS", ".P."], "par": 45},
 {"name": "Correo de aire", "tip": "Ese bloque no lo puedes empujar tú. Pero algo sí.", "map": ["S.V#", "..I.", "..P.", "####", "..P.", "..F.", ".EX.", "...."], "fan": ["U2*"], "par": 45},
 {"name": "Escudo por correo", "tip": "El rayo no perdona. Mándale algo que lo pare.", "map": [".....", "...IS", "...P.", "...E.", "#####", "...P.", ".Z#=.", "...X.", "....."], "em": ["R2"], "par": 55},
-{"name": "Gran conexión", "tip": "Todo lo que has aprendido en el Observatorio, en una sola planta.", "map": ["...Q", "..I.", "..P.", "....", "####", "..P.", "...E", "~~~~", "...S", "Q..."], "par": 45}
+{"name": "Gran conexión", "tip": "Todo lo que has aprendido en el Observatorio, en una sola planta.", "map": ["...Q", "..I.", "..P.", "....", "####", "..P.", "...E", "~~~~", "...S", "Q..."], "par": 45},
+{"name": "Primer descenso", "tip": "Por la escotilla solo se baja. Termina arriba antes de dejarte caer.", "map": ["S..", "...", "..T", "---", "...", "...", "E.."], "par": 25},
+{"name": "Dos escotillas", "tip": "Las dos bajan. Solo una te deja terminar.", "map": ["T...", "....", ".S.T", "----", ".E..", ".#..", "...."], "par": 30},
+{"name": "Hielo en caída", "tip": "Lo que cae por una escotilla aterriza justo debajo.", "map": ["S...", ".IT.", "....", "----", "..E.", "..F.", "...."], "par": 30}
 ];
 // LOGIC CORE
 const DIRS=[[0,-1],[1,0],[0,1],[-1,0]];
-const T={VOID:0,FLOOR:1,FIRE:2,LOCK:3,CHEST:4,SWITCH:5,GATE:6,EXIT:7,PILLAR:8,WATER:9,LEVER:10,ELEC:11,SECRET:12,ARROW:13,EMIT:14,ICEFLOOR:15,FAN:16,PORTAL:17};
+const T={VOID:0,FLOOR:1,FIRE:2,LOCK:3,CHEST:4,SWITCH:5,GATE:6,EXIT:7,PILLAR:8,WATER:9,LEVER:10,ELEC:11,SECRET:12,ARROW:13,EMIT:14,ICEFLOOR:15,FAN:16,PORTAL:17,TRAP:18};
 // next cell in direction d; stepping into a portal comes out of its twin and keeps going (via collects [in,out] pairs)
-function nxt(L,c,d,via){ const W=L.W; let x=c%W+DIRS[d][0], y=((c/W)|0)+DIRS[d][1]; if(x<0||y<0||x>=W||y>=L.H) return -1; let i=y*W+x;
-  for(let g=0;g<4&&L.twin&&L.twin[i]!==undefined;g++){ const t=L.twin[i]; if(via) via.push(i,t); x=t%W+DIRS[d][0]; y=((t/W)|0)+DIRS[d][1]; if(x<0||y<0||x>=W||y>=L.H) return -1; i=y*W+x; }
+function nxt(L,c,d,via){ const W=L.W; let x=c%W+DIRS[d][0], y=((c/W)|0)+DIRS[d][1]; if(x<0||y<0||x>=W||y>=L.H||(L.sep&&L.sep.has(y))) return -1; let i=y*W+x;
+  for(let g=0;g<4&&L.twin&&L.twin[i]!==undefined;g++){ const t=L.twin[i]; if(via) via.push(i,t); x=t%W+DIRS[d][0]; y=((t/W)|0)+DIRS[d][1]; if(x<0||y<0||x>=W||y>=L.H||(L.sep&&L.sep.has(y))) return -1; i=y*W+x; }
   return (L.twin&&L.twin[i]!==undefined)?-1:i; }
 const dirOf=(dx,dy)=>dy<0?0:dx>0?1:dy>0?2:3;
 const REQ=new Set([T.FLOOR,T.FIRE,T.LOCK,T.CHEST,T.SWITCH,T.GATE,T.ARROW]);
@@ -255,6 +258,7 @@ function parseLevel(def){
       case 'Z': type[i]=T.EMIT; em.push(i); break;
       case '=': type[i]=T.ICEFLOOR; break;
       case 'V': type[i]=T.FAN; fn.push(i); break;
+      case 'T': type[i]=T.TRAP; r[i]=0; break;
       case 'P': case 'Q': type[i]=T.PORTAL; r[i]=0; (ch==='P'?pp:pq).push(i); break;
       case '$': type[i]=T.SECRET; r[i]=1; gemsTotal++; break;
       case '^': case '>': case 'v': case '<': type[i]=T.ARROW; r[i]=1; adir[i]=ARROWS[ch]; break;
@@ -266,7 +270,11 @@ function parseLevel(def){
   // a third char '*' makes the fan turnable: walking into it turns it 90° clockwise (its heading lives in r[i])
   const fans=fn.map((i,k)=>{const c=(def.fan||[])[k]||'R2';const f={i,d:'URDL'.indexOf(c[0]),g:c[1]==='B'?'B':+c[1],rot:c[2]==='*'}; if(f.rot) r[i]=f.d; return f;});
   const twin={}, ppair={}; [pp,pq].forEach((a,k)=>{ if(a.length===2){ twin[a[0]]=a[1]; twin[a[1]]=a[0]; ppair[a[0]]=ppair[a[1]]=k; } });
-  const Lv={W,H,start,exit,grp,adir,ems,fans,gemsTotal,def,twin,ppair,init:{p:start,type,r,ice,keys:0,sw:false,ph:0,gems:0,win:false}};
+  const sep=new Set(), tops=[0], below={};
+  rows.forEach((row,y)=>{ if(/^-+$/.test(row)){ sep.add(y); tops.push(y+1); } });
+  for(let f=0;f+1<tops.length;f++){ const hf=(f+1<tops.length?tops[f+1]-1:H)-tops[f];
+    for(let y=0;y<hf;y++)for(let x=0;x<W;x++){ const i=(tops[f]+y)*W+x; if(type[i]===T.TRAP) below[i]=(tops[f+1]+y)*W+x; } }
+  const Lv={W,H,start,exit,grp,adir,ems,fans,gemsTotal,def,twin,ppair,sep:sep.size?sep:null,below,init:{p:start,type,r,ice,keys:0,sw:false,ph:0,gems:0,win:false}};
   if(fans.length) settle(Lv,Lv.init,[]);
   return Lv;
 }
@@ -331,13 +339,17 @@ function carry(L,n,ev){
   if(t===T.EXIT){ if(remaining(n)===0){ n.p=c; n.win=true; ev.push({k:'carry',from,to:c,via:viaTo(j)}); ev.push({k:'win',i:c}); } else { /* closed hatch: stop just before */ if(j-1>i0){ const pc=w.cells[j-1]; n.p=pc; ev.push({k:'carry',from,to:pc,via:viaTo(j-1)}); if(n.r[pc]>0&&n.type[pc]!==T.ICEFLOOR) n.r[pc]--;} } return; }
   if(!canEnter(L,n,c)){ if(j-1===i0) return; j--; c=w.cells[j]; }
   n.p=c; ev.push({k:'carry',from,to:c,via:viaTo(j)});
+  if(n.type[c]===T.TRAP){ const dst=L.below[c], dt=n.type[dst];
+    if(dt===T.VOID||(n.r[dst]===0&&(dt===T.FLOOR||dt===T.SWITCH||dt===T.ARROW||dt===T.SECRET))){ n.p=dst; n.dead=true; ev.push({k:'carry',from:c,to:dst,via:[c,dst],drop:true}); ev.push({k:'fall',i:dst}); return; }
+    if(n.ice.indexOf(dst)<0&&dt!==T.TRAP&&canEnter(L,n,dst)&&!zapped(L,n,dst)){ const tc=c; n.r[tc]=1; n.p=dst; c=dst; ev.push({k:'carry',from:tc,to:dst,via:[tc,dst],drop:true});
+      if(n.type[c]===T.EXIT){ n.win=true; ev.push({k:'win',i:c}); return; } } }
   if(n.type[c]!==T.ICEFLOOR&&n.r[c]>0){ n.r[c]--; if(n.type[c]===T.SECRET){n.gems++;ev.push({k:'gem',i:c});} }
 }
 function zapped(L,s,i){if(!L.ems.length) return false; for(const b of beams(L,s)) if(b.cells.indexOf(i)>=0) return true; return false;}
 function canEnter(L,s,i){
   const t=s.type[i];
   if(t===T.EXIT) return remaining(s)===0;
-  if(t===T.ICEFLOOR) return true;
+  if(t===T.ICEFLOOR||t===T.TRAP) return true;
   if(t===T.FLOOR||t===T.CHEST||t===T.SWITCH||t===T.SECRET||t===T.ARROW) return s.r[i]>0;
   if(t===T.LOCK) return s.keys>0;
   return false;
@@ -392,6 +404,13 @@ function tryMove0(L,s,d){
     if(n.type[c]===T.ICEFLOOR){ev.push({k:'step',from:s.p,to:c});n.p=c;settle(L,n,ev);shock(L,n,ev);return {s:n,ev};}
     ni=c;
   }
+  if(n.type[ni]===T.TRAP){
+    const dst=L.below[ni]; if(dst===undefined) return null; const dt=n.type[dst];
+    if(dt===T.VOID||(n.r[dst]===0&&(dt===T.FLOOR||dt===T.SWITCH||dt===T.ARROW||dt===T.SECRET))){
+      ev.push({k:'step',from:s.p,to:dst,via:[ni,dst],drop:true}); ev.push({k:'fall',i:dst}); n.p=dst; n.dead=true; return {s:n,ev};}
+    if(n.ice.indexOf(dst)>=0||dt===T.TRAP||!canEnter(L,n,dst)||zapped(L,n,dst)){tryMove.why='trap';return null;}
+    n.r[ni]=1; if(!via.length) via.push(ni,dst); ni=dst;
+  }
   const t=n.type[ni];
   ev.push({k:'step',from:s.p,to:ni});
   if(t===T.EXIT){n.p=ni;n.win=true;ev.push({k:'win',i:ni});return {s:n,ev};}
@@ -422,6 +441,10 @@ function slideIce(L,n,k,dx,dy,ev){
     const tt=n.type[ti];
     if(tt===T.FIRE){c=ti;end='melt';break;}
     if(tt===T.WATER){c=ti;end='sink';break;}
+    if(tt===T.TRAP){ const dst=L.below[ti], dt=n.type[dst]; if(dst===undefined||n.ice.indexOf(dst)>=0||dst===n.p) break;
+      if(dt===T.FIRE){end='melt';} else if(dt===T.WATER){end='sink';} else if(dt===T.VOID||(n.r[dst]===0&&(dt===T.FLOOR||dt===T.SWITCH||dt===T.ARROW||dt===T.SECRET))){end='lost';}
+      else if(!(dt===T.ICEFLOOR||((dt===T.FLOOR||dt===T.SWITCH||dt===T.ARROW||dt===T.SECRET)&&n.r[dst]>0))) break;
+      n.r[ti]=1; if(!via.length) via.push(ti,dst); c=dst; break; }
     if(tt===T.ICEFLOOR||((tt===T.FLOOR||tt===T.SWITCH||tt===T.ARROW)&&n.r[ti]>0)){c=ti;continue;}
     break;
   }
@@ -429,6 +452,7 @@ function slideIce(L,n,k,dx,dy,ev){
   const vv=via.length?via.slice(0,2):null;
   if(end==='melt'){n.ice[k]=-1;n.type[c]=T.FLOOR;ev.push({k:'melt',ice:k,from,to:c,via:vv});}
   else if(end==='sink'){n.ice[k]=-1;n.type[c]=T.FLOOR;n.r[c]=1;ev.push({k:'sink',ice:k,from,to:c,via:vv});}
+  else if(end==='lost'){n.ice[k]=-1;ev.push({k:'melt',ice:k,from,to:c,via:vv,lost:true});}
   else{n.ice[k]=c;ev.push({k:'slide',ice:k,from,to:c,via:vv});}
   return true;
 }
@@ -446,6 +470,7 @@ const BIOMES=[
   {name:'EL NÚCLEO', stage:'#1e1030', top:'#d8c8ff',hi:'#f6f1ff',side:'#7c63c9',sideD:'#46368a',crack:'#7a64c4',pressed:'#b3a0ee',dbl:'#a98cff'},
   {name:'CONDUCTOS', stage:'#0d1f22', top:'#b8d8d2',hi:'#e8f6f3',side:'#5f8f8a',sideD:'#36585a',crack:'#6c9a94',pressed:'#93bdb6',dbl:'#ffb86b'},
   {name:'OBSERVATORIO', stage:'#140f26', top:'#c9c0e6',hi:'#f1ecff',side:'#6f639c',sideD:'#3f3768',crack:'#8478b4',pressed:'#a99fd1',dbl:'#ffd36b'},
+  {name:'SÓTANOS', stage:'#1c140e', top:'#d9c3a0',hi:'#f5e8cf',side:'#8c6a43',sideD:'#563f25',crack:'#9c7a52',pressed:'#bfa47c',dbl:'#ff9f5a'},
 ];
 const GROUP=['#4be3ff','#ffb03b','#ff4d6a'];
 const off=document.createElement('canvas'); let o=off.getContext('2d');
@@ -505,7 +530,7 @@ function drawIceFloor(x,y,t,i){
 function drawRails(x,y,i){
   // a rail marks every side where a slide stops on flat ground: the board edge, fire, water or a closed hatch
   const gx=i%L.W, gy=(i/L.W)|0, st=k=>(k>>1)%2?'#2b2233':'#ffd75e';
-  const stop=(X,Y)=>{ if(X<0||Y<0||X>=L.W||Y>=L.H) return true; const j=Y*L.W+X, t=S.type[j];
+  const stop=(X,Y)=>{ if(X<0||Y<0||X>=L.W||Y>=L.H||(L.sep&&L.sep.has(Y))) return true; const j=Y*L.W+X, t=S.type[j];
     return t===T.FIRE||t===T.WATER||(t===T.EXIT&&remaining(S)>0); };
   if(stop(gx-1,gy)) for(let k=0;k<16;k++) P(x-2,y+k,2,1,st(k));
   if(stop(gx+1,gy)) for(let k=0;k<16;k++) P(x+16,y+k,2,1,st(k));
@@ -526,6 +551,15 @@ function drawPortal(x,y,t,k){
   P(cx-5,cy-4,10,8,dk); P(cx-4,cy-5,8,10,dk);
   for(let a=0;a<10;a++){ const ang=t/260+a*Math.PI/5, rr=4+((a%2)?0:1); P(Math.round(cx+Math.cos(ang)*rr)-1,Math.round(cy+Math.sin(ang)*rr*.8),2,1,a%3?c:hi); }
   const pu=(Math.sin(t/180+k)+1)/2; P(cx-1,cy-1,2,2,pu>.5?hi:c);
+}
+function drawTrap(x,y,open){
+  // a steel hatch with a hazard border, so it never looks like the wooden exit
+  const st=k=>(k>>1)%2?'#2b2233':'#ffd75e';
+  if(open){ slab(x,y,'#4d5563','#5d6675','#2c323c','#181c22'); P(x+2,y+2,12,10,'#000'); }
+  else{ slab(x,y,'#7d8796','#a9b3c2','#4d5563','#2c323c'); P(x+4,y+4,8,6,'#5d6675');
+    P(x+7,y+4,2,3,'#f6f1ff'); P(x+5,y+7,6,1,'#f6f1ff'); P(x+6,y+8,4,1,'#f6f1ff'); P(x+7,y+9,2,1,'#f6f1ff'); }
+  for(let k=0;k<14;k++){ P(x+1+k,y+1,1,1,st(k)); P(x+1+k,y+12,1,1,st(k)); }
+  for(let k=0;k<12;k++){ P(x+1,y+1+k,1,1,st(k)); P(x+14,y+1+k,1,1,st(k)); }
 }
 function drawExit(x,y,t,open){
   if(open){
@@ -767,7 +801,7 @@ function setTip(s,warn){
   clearTimeout(tipTimer);
   if(warn) tipTimer=setTimeout(()=>{$('tip').textContent=baseTip;$('tip').classList.remove('warn');},2600);
 }
-const WHY={portal:'Ese portal te dejaría en una palanca o un ventilador.',zap:'El rayo te alcanzaría. Muévete antes de usar la palanca.',beam:'Hay un rayo. Apágalo con la palanca o córtalo con un bloque de hielo.',
+const WHY={trap:'Debajo de esa escotilla no hay sitio para caer.',portal:'Ese portal te dejaría en una palanca o un ventilador.',zap:'El rayo te alcanzaría. Muévete antes de usar la palanca.',beam:'Hay un rayo. Apágalo con la palanca o córtalo con un bloque de hielo.',
   exit:'La trampilla se abre cuando hayas pisado todas las baldosas.',lock:'Necesitas una llave. Búscala en un cofre.',
 gate:'Compuerta cerrada. Pisa el interruptor rojo.',
   fire:'Hay fuego. Empuja un bloque de hielo hasta él.',arrowIn:'Las flechas solo se cruzan en su dirección.',arrowOut:'Desde una flecha solo puedes seguir hacia donde apunta.',water:'Agua. Empuja un bloque de hielo dentro para cruzar.',ice:'El hielo no puede resbalar hacia ahí.'};
@@ -882,7 +916,7 @@ function playEvents(prev,ev){
     },450);
   }
 }
-function portalFx(via,t,delay){ setTimeout(()=>{ for(let k=0;k<2;k++){ const i=via[k], c=PORTAL_COL[L.ppair[i]||0]; burst(i,[c[0],c[1],'#ffffff'],12); } sfx('portal'); },Math.max(0,delay)); }
+function portalFx(via,t,delay){ if(L.ppair[via[0]]===undefined){ setTimeout(()=>{ burst(via[1],['#c08a52','#e8d2a8','#ffffff'],14); sfx('bump'); shake=3; },Math.max(0,delay)+120); return; } setTimeout(()=>{ for(let k=0;k<2;k++){ const i=via[k], c=PORTAL_COL[L.ppair[i]||0]; burst(i,[c[0],c[1],'#ffffff'],12); } sfx('portal'); },Math.max(0,delay)); }
 function burst(i,cols,n,steam){
   const [x,y]=cxy(i);
   for(let k=0;k<n;k++){
@@ -941,7 +975,7 @@ function timeOut(){
 function shareText(stars){
   const g=[];
   for(let y=0;y<L.H;y++){let row='';for(let x=0;x<L.W;x++){const i=y*L.W+x,ty=L.init.type[i];
-    row+= i===L.exit?'🚪': ty===T.SECRET?(S.r[i]===0?'💎':'⬛'): ty===T.VOID?'⬛': ty===T.PILLAR?'⬜': ty===T.LEVER?'🕹': ty===T.WATER?'🟦': ty===T.FIRE?'🔥': ty===T.EMIT?'⚡': ty===T.FAN?'🌀': ty===T.PORTAL?'🌌': ty===T.ICEFLOOR?'🧊': ty===T.ARROW?['⬆️','➡️','⬇️','⬅️'][L.adir[i]]:'🟧';}
+    row+= i===L.exit?'🚪': ty===T.SECRET?(S.r[i]===0?'💎':'⬛'): ty===T.VOID?'⬛': ty===T.PILLAR?'⬜': ty===T.LEVER?'🕹': ty===T.WATER?'🟦': ty===T.FIRE?'🔥': ty===T.EMIT?'⚡': ty===T.FAN?'🌀': ty===T.TRAP?'🕳️':ty===T.PORTAL?'🌌': ty===T.ICEFLOOR?'🧊': ty===T.ARROW?['⬆️','➡️','⬇️','⬅️'][L.adir[i]]:'🟧';}
     g.push(row);}
   const st=streakNow();
   return `Torre de Baldosas · Planta ${floorLabel(cur)}\n${'⭐'.repeat(stars)}${'☆'.repeat(3-stars)}  👣 ${moves}${L.gemsTotal?'  💎 '+S.gems+'/'+L.gemsTotal:''}\n${g.join('\n')}\n🔥 Racha: ${st} ${st===1?'día':'días'}`;
@@ -976,6 +1010,7 @@ const MECH=[
   {k:'=',test:m=>m.includes('='),title:'Suelo de hielo',text:'Al pisarlo resbalas hasta la primera baldosa que no es hielo. El hielo no se rompe ni hace falta pisarlo, y puedes cruzarlo las veces que quieras. Cuidado: si al final hay un agujero, te caes.',icon:()=>drawIceFloor(0,0,0,0)},
   {k:'I2',test:m=>(m.match(/I/g)||[]).length>=2,title:'Choque de bloques',text:'Si un bloque que va resbalando choca con otro, se para en seco y el otro sale disparado en la misma dirección. Dos bloques pegados no se pueden empujar: hace falta espacio para coger impulso.',icon:()=>drawIce(0,2)},
   {k:'P',test:m=>/[PQ]/.test(m),title:'Portales',text:'Al pisar un portal sales por su gemelo del mismo color y sigues un paso más en la misma dirección. No se rompen y puedes usarlos cuantas veces quieras. Los bloques de hielo, los rayos y el viento también los atraviesan.',icon:()=>drawPortal(0,0,0,0)},
+  {k:'T',test:m=>/T/.test(m),title:'Escotillas',text:'Esta planta tiene dos pisos. Al pisar una escotilla caes a la misma casilla del piso de abajo, y ya no puedes volver a subir. Si debajo no hay suelo, caes al vacío. Los bloques de hielo también caen. Hay que pisar todas las baldosas de los dos pisos.',icon:()=>drawTrap(0,0,false)},
   {k:'V*',test:(m,l)=>!!(l&&l.fan&&l.fan.some(c=>c[2]==='*')),title:'Ventiladores giratorios',text:'Los ventiladores con la esquina amarilla se pueden girar: camina contra ellos y giran un cuarto de vuelta en el sentido de las agujas del reloj. Tú no te mueves.',icon:()=>drawFan(0,2,1,true,0,true)},
   {k:'V',test:m=>m.includes('V'),title:'Ventiladores',text:'Soplan en línea recta. Si pisas la corriente, te lleva volando hasta el final (¡cuidado con los agujeros!). También empujan bloques de hielo y apagan el fuego para siempre. Algunos solo funcionan con la palanca o si les llega un rayo.',icon:()=>drawFan(0,2,1,true,0)},
   {k:'F',test:m=>m.includes('F'),title:'Hielo y fuego',text:'Empuja el hielo caminando contra él: resbala hasta chocar. Si llega al fuego, lo apaga y esa baldosa se puede pisar.',icon:()=>drawIce(0,0)},
@@ -1032,6 +1067,7 @@ function draw(t){
       if(ty===T.LEVER){drawLever(X,Y,S.ph);continue;}
       if(ty===T.EMIT||ty===T.FAN) continue;
       if(ty===T.PORTAL){drawPortal(X,Y,t,L.ppair[i]);continue;}
+      if(ty===T.TRAP){drawTrap(X,Y,S.r[i]>0);continue;}
       if(ty===T.SECRET){ if(r>0){drawSecret(X,Y,t,i,revealed.has(i)); if(revealed.has(i)) drawGem(X,Y,t);} else if(here){slab(X,Y,'#2e2648','#3a3058','#1f1934','#110d1d');} continue;}
       if(ty===T.VOID) continue;
       if(ty===T.ICEFLOOR){drawIceFloor(X,Y,t,i);continue;}
@@ -1047,6 +1083,9 @@ function draw(t){
       if(ty===T.SWITCH) drawSwitch(X,Y,false);
     }
   }
+  if(L.sep) for(const y of L.sep){ const Y=y*CELL+7;
+    for(let x=0;x<L.W*CELL;x+=4) P(x,Y,2,1,'#ffd75e');
+    for(let x=0;x<L.W;x++){ const X=x*CELL+7; P(X,Y+3,2,2,'#ffd75e'); P(X-1,Y+4,4,1,'#ffd75e'); P(X,Y+5,2,1,'#ffd75e'); } }
   // rails go on top of the neighbouring tiles, which are drawn later in the loop
   for(let i=0;i<L.W*L.H;i++) if(S.type[i]===T.ICEFLOOR) drawRails((i%L.W)*CELL,((i/L.W)|0)*CELL,i);
   // crumbling pieces
