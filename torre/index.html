@@ -1083,9 +1083,26 @@ function draw(t){
       if(ty===T.SWITCH) drawSwitch(X,Y,false);
     }
   }
-  if(L.sep) for(const y of L.sep){ const Y=y*CELL+7;
-    for(let x=0;x<L.W*CELL;x+=4) P(x,Y,2,1,'#ffd75e');
-    for(let x=0;x<L.W;x++){ const X=x*CELL+7; P(X,Y+3,2,2,'#ffd75e'); P(X-1,Y+4,4,1,'#ffd75e'); P(X,Y+5,2,1,'#ffd75e'); } }
+  if(L.sep){
+    // the floor below sits deeper, in shadow
+    const seps=[...L.sep].sort((a,b)=>a-b);
+    seps.forEach((y,k)=>{ o.globalAlpha=.2; P(0,(y+1)*CELL,L.W*CELL,(L.H-y-1)*CELL+4,'#000'); o.globalAlpha=1;
+      const Y=y*CELL+7; for(let x=0;x<L.W*CELL;x+=4) P(x,Y,2,1,'#ffd75e'); });
+    const pulse=.55+.45*Math.sin(t/220), [qx,qy]=cxy(S.p);
+    for(const k in L.below){ const i=+k, dst=L.below[k], [tx,ty]=cxy(i), [dx,dy]=cxy(dst);
+      // an arrow on the floor line under each hatch's column
+      const sy=seps.find(y=>y>ty), Y=sy*CELL+7, X=tx*CELL+7;
+      P(X,Y+2,2,3,'#ffd75e'); P(X-2,Y+4,6,1,'#ffd75e'); P(X-1,Y+5,4,1,'#ffd75e'); P(X,Y+6,2,1,'#ffd75e');
+      if(S.r[i]>0) continue;
+      // where you would land: blinking corners on the tile below
+      const LX=dx*CELL, LY=dy*CELL; o.globalAlpha=pulse;
+      // yellow if you can land there now, red if the tile below is blocked or gone
+      const ok=S.ice.indexOf(dst)<0&&canEnter(L,S,dst)&&S.type[dst]!==T.TRAP&&!zapped(L,S,dst), mc=ok?'#ffd75e':'#ff4d6a';
+      for(const [cx,cy,sx,sy2] of [[0,0,1,1],[15,0,-1,1],[0,15,1,-1],[15,15,-1,-1]]){ P(LX+cx+(sx<0?-3:0),LY+cy,4,1,mc); P(LX+cx,LY+cy+(sy2<0?-3:0),1,4,mc); }
+      // standing next to a hatch shows a ghost of you where you'd land
+      if(ok&&!anim&&!S.dead&&!S.win&&Math.abs(qx-tx)+Math.abs(qy-ty)===1){ o.globalAlpha=.35+.15*Math.sin(t/220); drawPlayer(LX,LY-4,facing,t,false); }
+      o.globalAlpha=1; }
+  }
   // rails go on top of the neighbouring tiles, which are drawn later in the loop
   for(let i=0;i<L.W*L.H;i++) if(S.type[i]===T.ICEFLOOR) drawRails((i%L.W)*CELL,((i/L.W)|0)*CELL,i);
   // crumbling pieces
