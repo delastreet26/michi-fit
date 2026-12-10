@@ -123,6 +123,7 @@ textarea.share{width:100%;box-sizing:border-box;height:150px;font:13px/1.35 ui-m
         <div class="chip" title="Días seguidos superando una planta">🔥 <b id="cStreak">0</b> días</div>
         <div class="chip">⭐ <b id="cStars">0</b></div>
         <div class="chip">💎 <b id="cGems">0</b></div>
+        <button class="chip" id="bSkin" type="button" aria-label="Tu personaje">🎨</button>
       </div>
     </div>
     <div id="tower"><div class="towerIn" id="towerIn"><svg id="pathSvg" aria-hidden="true"></svg></div></div>
@@ -497,18 +498,44 @@ function cracks(x,y,c,heavy){
   P(x+4,y+3,1,1,c);P(x+5,y+4,1,1,c);P(x+6,y+5,1,1,c);P(x+7,y+5,2,1,c);P(x+9,y+6,1,1,c);P(x+6,y+6,1,2,c);
   if(heavy){P(x+10,y+3,1,2,c);P(x+11,y+8,1,1,c);P(x+12,y+9,1,1,c);P(x+4,y+9,2,1,c);P(x+3,y+10,1,1,c);}
 }
-function drawPlayer(x,y,face,t,blink){
-  const oc='#e8764f', h='#ffa784', d='#b0502f', k='#1b1328', w='#fff6ea', cheek='#ff8f9c';
-  const glow=Math.floor(t/350)%2? '#ffd75e':'#fff3b0';
-  P(x+7,y+0,2,2,glow); P(x+8,y+2,1,2,d);
-  P(x+4,y+4,8,1,oc); P(x+3,y+5,10,7,oc); P(x+4,y+12,8,1,oc);
-  P(x+4,y+5,3,1,h); P(x+4,y+6,1,2,h);
-  P(x+12,y+6,1,5,d); P(x+4,y+12,8,1,d); P(x+11,y+11,1,1,d);
+// the character is three pieces: top (rows 0-3), middle = body with the face, bottom = feet
+const SKIN={
+  top:[
+    {name:'Antena',draw:(x,y,t)=>{ const g=Math.floor(t/350)%2?'#ffd75e':'#fff3b0'; P(x+7,y,2,2,g); P(x+8,y+2,1,2,'#7a3a22'); }},
+    {name:'Orejas de gato',draw:(x,y,t,c)=>{ P(x+3,y+2,2,2,c.d); P(x+4,y+1,1,1,c.d); P(x+11,y+2,2,2,c.d); P(x+11,y+1,1,1,c.d); P(x+4,y+3,1,1,c.cheek); P(x+11,y+3,1,1,c.cheek); }},
+    {name:'Cuernos',lock:{text:'Racha de 7 días',ok:()=>streakNow()>=7||(save.best||0)>=7},draw:(x,y)=>{ P(x+3,y+3,2,1,'#e23b3b'); P(x+3,y+1,1,2,'#e23b3b'); P(x+11,y+3,2,1,'#e23b3b'); P(x+12,y+1,1,2,'#e23b3b'); P(x+3,y,1,1,'#ff8a8a'); P(x+12,y,1,1,'#ff8a8a'); }},
+    {name:'Flor',draw:(x,y)=>{ P(x+8,y+2,1,2,'#3fa34d'); P(x+7,y,3,1,'#ff7ab8'); P(x+6,y+1,5,1,'#ff7ab8'); P(x+8,y+1,1,1,'#ffd75e'); }},
+    {name:'Gorro de fiesta',lock:{text:'Supera la planta -50',ok:()=>!!doneOf(49)},draw:(x,y)=>{ P(x+7,y,2,1,'#ffd75e'); P(x+6,y+1,4,1,'#4be3ff'); P(x+5,y+2,6,1,'#ff4d6a'); P(x+4,y+3,8,1,'#4be3ff'); }},
+  ],
+  mid:[
+    {name:'Clásico',c:{oc:'#e8764f',h:'#ffa784',d:'#b0502f',cheek:'#ff8f9c'}},
+    {name:'Rana',c:{oc:'#5fbf5a',h:'#9be68f',d:'#2f7a34',cheek:'#ff8f9c'}},
+    {name:'Pollito',c:{oc:'#ffd23f',h:'#fff09a',d:'#c99a14',cheek:'#ff9a5c'},extra:(x,y,face)=>{ const ex=[0,1,0,-1][face]; P(x+7+ex,y+9,2,1,'#ff8a1f'); }},
+    {name:'Panda',lock:{text:'Consigue 10 gemas',ok:()=>gemsTotal()>=10},c:{oc:'#f4f1ea',h:'#ffffff',d:'#9a958c',cheek:'#ffb3c0'},extra:(x,y,face)=>{ const ex=[0,1,0,-1][face], ey=face===2?1:0; P(x+4+ex,y+6+ey,4,4,'#2b2233'); P(x+8+ex,y+6+ey,4,4,'#2b2233'); }},
+  ],
+  bot:[
+    {name:'Patitas',draw:(x,y,c)=>{ P(x+4,y+13,2,1,c.d); P(x+10,y+13,2,1,c.d); }},
+    {name:'Patas de pollo',draw:(x,y)=>{ P(x+5,y+13,1,2,'#ff8a1f'); P(x+10,y+13,1,2,'#ff8a1f'); P(x+4,y+15,3,1,'#ff8a1f'); P(x+9,y+15,3,1,'#ff8a1f'); }},
+    {name:'Botas',draw:(x,y)=>{ P(x+3,y+13,4,2,'#3b2a5a'); P(x+9,y+13,4,2,'#3b2a5a'); P(x+3,y+13,4,1,'#5a4585'); P(x+9,y+13,4,1,'#5a4585'); }},
+    {name:'Ruedas',lock:{text:'3 estrellas en 20 plantas',ok:()=>LEVELS.filter((_,i)=>(doneOf(i)||{}).stars===3).length>=20},draw:(x,y)=>{ P(x+3,y+13,3,3,'#2b2233'); P(x+10,y+13,3,3,'#2b2233'); P(x+4,y+14,1,1,'#c9c0e6'); P(x+11,y+14,1,1,'#c9c0e6'); }},
+  ],
+};
+function gemsTotal(){ let g=0; LEVELS.forEach((_,i)=>{const d=doneOf(i); if(d) g+=d.gems||0;}); return g; }
+const skinOK=(part,k)=>{ const p=SKIN[part][k]; return !p.lock||p.lock.ok(); };
+let skinPreview=null; // the editor shows pieces you haven't unlocked yet without saving them
+function curSkin(){ return skinPreview||save.skin||{top:0,mid:0,bot:0}; }
+function drawPlayer(x,y,face,t,blink,sk){
+  sk=sk||curSkin(); const M=SKIN.mid[sk.mid]||SKIN.mid[0], c=M.c, k='#1b1328', w='#fff6ea';
+  (SKIN.top[sk.top]||SKIN.top[0]).draw(x,y,t,c);
+  P(x+4,y+4,8,1,c.oc); P(x+3,y+5,10,7,c.oc); P(x+4,y+12,8,1,c.oc);
+  P(x+4,y+5,3,1,c.h); P(x+4,y+6,1,2,c.h);
+  P(x+12,y+6,1,5,c.d); P(x+4,y+12,8,1,c.d); P(x+11,y+11,1,1,c.d);
+  if(M.extra) M.extra(x,y,face);
   const ex=[0,1,0,-1][face], ey=face===2?1:0;
   if(blink){P(x+5+ex,y+8+ey,2,1,k);P(x+9+ex,y+8+ey,2,1,k);}
   else{P(x+5+ex,y+7+ey,2,2,k);P(x+9+ex,y+7+ey,2,2,k);P(x+5+ex,y+7+ey,1,1,w);P(x+9+ex,y+7+ey,1,1,w);}
-  P(x+4,y+10,1,1,cheek);P(x+11,y+10,1,1,cheek);
-  P(x+4,y+13,2,1,d);P(x+10,y+13,2,1,d);
+  P(x+4,y+10,1,1,c.cheek);P(x+11,y+10,1,1,c.cheek);
+  (SKIN.bot[sk.bot]||SKIN.bot[0]).draw(x,y,c);
 }
 function drawIce(x,y){
   // a raised, translucent cube: shadow, front face, top face, outline and glints
@@ -700,7 +727,33 @@ const $=id=>document.getElementById(id);
 function show(id){$('mapScreen').hidden=id!=='map';$('gameScreen').hidden=id!=='game'; if(id!=='game') MUS.stop(true);}
 
 function miniSprite(c,fn){const old=o;o=c.getContext('2d');o.clearRect(0,0,c.width,c.height);fn();o=old;}
-miniSprite($('logoSprite'),()=>drawPlayer(0,1,2,0,false));
+miniSprite($('logoSprite'),()=>drawPlayer(0,0,2,0,false));
+
+// character editor: three rows, arrows or a swipe change each piece
+function openSkin(){
+  const sk=Object.assign({top:0,mid:0,bot:0},save.skin||{}); skinPreview=Object.assign({},sk);
+  const rows=[['top','Arriba'],['mid','Medio'],['bot','Abajo']];
+  modal(`<h2>Tu personaje</h2>
+    <canvas id="skinBig" width="20" height="20" style="width:160px;height:160px;image-rendering:pixelated;display:block;margin:6px auto 10px;background:var(--panel);border:3px solid var(--line);border-radius:10px"></canvas>
+    ${rows.map(([p,l])=>`<div class="skinRow" data-p="${p}" style="display:flex;align-items:center;gap:8px;margin:8px 0;touch-action:pan-y">
+      <button type="button" data-d="-1" style="min-width:44px">‹</button>
+      <div style="flex:1;text-align:center"><div style="font-size:11px;opacity:.7">${l}</div><div class="skinName" style="font-weight:700"></div><div class="skinLock" style="font-size:12px;color:var(--gold)"></div></div>
+      <button type="button" data-d="1" style="min-width:44px">›</button></div>`).join('')}
+    <div class="btnrow"><button type="button" class="primary" data-a="ok">Listo</button></div>`,
+    {ok:()=>{ const keep=save.skin||{top:0,mid:0,bot:0}; const out={};
+      for(const [p] of rows) out[p]=skinOK(p,skinPreview[p])?skinPreview[p]:(keep[p]||0);
+      save.skin=out; skinPreview=null; persist(); miniSprite($('logoSprite'),()=>drawPlayer(0,0,2,0,false)); renderMap(); }});
+  const card=$('card');
+  const paint=()=>{ miniSprite($('skinBig'),()=>drawPlayer(2,3,2,performance.now(),false,skinPreview));
+    card.querySelectorAll('.skinRow').forEach(r=>{ const p=r.dataset.p, it=SKIN[p][skinPreview[p]];
+      r.querySelector('.skinName').textContent=it.name; r.querySelector('.skinLock').textContent=skinOK(p,skinPreview[p])?'':'🔒 '+it.lock.text; }); };
+  const step=(p,d)=>{ const n=SKIN[p].length; skinPreview[p]=(skinPreview[p]+d+n)%n; paint(); };
+  card.querySelectorAll('.skinRow').forEach(r=>{ const p=r.dataset.p;
+    r.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>step(p,+b.dataset.d));
+    let x0=null; r.addEventListener('pointerdown',e=>{x0=e.clientX;}); r.addEventListener('pointerup',e=>{ if(x0==null) return; const dx=e.clientX-x0; x0=null; if(Math.abs(dx)>30) step(p,dx<0?1:-1); }); });
+  paint(); const iv=setInterval(()=>{ if($('modal').hidden||!$('skinBig')){clearInterval(iv);skinPreview=null;return;} paint(); },350);
+}
+$('bSkin').addEventListener('click',openSkin);
 
 let creatorTaps=0;
 $('logoTitle').addEventListener('click',()=>{ if(++creatorTaps>=5){creatorTaps=0;save.creator=!save.creator;persist();renderMap();toast(save.creator?'Modo creador: todas las plantas abiertas':'Modo creador desactivado');}});
@@ -732,7 +785,7 @@ function renderMap(){
     b.setAttribute('aria-label','Planta '+floorLabel(i)+(open?'':' (cerrada)'));
     if(open) b.onclick=()=>startLevel(i);
     if(i===curIdx){
-      const c=document.createElement('canvas');c.width=c.height=16;c.className='me';miniSprite(c,()=>drawPlayer(0,1,2,0,false));b.appendChild(c);
+      const c=document.createElement('canvas');c.width=c.height=16;c.className='me';miniSprite(c,()=>drawPlayer(0,0,2,0,false));b.appendChild(c);
     }
     row.appendChild(b); band.appendChild(row);
   }
