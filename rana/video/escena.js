@@ -397,15 +397,20 @@
   }
 
   // ── la rana ───────────────────────────────────────────────────────────────────
+  const EXTRA = {};   // planos añadidos (aventura): { f(L, t), y } — Pip en tierra, sin muelle ni sedal
   function rana(L, x, y, t, est, escena) {
+    const tierra = !!(EXTRA[escena] && EXTRA[escena].tierra); if (tierra) est = { ...est, captura: null, eventos: {} };
     const ver = '#5fb84a', osc = '#357a2e', claro = '#b8e07a', borde = '#1d3a1a';
     const cap = est.captura && est.captura.t < 5.2 ? est.captura : null;
     const pesca = cap ? cap.t : null, P0 = cap ? PIEZAS[cap.tipo] : null;
     const resp = Math.round(Math.sin(t * 1.6) * .5 + .5);
     // muelle
-    L.P(0, y + 1, x + 34, 4, '#8a5a38'); L.P(0, y + 1, x + 34, 1, '#b07a4c');
+    const balsa = !!(EXTRA[escena] && EXTRA[escena].balsa), bob = Math.round(Math.sin(t * 1.3));
+    if (balsa) { for (let k = 0; k < 7; k++) { L.P(x - 18 + k * 8, y + 5 + bob, 8, 5, '#5a3a1e'); L.P(x - 17 + k * 8, y + 5 + bob, 6, 2, '#8a5a32'); L.P(x - 17 + k * 8, y + 8 + bob, 6, 1, '#3a2412'); }
+      L.P(x - 18, y + 1 + bob, 56, 4, '#a87a48'); L.P(x - 18, y + 1 + bob, 56, 1, '#d09a5c'); for (let k = x - 14; k < x + 38; k += 9) L.P(k, y + 2 + bob, 1, 3, '#7a5230'); L.P(x - 20, y + 4 + bob, 3, 2, '#d8c8a0'); }
+    if (!tierra && !balsa) { L.P(0, y + 1, x + 34, 4, '#8a5a38'); L.P(0, y + 1, x + 34, 1, '#b07a4c');
     for (let px = 4; px < x + 34; px += 10) L.P(px, y + 2, 1, 3, '#6a4228');
-    for (const px of [6, x + 2, x + 28]) L.P(px, y + 5, 3, 14, '#5a3820');
+    for (const px of [6, x + 2, x + 28]) L.P(px, y + 5, 3, 14, '#5a3820'); }
     // montoncito de basura (lo que ha ido sacando)
     const bas = est.basura || [];
     bas.forEach((tp, k) => { const [mx, my] = montonPos(k, x, y); pieza(L, tp, mx, my, borde); });
@@ -481,9 +486,9 @@
     // sedal y flotador
     const fx = x + 62, hundido = (pesca != null && pesca < 1.2) || picaDormida;
     const fy = HORIZ + 26 + Math.round(Math.sin(t * 2.1) * .8) + (hundido ? 2 : 0);
-    L.linea(tx, ty, fx, fy - 2, escena === 'neon' ? '#ff4fa3' : '#e8e8e8', escena === 'neon' ? .9 : .55);
-    if (!hundido) { L.P(fx - 1, fy - 2, 3, 2, '#ffffff'); L.P(fx - 1, fy, 3, 2, '#e04a3a'); }
-    const ph = (t * .45) % 1; L.anillo(fx, fy + 2, 2 + ph * 7, 1 + ph * 2, '#ffffff', .35 * (1 - ph));
+    if (!tierra) L.linea(tx, ty, fx, fy - 2, escena === 'neon' ? '#ff4fa3' : '#e8e8e8', escena === 'neon' ? .9 : .55);
+    if (!hundido && !tierra) { L.P(fx - 1, fy - 2, 3, 2, '#ffffff'); L.P(fx - 1, fy, 3, 2, '#e04a3a'); }
+    const ph = (t * .45) % 1; if (!tierra) L.anillo(fx, fy + 2, 2 + ph * 7, 1 + ph * 2, '#ffffff', .35 * (1 - ph));
     if (hundido) for (let k = 0; k < 3; k++) L.anillo(fx, fy, 2 + k * 2 + (pesca != null ? pesca : sue - 4) * 4, 1 + k * .6, '#ffffff', .5);
     // el pez que se escapa mientras duerme
     if (sue != null && sue >= 5.6 && sue < 6.8) {
@@ -551,11 +556,11 @@
 
   function dibujarFondoYRana(L, escena, est, t) {
     TONO = est.tono || 0;
-    (ESCENAS[escena] || ESCENAS.estanque)(L, t);
-    const ev = est.eventos || {};
+    (EXTRA[escena] ? EXTRA[escena].f : ESCENAS[escena] || ESCENAS.estanque)(L, t);
+    const ev = EXTRA[escena] ? {} : est.eventos || {};
     globo(L, ev.globo, t); ovni(L, ev.ovni, t); estrella(L, ev.estrella);
     barco(L, ev.barco, t, escena);
-    rana(L, 60, 70, t, est, escena);
+    rana(L, 60, (EXTRA[escena] && EXTRA[escena].y) || 70, t, est, escena);
     if (escena === 'lluvia') lluvia(L, t, '#d8e4f0', 90, 70);
     tintar(L, TONO, escena);
   }
@@ -572,6 +577,6 @@
   }
 
   const CFG = { firma: 'RIBBIT RADIO' };
-  const api = { CFG, Lienzo, dibujar, dibujarFondoYRana, W, H, ESCENAS: Object.keys(ESCENAS), texto, anchoTexto, PIEZAS, DUR, azar, cielo, montes, mezclaCol, BAYER, rgb };
+  const api = { EXTRA, CFG, agua, nenufares, torii, lluvia, linterna, HORIZ, Lienzo, dibujar, dibujarFondoYRana, W, H, ESCENAS: Object.keys(ESCENAS), texto, anchoTexto, PIEZAS, DUR, azar, cielo, montes, mezclaCol, BAYER, rgb };
   if (typeof module !== 'undefined') module.exports = api; else raiz.Rana = api;
 })(this);

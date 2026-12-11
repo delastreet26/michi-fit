@@ -17,6 +17,9 @@ const CAN = MAPT.canciones, TOTAL = MAPT.duracion;
 const MP3 = path.join(RAIZ, 'musica', 'salida', 'aventura', 'la-gran-aventura.mp3');
 const CAP = { 1: ['CHAPTER I', 'A QUIET POND'], 4: ['CHAPTER II', 'THE ROAD'], 9: ['CHAPTER III', 'A STRANGER'], 12: ['CHAPTER IV', 'THE VILLAGE'], 16: ['CHAPTER V', 'INTO THE DARK'], 21: ['CHAPTER VI', 'SET SAIL'] };
 const MAPA_DUR = 8;
+require('./aguas');
+const ESC_DE = { 1: 'luciernagas', 2: 'sakura', 3: 'lluvia', 4: 'pradera', 5: 'estanque', 6: 'sakura', 7: 'montana', 8: 'campamento', 9: 'ruinas', 10: 'pradera', 11: 'campamento', 12: 'pueblo', 13: 'estanque', 14: 'lluvia', 15: 'farolillos', 16: 'bosque', 17: 'neon', 18: 'cueva', 19: 'volcan', 20: 'sakura', 21: 'mar', 22: 'mar', 23: 'marAtardecer', 24: 'marNoche' };
+CAN.forEach(c => { c.escena = ESC_DE[c.n]; });
 
 // ── frases por canción (quién, texto) ───────────────────────────────────────────────
 const FRASES = {
@@ -51,7 +54,7 @@ const POSE = { 11: { bruno: 'eat' }, 13: { bruno: 'eat' }, 14: { bruno: 'sleep',
 let sem = 11; const azar = () => { sem = (sem * 1664525 + 1013904223) >>> 0; return sem / 4294967296; };
 const PESOS = [['naranja', 28], ['azul', 24], ['plata', 22], ['rosa', 14], ['koi', 4]];
 const tipoCaptura = (n) => { if (n > 0 && azar() < .25) return ['bota', 'lata', 'rueda'][Math.floor(azar() * 3)]; let r = azar() * 92; for (const [tp, w] of PESOS) if ((r -= w) < 0) return tp; return 'naranja'; };
-const NOCHE = new Set(['farolillos', 'neon', 'luciernagas']);
+const NOCHE = new Set(['farolillos', 'neon', 'luciernagas', 'campamento', 'bosque', 'marNoche']);
 const EXD = [['barco', 25], ['mosca', 25], ['sueno', 20], ['globo', 15]], EXN = [['estrella', 28], ['barco', 20], ['mosca', 15], ['sueno', 25]];
 const elegir = tb => { let r = azar() * tb.reduce((a, p) => a + p[1], 0); for (const [x, w] of tb) if ((r -= w) < 0) return x; return tb[0][0]; };
 const capturas = [], eventos = [];
@@ -62,7 +65,7 @@ CAN.forEach(c => {
 });
 // la bota de la canción 6 y la de la batalla son parte del guion
 const fuerza = (n, tipo, f) => { const c = CAN[n - 1], t = c.inicio + (c.fin - c.inicio) * f; capturas.push({ t, tipo }); };
-fuerza(6, 'bota', .62); fuerza(17, 'bota', .5);
+fuerza(6, 'bota', .62); fuerza(17, 'bota', .5); fuerza(13, 'bota', .4);
 capturas.sort((a, b) => a.t - b.t);
 
 function estado(t) {
@@ -115,13 +118,13 @@ function fotograma(t) {
   // la botella flota hacia Pip en la canción 1
   if (n === 1) { const f = (tl - d * .35) / (d * .12); if (f > 0 && f < 1.4) botella(L, 190 - f * 120, 88, t); }
   // compañeros en el muelle
-  const sitio = { mochi: n >= 10 ? 6 : 24, luna: 21, bruno: 40 };
+  const sitio = { mochi: n >= 10 ? 6 : 24, luna: 21, bruno: n >= 21 ? 34 : 40 };
   const pres = { mochi: n >= 9, luna: n >= 10, bruno: n >= 10 };
   for (const q of ['mochi', 'luna', 'bruno']) if (pres[q]) compa(L, PJ[q], sitio[q], 71, { t: t + (q === 'luna' ? 1 : 0), pose: po[q] || (noche && q === 'bruno' ? 'sleep' : 'idle') });
   // pez dorado del final
   const finalDe = CAN[CAN.length - 1].fin;
   let pezPos = null;
-  if (n === 24 && tl > d * .55) { const k = ((tl - d * .55) % 9) / 9, y = 84 - Math.sin(Math.min(1, k * 2) * Math.PI) * 18 * (k < .5 ? 1 : 0); pezPos = [150, y]; pezDorado(L, 150, y, t, (tl % 9) > 6 && (tl % 9) < 7); }
+  if (n === 24 && tl > d * .55) { const k = ((tl - d * .55) % 9) / 9, y = 86 - Math.sin(Math.min(1, k * 2) * Math.PI) * 22 * (k < .5 ? 1 : 0); pezPos = [150, y]; pezDorado(L, 150, y, t, (tl % 9) > 6 && (tl % 9) < 7); }
   // bocadillos
   const fr = FRASES[n] || [], paso = (d - 12) / Math.max(1, fr.length);
   fr.forEach(([q, s], k) => {
