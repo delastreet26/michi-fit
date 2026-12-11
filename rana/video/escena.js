@@ -571,6 +571,6 @@
     } else marcador(L, est, t, est.escena);
   }
 
-  const api = { Lienzo, dibujar, dibujarFondoYRana, W, H, ESCENAS: Object.keys(ESCENAS), texto, anchoTexto, PIEZAS, DUR };
+  const api = { Lienzo, dibujar, dibujarFondoYRana, W, H, ESCENAS: Object.keys(ESCENAS), texto, anchoTexto, PIEZAS, DUR, azar, cielo, montes, mezclaCol, BAYER, rgb };
   if (typeof module !== 'undefined') module.exports = api; else raiz.Rana = api;
 })(this);

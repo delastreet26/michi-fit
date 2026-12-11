@@ -131,3 +131,8 @@ node video/generar.js video/listas/ribbit-01.json          # vídeo → salida/v
 - Marcar **«contenido alterado o sintético: Sí»** al subir.
 - **Contenido repetitivo / poco auténtico:** cada vídeo largo con temas, escenas, título y miniatura nuevos.
 - No está «hecho para niños».
+
+## Vídeo de «Pip's Great Adventure» (código en `video/aventura/`)
+- Pixel art a 384×216 (×5 = 1080p), sprites con sombreado automático (`arte.js`, `personajes.js`, `decorados.js`).
+- Enfoque decidido con el usuario: láminas casi quietas tipo fondo de pantalla (no gameplay), fondos cuidados, personajes casi estáticos, bocadillos discretos en inglés, mapa solo al inicio de cada capítulo. Pip debe ser siempre el de la charca (kasa cónico, verde, mofletes rosas).
+- Guion en `guion.js` (24 canciones), render con `node video/aventura/generar.js` (→ `salida/video/aventura.mp4`; `frames t1 t2…` y `clip desde hasta` para pruebas).
