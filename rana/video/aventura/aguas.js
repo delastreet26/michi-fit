@@ -56,7 +56,22 @@ const ESC = {
       const v = Math.sin(x * .19 + t * 1.1 + Math.sin(y * .33 + t * .7) * 2) + Math.sin(y * .37 - t * .9 + Math.sin(x * .16 + t * .8) * 1.5);
       if (v > 1.15) L.P(x, y, 2, 1, '#7fd8ff', Math.min(.34, (v - 1.1) * .45) * (.35 + .65 * (1 - y / HORIZ)));
     }
+    // setas bioluminiscentes en la orilla (se reflejan en el agua)
+    for (const [x, h, c] of [[8, 5, '#7affc8'], [38, 7, '#7ac8ff'], [48, 4, '#ff9ae8'], [104, 6, '#7affc8'], [128, 4, '#ff9ae8'], [156, 7, '#7ac8ff'], [180, 5, '#7affc8']]) {
+      const p = .7 + .3 * Math.sin(t * 1.1 + x * .7); L.disco(x + 2, HORIZ - 6, h + 4, c, .09 * p);
+      L.P(x + 2, HORIZ - 4 - h + 3, 1, h - 2, '#3a4a6a'); L.P(x, HORIZ - 4 - h + 1, 5, 2, c, .75 + .25 * p); L.P(x + 1, HORIZ - 4 - h, 3, 1, c); L.P(x + 1, HORIZ - 4 - h + 1, 1, 1, '#ffffff', .6);
+      if ((t * .4 + x) % 5 < .6) L.P(x + 2 + Math.sin(t * 3 + x), HORIZ - 8 - h - ((t * 5) % 6), 1, 1, c, .8);   // esporas que suben
+    }
+    // insectos que brillan: vuelan en bucles lentos, pulsan y dejan estela
+    for (let k = 0; k < 12; k++) { const q = azar(k * 17 + 5), cx = 12 + q() * 168, cy = 20 + q() * 26, rx = 6 + q() * 12, ry = 3 + q() * 6, v = .35 + q() * .5, ph = q() * 6.28, col = ['#c8ff7a', '#7affd8', '#ffe27a'][k % 3];
+      for (let s2 = 3; s2 >= 0; s2--) { const tt = t - s2 * .12, x = cx + Math.cos(tt * v + ph) * rx, y = cy + Math.sin(tt * v * 1.7 + ph) * ry, b = (.5 + .5 * Math.sin(t * 2.3 + k * 1.7)); if (s2 === 0) { L.disco(x, y, 4, col, .12 * b); L.P(x, y, 1, 1, '#ffffff', .4 + .6 * b); L.P(x - 1, y - 1, 1, 1, col, .6 * b); L.P(x + 1, y - 1, 1, 1, col, .6 * b); } else L.P(x, y, 1, 1, col, .12 * b * (4 - s2) / 4); } }
     agua(L, '#0c3a5e', .42, t, 1.1);
+    // peces que nadan bajo la superficie, con un leve brillo; de vez en cuando uno salta
+    for (let k = 0; k < 6; k++) { const q = azar(k * 23 + 7), dir = k % 2 ? 1 : -1, v = 3 + q() * 4, y = HORIZ + 10 + q() * 36 + Math.sin(t * .8 + k) * 1.5, x = dir > 0 ? ((q() * W + t * v) % (W + 30)) - 15 : W + 15 - ((q() * W + t * v) % (W + 30)), col = ['#ffb070', '#8ad0ff', '#d8a0ff'][k % 3], w = Math.floor(Math.sin(t * 6 + k) * 1);
+      L.P(x - 3, y, 7, 3, col, .5); L.P(x - 2, y - 1, 4, 1, col, .35); L.P(dir > 0 ? x + 4 : x - 6, y + w, 2, 3, col, .45); L.P(dir > 0 ? x + 2 : x - 2, y, 1, 1, '#ffffff', .8); L.disco(x, y + 1, 7, col, .05); }
+    { const per = 19, f = (t % per) / 1.4, n = Math.floor(t / per), q = azar(n * 9 + 2), jx = 40 + q() * 110;
+      if (f < 1) { const jy = HORIZ + 30 - Math.sin(f * Math.PI) * 26, d = f < .5 ? 1 : -1; L.P(jx + (f - .5) * 16, jy, 4, 2, '#ffd0a0'); L.P(jx + (f - .5) * 16 + 4, jy - 1, 2, 3, '#ffb070'); L.P(jx + (f - .5) * 16 + 1, jy, 1, 1, '#ffffff'); }
+      const g = (t % per) - 1.4; if (g > 0 && g < 2.5) { L.anillo(jx - 8, HORIZ + 31, 2 + g * 7, .6, '#bfeaff', .5 * (1 - g / 2.5)); L.anillo(jx + 8, HORIZ + 31, 2 + g * 7, .6, '#bfeaff', .5 * (1 - g / 2.5)); } }
     // gotas del techo que caen al agua
     const d = (t * .6) % 1, dx = 96, dy = d < .5 ? 6 + d * 2 * 90 : null;
     if (dy != null && dy < 100) L.P(dx, dy, 1, 2, '#bfeaff', .8); else L.anillo(dx, 100, 1 + (d - .5) * 14, .6 + (d - .5) * 3, '#bfeaff', .5 * (1 - (d - .5) * 2));
