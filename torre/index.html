@@ -193,7 +193,8 @@ textarea.share{width:100%;box-sizing:border-box;height:150px;font:13px/1.35 ui-m
   <div class="wrap">
     <div class="edHead"><button type="button" id="edBack">‹ Mapa</button><h2>TALLER</h2></div>
     <div class="edSize">Ancho <button type="button" data-s="w-">−</button><b id="edW">5</b><button type="button" data-s="w+">+</button>
-      &nbsp; Alto <button type="button" data-s="h-">−</button><b id="edH">5</b><button type="button" data-s="h+">+</button></div>
+      &nbsp; Alto <button type="button" data-s="h-">−</button><b id="edH">5</b><button type="button" data-s="h+">+</button>
+      &nbsp; Pisos <button type="button" data-s="p-">−</button><b id="edP">1</b><button type="button" data-s="p+">+</button></div>
     <div class="edTools"><div class="edPal" id="edPal"></div><div class="edOpts" id="edOpts"></div></div>
     <div id="edGrid"></div>
     <div class="edMsg" id="edMsg">Elige una pieza y toca las casillas. Toca otra vez un rayo, ventilador o flecha para girarlo.</div>
@@ -1131,7 +1132,7 @@ const ED_TOOLS=[
   {c:'~',n:'Agua',e:'🌊'},{c:'C',n:'Cofre',e:'🗝️'},{c:'L',n:'Candado',e:'🔒'},{c:'o',n:'Botón',e:'🔴'},{c:'G',n:'Compuerta',e:'🚧'},
   {c:'K',n:'Palanca',e:'🕹️'},{c:'Z',n:'Rayo',e:'⚡',dir:1,grp:[['0','A'],['1','B'],['2','Siempre']]},
   {c:'V',n:'Ventilador',e:'🌀',dir:1,grp:[['0','A'],['1','B'],['2','Siempre'],['B','Con rayo']],rot:1},
-  {c:'A',n:'Flecha',e:'',dir:1},{c:'P',n:'Portal 1',e:'🟣'},{c:'Q',n:'Portal 2',e:'🟠'},{c:'T',n:'Escotilla',e:'🕳️'},{c:'-',n:'Piso ↓',e:'➖'},
+  {c:'A',n:'Flecha',e:'',dir:1},{c:'P',n:'Portal 1',e:'🟣'},{c:'Q',n:'Portal 2',e:'🟠'},{c:'T',n:'Escotilla',e:'🕳️'},
 ];
 const ED_BG={'.':'#d9c3a0','2':'#ffb84d','#':'#0b0817','$':'#2a2148','=':'#bfe9ff','~':'#4f8fe0','X':'#6c6687','T':'#8a8f99','-':'#231b40'};
 const ARW='↑→↓←', ARCH='^>v<', GRPL={'0':'A','1':'B','2':'∞','B':'⚡'};
@@ -1140,11 +1141,12 @@ const edCell=c=>({c,d:1,g:'2',rot:false});
 function edBlank(w,h){ const a=[]; for(let y=0;y<h;y++){a.push([]);for(let x=0;x<w;x++)a[y].push(edCell('.'));} return a; }
 try{ const raw=localStorage.getItem(ED_STORE); if(raw) Object.assign(ED,JSON.parse(raw)); }catch(e){}
 if(!ED.cells) ED.cells=edBlank(ED.w,ED.h);
+if(!ED_TOOLS.some(t=>t.c===ED.tool)) ED.tool='.';
 function edSave(){ try{localStorage.setItem(ED_STORE,JSON.stringify(ED));}catch(e){} }
 function edMsg(t,cls){ const m=$('edMsg'); m.textContent=t; m.className='edMsg'+(cls?' '+cls:''); }
 
 function edResize(w,h){
-  w=Math.max(2,Math.min(9,w)); h=Math.max(2,Math.min(16,h));
+  w=Math.max(2,Math.min(9,w)); h=Math.max(2,Math.min(26,h));
   const a=edBlank(w,h);
   for(let y=0;y<Math.min(h,ED.h);y++)for(let x=0;x<Math.min(w,ED.w);x++) a[y][x]=ED.cells[y][x];
   for(let y=0;y<h;y++) if(a[y].some(c=>c.c==='-')&&a[y].some(c=>c.c!=='-')) a[y]=a[y].map(()=>edCell('-'));
@@ -1178,13 +1180,12 @@ function edCheck(){
   if(n('E')!==1) return 'Pon exactamente una 🚪 meta.';
   if(n('P')&&n('P')!==2) return 'Los portales van de dos en dos (🟣 tiene '+n('P')+').';
   if(n('Q')&&n('Q')!==2) return 'Los portales van de dos en dos (🟠 tiene '+n('Q')+').';
-  if(n('T')&&!n('-')) return 'Las escotillas necesitan un piso debajo: añade una fila ➖.';
+  if(n('T')&&!n('-')) return 'Las escotillas necesitan un piso debajo: sube «Pisos» a 2.';
   return null;
 }
 function edPaint(x,y,tap){
   const k=ED.cells[y][x], t=ED_TOOLS.find(t=>t.c===ED.tool);
-  if(ED.tool==='-'){ if(!tap) return; const isSep=ED.cells[y].every(c=>c.c==='-'); ED.cells[y]=ED.cells[y].map(()=>edCell(isSep?'.':'-')); edSave(); edDraw(); return; }
-  if(k.c==='-') ED.cells[y]=ED.cells[y].map(()=>edCell('.'));
+  if(k.c==='-'||!t) return;
   const c=ED.cells[y][x];
   if(c.c===ED.tool&&t.dir){ if(!tap) return;
     const same=(!t.grp||c.g===ED.grp)&&(!t.rot||c.rot===ED.rot);
@@ -1196,7 +1197,7 @@ function edPaint(x,y,tap){
   edSave(); edDraw();
 }
 function edDraw(){
-  $('edW').textContent=ED.w; $('edH').textContent=ED.h;
+  $('edW').textContent=ED.w; $('edH').textContent=ED.h; $('edP').textContent=1+ED.cells.filter(r=>r.every(c=>c.c==='-')).length;
   const g=$('edGrid'), avail=Math.min(520,(g.parentElement.clientWidth||340)-6);
   const sz=Math.max(26,Math.min(48,Math.floor((avail-ED.w*2)/ED.w)));
   g.style.gridTemplateColumns=`repeat(${ED.w},${sz}px)`; g.style.width='max-content';
@@ -1235,7 +1236,20 @@ $('edGrid').addEventListener('pointermove',e=>{ if(!edDown||edDown.id!==e.pointe
   const k=c.dataset.x+','+c.dataset.y; if(k===edDown.last) return; edDown.last=k;
   const t=ED_TOOLS.find(t=>t.c===ED.tool); if(t.dir||'SE-PQ'.includes(ED.tool)) return; edPaint(+c.dataset.x,+c.dataset.y,false); });
 window.addEventListener('pointerup',()=>{edDown=null;});
+let edFloorWarn=0;
+function edFloors(dir){
+  const seps=[]; ED.cells.forEach((r,y)=>{ if(r.every(c=>c.c==='-')) seps.push(y); });
+  if(dir>0){ const top=seps.length?seps[0]:ED.h, rows=Math.max(2,top);
+    if(seps.length>=2||ED.h+1+rows>26){ edMsg('Máximo 3 pisos.'); return; }
+    ED.cells.push(ED.cells[0].map(()=>edCell('-'))); for(let i=0;i<rows;i++) ED.cells.push(edBlank(ED.w,1)[0]);
+    ED.h=ED.cells.length; edSave(); edDraw(); edMsg('Piso nuevo añadido abajo. Pon 🕳️ escotillas arriba para bajar a él.'); return; }
+  if(!seps.length){ edMsg('Solo hay un piso.'); return; }
+  const cut=seps[seps.length-1], lost=ED.cells.slice(cut+1).some(r=>r.some(c=>c.c!=='.'));
+  if(lost&&Date.now()-edFloorWarn>4000){ edFloorWarn=Date.now(); edMsg('El piso de abajo tiene piezas. Pulsa − otra vez para borrarlo.'); return; }
+  edFloorWarn=0; ED.cells=ED.cells.slice(0,cut); ED.h=ED.cells.length; edSave(); edDraw(); edMsg('Piso de abajo quitado.');
+}
 document.querySelectorAll('.edSize [data-s]').forEach(b=>b.onclick=()=>{ const s=b.dataset.s;
+  if(s==='p+'||s==='p-') return edFloors(s==='p+'?1:-1);
   edResize(ED.w+(s==='w+'?1:s==='w-'?-1:0),ED.h+(s==='h+'?1:s==='h-'?-1:0)); });
 $('edName').oninput=e=>{ED.name=e.target.value;edSave();};
 $('edTip').oninput=e=>{ED.tip=e.target.value;edSave();};
