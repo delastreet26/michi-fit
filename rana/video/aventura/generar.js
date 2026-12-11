@@ -17,11 +17,11 @@ const CAN = MAPT.canciones, TOTAL = MAPT.duracion;
 const MP3 = path.join(RAIZ, 'musica', 'salida', 'aventura', 'la-gran-aventura.mp3');
 const CAP = { 1: ['CHAPTER I', 'A QUIET POND'], 4: ['CHAPTER II', 'THE ROAD'], 9: ['CHAPTER III', 'A STRANGER'], 12: ['CHAPTER IV', 'THE VILLAGE'], 16: ['CHAPTER V', 'INTO THE DARK'], 21: ['CHAPTER VI', 'SET SAIL'] };
 const MAPA_DUR = 8;
-require('./aguas'); const CAMPO = require('./campo'), POSADA = require('./posada');
+require('./aguas'); require('./escenas2'); const CAMPO = require('./campo'), POSADA = require('./posada');
 // quién duerme en cada momento (ciclos lentos: se duermen, a ratos se despiertan de golpe)
 const CICLO = { pip: [.071, .043, 1.0, -.2], bruno: [.05, .083, 2.3, .7], luna: [.062, .037, 4.1, .1], mochi: [.044, .09, 5.5, .3] };
 const dormido = (q, t, prog) => { const [a, b, p, bias] = CICLO[q]; return Math.sin(t * a * 6.283 + p) + .6 * Math.sin(t * b * 6.283 + p * 2.3) + bias + (prog - .3) * 1.6 > 0; };
-const ESC_DE = { 1: 'luciernagas', 2: 'sakura', 3: 'lluvia', 4: 'pradera', 5: 'estanque', 6: 'sakura', 7: 'montana', 8: 'bosqueCampo', 9: 'ruinas', 10: 'pradera', 11: 'bosqueCampo', 12: 'pueblo', 13: 'estanque', 14: 'posada', 15: 'farolillos', 16: 'bosque', 17: 'neon', 18: 'cueva', 19: 'volcan', 20: 'sakura', 21: 'mar', 22: 'mar', 23: 'marAtardecer', 24: 'marNoche' };
+const ESC_DE = { 1: 'luciernagas', 2: 'sakura', 3: 'lluvia', 4: 'pradera', 5: 'estanque', 6: 'sakura', 7: 'montana', 8: 'bosqueCampo', 9: 'ruinas', 10: 'pradera', 11: 'bosqueCampo', 12: 'plazaNoche', 13: 'plazaNoche', 14: 'posada', 15: 'farolillos', 16: 'bosqueOscuro', 17: 'neon', 18: 'cueva', 19: 'volcan', 20: 'sakura', 21: 'mar', 22: 'mar', 23: 'marAtardecer', 24: 'marNoche' };
 CAN.forEach(c => { c.escena = ESC_DE[c.n]; });
 
 // ── frases por canción (quién, texto) ───────────────────────────────────────────────
@@ -110,6 +110,8 @@ function fotograma(t) {
   const duermen = { bruno: prog > .3, luna: prog > .5, mochi: prog > .68, pip: prog > (n === 8 ? .55 : .82) };
   const posada0 = (est.mezcla && est.mezcla.f > .5 ? est.mezcla.escena : est.escena) === 'posada';
   if (posada0) { for (const q of ['pip', 'bruno', 'luna', 'mochi']) duermen[q] = dormido(q, t, prog); est.captura = null; est.basura = []; est.eventos = duermen.pip ? { sueno: 1.3 + (t * .7) % 2.5 } : {}; }
+  const esc0 = est.mezcla && est.mezcla.f > .5 ? est.mezcla.escena : est.escena, tierra2 = esc0 === 'bosqueOscuro' || esc0 === 'plazaNoche';
+  if (tierra2) { est.captura = null; est.basura = []; est.eventos = {}; }
   if (campo0) { est.captura = null; est.basura = []; est.eventos = duermen.pip ? { sueno: 1.3 + (t * .7) % 2.5 } : {}; }
   R.dibujar(L, est, t);
   const esc = est.mezcla && est.mezcla.f > .5 ? est.mezcla.escena : est.escena, noche = NOCHE.has(esc);
@@ -134,9 +136,9 @@ function fotograma(t) {
   const MARN = n >= 21, tm = t;
   const poseMar = (q) => { if (duermen_mar(q)) return 'sleep'; const sh = (tm % 40) / 16, or = ((tm + 17) % 53) / 18, fo = ((tm + 5) % 31) / 9; if (q === 'mochi' && sh > .1 && sh < .85) return 'attack'; if (q === 'luna' && or > .1 && or < .6) return 'cheer'; if (q === 'bruno' && fo > .3 && fo < .7) return 'cheer'; if (q === 'bruno' && (tm + 8) % 26 < 6) return 'eat'; if (q === 'mochi' && (tm + 3) % 37 < 3) return 'cheer'; if (q === 'luna' && (tm + 11) % 29 < 2.5) return 'cheer'; return 'idle'; };
   const duermen_mar = (q) => n === 24 && prog > .7 && q === 'bruno';
-  const sitio = campo0 ? { mochi: 122, luna: 140, bruno: 160 } : { mochi: n >= 10 ? 9 : 24, luna: 25, bruno: n >= 21 ? 38 : 43 };
+  const sitio = tierra2 ? (esc0 === 'plazaNoche' ? { mochi: 6, luna: 24, bruno: 100 } : { mochi: 112, luna: 130, bruno: 152 }) : campo0 ? { mochi: 122, luna: 140, bruno: 160 } : { mochi: n >= 10 ? 9 : 24, luna: 25, bruno: n >= 21 ? 38 : 43 };
   const pres = { mochi: n >= 9, luna: n >= 10, bruno: n >= 10 };
-  for (const q of ['mochi', 'luna', 'bruno']) if (pres[q] && !posada0) compa(L, PJ[q], sitio[q], campo0 ? 95 : 70, { t: t + (q === 'luna' ? 1 : 0), flip: campo0 ? 1 : 0, pose: campo0 ? (duermen[q] ? 'sleep' : 'idle') : MARN ? poseMar(q) : (po[q] || (noche && q === 'bruno' ? 'sleep' : 'idle')) });
+  for (const q of ['mochi', 'luna', 'bruno']) if (pres[q] && !posada0) compa(L, PJ[q], sitio[q], tierra2 ? (esc0 === 'plazaNoche' ? 94 : 98) : campo0 ? 95 : 70, { t: t + (q === 'luna' ? 1 : 0), flip: campo0 ? 1 : 0, pose: tierra2 ? (po[q] || 'idle') : campo0 ? (duermen[q] ? 'sleep' : 'idle') : MARN ? poseMar(q) : (po[q] || (noche && q === 'bruno' ? 'sleep' : 'idle')) });
   if (campo0) {
     const fase = { pip: .1, bruno: .35, luna: .6, mochi: .8 }, nariz = { pip: [76, 78], bruno: [sitio.bruno - 9, 80], luna: [sitio.luna - 8, 86], mochi: [sitio.mochi - 7, 87] };
     for (const q of ['pip', 'bruno', 'luna', 'mochi']) if ((q === 'pip' || pres[q]) && duermen[q]) CAMPO.burbuja(L, nariz[q][0], nariz[q][1], t, fase[q]);
