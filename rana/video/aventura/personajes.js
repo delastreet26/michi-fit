@@ -4,7 +4,8 @@
 const { Spr, azar } = require('./arte');
 
 const mk = () => new Spr(112, 120, 56, 108);
-const sombraSuelo = (L, x, y, w) => { for (let k = 0; k < 3; k++) L.elipse(x, y - 1, w * (1 - k * .18), 3 - k * .6, '#0a0618', .09); };
+const ajustes = { sombra: true };
+const sombraSuelo = (L, x, y, w) => { if (!ajustes.sombra) return; for (let k = 0; k < 3; k++) L.elipse(x, y - 1, w * (1 - k * .18), 3 - k * .6, '#0a0618', .09); };
 
 // o: { pose, flip, t, mochila, sombrero, caña, linea:[dx,dy], tinte, mira }
 function pip(L, x, y, o = {}) {
@@ -217,4 +218,4 @@ function emote(L, x, y, tipo, t) {
   else if (tipo === 'brillo') { const k = Math.floor(t * 6) % 2; P(0, -14, 2, 12, '#fff6a0', k ? 1 : .55); P(-5, -9, 12, 2, '#fff6a0', k ? .55 : 1); P(-2, -12, 6, 1, '#ffffff'); }
 }
 
-module.exports = { pip, mochi, bruno, luna, slime, murcielago, jefe, pato, gallo, caracol, mariposa, botella, pez, bota, emote, sombraSuelo, mk };
+module.exports = { ajustes, pip, mochi, bruno, luna, slime, murcielago, jefe, pato, gallo, caracol, mariposa, botella, pez, bota, emote, sombraSuelo, mk };
