@@ -204,6 +204,7 @@ textarea.share{width:100%;box-sizing:border-box;height:150px;font:13px/1.35 ui-m
       <button type="button" class="gold" id="edBankSave">💾 Guardar en el banco</button>
       <button type="button" id="edBank">🏦 Banco de niveles</button>
       <button type="button" id="edLoad">📥 Abrir…</button>
+      <button type="button" id="edDup">🧬 Hacer variante</button>
       <button type="button" id="edCopy">📋 Copiar texto</button>
     </div>
   </div>
@@ -1265,6 +1266,7 @@ $('edSolve').onclick=()=>{ const err=edCheck(); if(err){edMsg(err,'bad');return;
     edMsg((r.sols===1?'¡Tiene una única solución!':'Tiene '+(r.sols>=1000?'más de mil':r.sols)+' soluciones.')+' La más corta: '+r.path.length+' pasos.','ok');
     ED.lastPath=r.path; ED.solve={key:edKey(edToDef()),sols:r.sols,steps:r.path.length}; edSave(); },30); };
 
+$('edDup').onclick=()=>{ ED.bankId=null; ED.name=(ED.name||'Nivel').replace(/ \(variante( \d+)?\)$/,'')+' (variante)'; $('edName').value=ED.name; edSave(); edMsg('Copia lista: al guardar se creará un nivel nuevo en el banco y el original no se toca. Cámbiale el nombre si quieres.'); };
 $('edCopy').onclick=()=>{ const err=edCheck(); const txt=JSON.stringify(edToDef());
   const done=()=>toast(err?'Copiado (ojo: '+err+')':'Nivel copiado. ¡Pégamelo en el chat!');
   const fb=()=>modal(`<h2>Copia este texto</h2><textarea class="share" readonly>${txt.replace(/</g,'&lt;')}</textarea>
