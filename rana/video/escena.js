@@ -525,7 +525,7 @@
     L.P(3, y, w, 12, fondo, .62); L.P(3, y + 11, w, 1, escena === 'neon' ? '#ff4fa3' : '#e6c27a', .8);
     texto(L, tit, 7, y + 2, '#fff6ea');
     // firma del canal, discreta, abajo a la derecha
-    { const f = 'RIBBIT RADIO', wf = anchoTexto(f); texto(L, f, W - wf - 4, H - 10, '#fff6ea', null, .38); }
+    { const f = CFG.firma, wf = anchoTexto(f); texto(L, f, W - wf - 4, H - 10, '#fff6ea', null, .38); }
     // contador de peces: sube cuando el pez cae en el cubo
     const cap = est.captura, esPez = cap && PIEZAS[cap.tipo].pez;
     const peces = esPez && cap.t < 2.4 ? est.peces - 1 : est.peces;
@@ -571,6 +571,7 @@
     } else marcador(L, est, t, est.escena);
   }
 
-  const api = { Lienzo, dibujar, dibujarFondoYRana, W, H, ESCENAS: Object.keys(ESCENAS), texto, anchoTexto, PIEZAS, DUR, azar, cielo, montes, mezclaCol, BAYER, rgb };
+  const CFG = { firma: 'RIBBIT RADIO' };
+  const api = { CFG, Lienzo, dibujar, dibujarFondoYRana, W, H, ESCENAS: Object.keys(ESCENAS), texto, anchoTexto, PIEZAS, DUR, azar, cielo, montes, mezclaCol, BAYER, rgb };
   if (typeof module !== 'undefined') module.exports = api; else raiz.Rana = api;
 })(this);
