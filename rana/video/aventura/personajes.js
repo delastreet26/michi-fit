@@ -14,51 +14,50 @@ function pip(L, x, y, o = {}) {
   const resp = Math.sin(t * 2.2) * .8, agacha = sentada ? 6 : 0, estira = pose === 'shock' ? 3 : 0;
   sombraSuelo(L, x, y, 15);
   const S = mk(), VERDE = '#5fb84a', CREMA = '#b8e07a', PAJA = '#e6c27a';
-  const by = -15 + agacha + salto + resp * .4;                // centro del cuerpo
-  if (mochila) { S.elip(-15, by - 1, 7, 10, '#a8743e'); S.det(-17, by - 8, 2, 12, '#6a4228'); S.det(-12, by - 9, 7, 1, '#6a4228'); S.elip(-17, by - 2, 3, 3, '#c89458'); }
+  const by = -11 + agacha + salto + resp * .4;                // centro del cuerpo
+  if (mochila) { S.elip(-23, by - 1, 7, 10, '#a8743e'); S.det(-25, by - 8, 2, 12, '#6a4228'); S.det(-20, by - 9, 7, 1, '#6a4228'); S.elip(-25, by - 2, 3, 3, '#c89458'); }
   // patas
   const alza = camina ? Math.sin(t * 9) : 0;
-  S.elip(-9, -3 - Math.max(0, alza) * 4 + salto * .3, 6, 3.2, VERDE); S.elip(9, -3 - Math.max(0, -alza) * 4 + salto * .3, 6, 3.2, VERDE);
+  S.rect(-20, -4 - Math.round(Math.max(0, alza) * 4 + salto * .3), 14, 4, VERDE, { tono: 1 }); S.rect(6, -4 - Math.round(Math.max(0, -alza) * 4 + salto * .3), 14, 4, VERDE, { tono: 1 });
   // cuerpo y barriga
-  S.elip(0, by, 12.5, 11 + estira * .5, VERDE, { brillo: 1 }); S.elip(0, by + 2, 8, 8 + estira * .4, CREMA);
+  { const bh = 22 + estira; S.rect(-18, by - 11 - estira, 36, bh, VERDE); S.rect(-18, by - 11 - estira, 36, 3, VERDE, { tono: 3 }); S.rect(-18, by + 9, 36, 2, VERDE, { tono: 1 }); S.rect(-10, by - 7, 20, 16 + estira, CREMA); S.rect(-10, by - 7, 20, 2, CREMA, { tono: 3 }); S.rect(-10, by + 7 + estira, 20, 2, CREMA, { tono: 1 }); }
   // brazos
   const alt = pose === 'cheer' ? -12 : pose === 'fish' ? -5 : 0;
-  S.elip(-14, by + 1 + (pose === 'cheer' ? alt : 0), 3.4, 6.4, VERDE); S.elip(14, by + 1 + alt, 3.4, 6.4, VERDE);
+  S.rect(-23, by - 5 + (pose === 'cheer' ? alt : 0), 6, 14, VERDE, { tono: 1 }); S.rect(17, by - 5 + alt, 6, 14, VERDE, { tono: 1 });
   // cabeza ancha de rana y ojos saltones
-  const hy = by - 13 - estira;
-  S.elip(0, hy, 15, 9.5, VERDE, { brillo: 1 });
-  S.elip(-9, hy - 8, 5.6, 5.6, VERDE); S.elip(9, hy - 8, 5.6, 5.6, VERDE);
-  for (const ex of [-9, 9]) {
-    const ey = hy - 8;
-    S.elip(ex, ey, 4.1, 4.1, '#fbfbf4', { plano: 1 });
+  const hy = by - 17 - estira;
+  S.rect(-20, hy - 8, 40, 16, VERDE); S.rect(-20, hy - 8, 40, 2, VERDE, { tono: 3 }); S.rect(-20, hy + 6, 40, 2, VERDE, { tono: 1 });
+  S.rect(-16, hy - 16, 12, 8, VERDE); S.rect(4, hy - 16, 12, 8, VERDE); S.rect(-16, hy - 16, 12, 2, VERDE, { tono: 3 }); S.rect(4, hy - 16, 12, 2, VERDE, { tono: 3 });
+  for (const ex of [-10, 10]) {
+    const ey = hy - 12;
+    S.rect(ex - 4, ey - 3, 8, 6, '#f6f2f0', { tono: 2 });
     if (dormida) { S.det(ex - 4, ey - 1, 9, 3, '#3f9a38'); S.det(ex - 4, ey + 1, 9, 1, '#1d3a1a'); }
     else if (pose === 'cheer') { S.det(ex - 3, ey + 1, 2, 1, '#1d1a2e'); S.det(ex - 2, ey, 4, 1, '#1d1a2e'); S.det(ex + 1, ey + 1, 2, 1, '#1d1a2e'); }
     else if (pose === 'sad') { S.det(ex - 4, ey - 2, 9, 2, '#3f9a38'); S.det(ex - 1 + mira, ey, 3, 3, '#1d1a2e'); S.det(ex - 1, ey + 3, 1, 3, '#7fd0ff'); }
     else if ((t % 4.9) < .14) { S.det(ex - 4, ey + 1, 9, 2, '#1d1a2e'); }
     else if (pose === 'shock') { S.det(ex, ey, 2, 2, '#1d1a2e'); }
-    else { S.det(ex - 1 + mira, ey - 1, 3, 4, '#1d1a2e'); S.det(ex - 1 + mira, ey - 1, 1, 1, '#ffffff'); }
+    else { S.det(ex - 4, ey - 3, 8, 2, '#2f7a2e'); S.det(ex - 1 + mira, ey - 1, 3, 3, '#1d1a2e'); }
   }
   // boca, mofletes
-  const my = hy + 4;
+  const my = hy + 3;
   if (pose === 'shock') { S.det(-2, my, 5, 4, '#2a1a22'); S.det(-1, my + 2, 3, 2, '#d8507a'); }
   else if (pose === 'sad') { S.det(-4, my + 1, 9, 1, '#1d3a1a'); S.det(-5, my + 2, 1, 1, '#1d3a1a'); S.det(5, my + 2, 1, 1, '#1d3a1a'); }
   else if (pose === 'eat') { const c = Math.floor(t * 7) % 2; S.det(-4, my - 1, 9, 2 + c * 2, '#2a1a22'); S.det(-2, my + c, 5, 1, '#d8507a'); }
   else if (pose === 'cheer') { S.det(-5, my - 1, 11, 4, '#2a1a22'); S.det(-3, my + 2, 7, 1, '#d8507a'); }
-  else { S.det(-5, my, 11, 1, '#1d3a1a'); S.det(-6, my - 1, 1, 1, '#1d3a1a'); S.det(6, my - 1, 1, 1, '#1d3a1a'); S.det(-1, my - 3, 1, 1, '#2f7a2e'); S.det(1, my - 3, 1, 1, '#2f7a2e'); }
-  S.det(-12, hy + 2, 3, 2, '#ff8fa8', .8); S.det(10, hy + 2, 3, 2, '#ff8fa8', .8);
+  else { S.det(-8, my, 17, 1, '#1d3a1a'); S.det(-9, my - 1, 1, 1, '#1d3a1a'); S.det(9, my - 1, 1, 1, '#1d3a1a'); }
+  S.det(-17, hy, 4, 2, '#ff8f9c', .9); S.det(13, hy, 4, 2, '#ff8f9c', .9);
   // sombrero de paja
   if (sombrero) {
-    const ca = pose === 'sad' || dormida ? 2 : 0, sy = hy - 19 + ca;
-    S.elip(0, sy + 1, 22, 4, PAJA, { brillo: 1 }); S.tri(-12, sy, 12, sy, 0, sy - 11, PAJA);   // kasa cónica como la de la charca
-    S.det(-10, sy - 1, 21, 1, '#b08a4a');
-    for (let k = -18; k <= 18; k += 4) S.det(k, sy + 2, 1, 1, '#b08a4a');
+    const ca = pose === 'sad' || dormida ? 2 : 0, sy = hy - 21 + ca;
+    for (let k = 0; k < 6; k++) { const w = ((k * 2 + 1) * 2 + 4) * 2; S.rect(-w / 2, sy - 2 * (6 - k), w, 2, PAJA); }
+    S.rect(-28, sy, 56, 3, PAJA); S.rect(-28, sy, 56, 1, PAJA, { tono: 3 }); S.rect(-28, sy + 2, 56, 1, PAJA, { tono: 1 });
   }
   // caña
   if (caña) {
     if (pose === 'fish') {
-      const hx = 16, hyy = by - 3 + alt; S.lin(hx, hyy, hx + 28, hyy - 31, '#8a5a38', 2); S.det(hx + 3, hyy - 4, 3, 3, '#5a3820');
+      const hx = 22, hyy = by - 3 + alt; S.lin(hx, hyy, hx + 28, hyy - 31, '#8a5a38', 2); S.det(hx + 3, hyy - 4, 3, 3, '#5a3820');
       if (linea) { const tx = hx + 28, ty = hyy - 31; S.lin(tx, ty, linea[0], linea[1], '#f0f0e8', 1); }
-    } else if (!dormida) { const hx = 15, hyy = by - 2; S.lin(hx, hyy, hx + 7, hyy - 36, '#8a5a38', 2); S.det(hx, hyy - 3, 3, 3, '#5a3820'); }
+    } else if (!dormida) { const hx = 22, hyy = by - 2; S.lin(hx, hyy, hx + 7, hyy - 36, '#8a5a38', 2); S.det(hx, hyy - 3, 3, 3, '#5a3820'); }
   }
   S.dibujar(L, x, y, { flip, tinte: o.tinte, alfa: o.alfa });
 }
