@@ -1199,11 +1199,16 @@ function edPaint(x,y,tap){
 function edDraw(){
   $('edW').textContent=ED.w; $('edH').textContent=ED.h; $('edP').textContent=1+ED.cells.filter(r=>r.every(c=>c.c==='-')).length;
   const g=$('edGrid'), avail=Math.min(520,(g.parentElement.clientWidth||340)-6);
-  const sz=Math.max(26,Math.min(48,Math.floor((avail-ED.w*2)/ED.w)));
+  // fit the whole level on screen: the grid captures touch to paint, so a grid
+  // taller than the screen would leave no place to scroll from
+  const sepRow=ED.cells.map(r=>r.every(c=>c.c==='-')), nSep=sepRow.filter(Boolean).length, nRow=ED.h-nSep;
+  const availH=Math.max(200,(Math.min(window.innerHeight||700,$('editScreen').clientHeight||9999))-250-nSep*12);
+  const sz=Math.max(18,Math.min(48,Math.floor((avail-ED.w*2)/ED.w),Math.floor((availH-nRow*2)/nRow)));
   g.style.gridTemplateColumns=`repeat(${ED.w},${sz}px)`; g.style.width='max-content';
+  g.style.gridTemplateRows=sepRow.map(v=>v?'10px':sz+'px').join(' ');
   g.innerHTML='';
   for(let y=0;y<ED.h;y++)for(let x=0;x<ED.w;x++){ const k=ED.cells[y][x], t=ED_TOOLS.find(t=>t.c===k.c)||ED_TOOLS[0];
-    const d=document.createElement('div'); d.className='edCell'+(k.c==='-'?' sep':''); d.style.width=d.style.height=sz+'px';
+    const d=document.createElement('div'); d.className='edCell'+(k.c==='-'?' sep':''); d.style.width=sz+'px'; d.style.height=(k.c==='-'?10:sz)+'px';
     d.style.fontSize=Math.round(sz*.5)+'px'; d.dataset.x=x; d.dataset.y=y;
     d.style.background=k.c==='-'?'':(ED_BG[k.c]||'#d9c3a0');
     if(k.c==='A'){ d.textContent=ARW[k.d]; d.style.fontWeight='700'; d.style.color='#a84a2e'; }
@@ -1389,7 +1394,7 @@ function layout(){
   scale=s>=2?Math.floor(s):s;
   bx=Math.round((cv.width-off.width*scale)/2); by=Math.round((cv.height-off.height*scale)/2);
 }
-window.addEventListener('resize',()=>{layout(); if(!$('mapScreen').hidden) drawPath();});
+window.addEventListener('resize',()=>{layout(); if(!$('mapScreen').hidden) drawPath(); if(!$('editScreen').hidden) edDraw();});
 const ease=u=>u<0?0:u>1?1:1-Math.pow(1-u,3);
 function frame(t){
   const dt=lastT?Math.min(.1,(t-lastT)/1000):0; lastT=t;
