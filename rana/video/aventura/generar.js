@@ -7,7 +7,7 @@
 'use strict';
 const fs = require('fs'), path = require('path');
 const { spawn, execFileSync } = require('child_process');
-const R = require('../escena'), PJ = require('./personajes'), A = require('./arte'), UI = require('./ui'), MAPA = require('./mapa');
+const R = require('../escena'), PJ = require('./companeros'), A = require('./arte'), UI = require('./ui'), MAPA = require('./mapa');
 const { texto, anchoTexto } = R;
 R.CFG.firma = "PIP'S ADVENTURE";
 const W = R.W, H = R.H, FPS = 15;
@@ -82,14 +82,7 @@ function estado(t) {
 
 // ── elementos de la aventura ─────────────────────────────────────────────────────────
 const T = new A.Lienzo();
-function compa(L, fn, x, y, o = {}) {
-  T.px.fill(0); PJ.ajustes.sombra = false; fn(T, 192, 150, o); PJ.ajustes.sombra = true;
-  for (let j = -34; j < 4; j++) for (let i = -30; i < 30; i++) {
-    const sx = 192 + i * 2, sy = 150 + j * 2; let r = 0, g = 0, b = 0, n = 0;
-    for (const [dx, dy] of [[0, 0], [1, 0], [0, 1], [1, 1]]) { const k = ((sy + dy) * A.W + sx + dx) * 4; if (T.px[k + 3] > 128) { r += T.px[k]; g += T.px[k + 1]; b += T.px[k + 2]; n++; } }
-    if (n >= 2) L.P(x + (o.flip ? -i : i), y + j, 1, 1, '#' + [r / n, g / n, b / n].map(v => Math.round(v).toString(16).padStart(2, '0')).join(''));
-  }
-}
+function compa(L, fn, x, y, o = {}) { fn(L, x, y, o); }
 function globo(L, ax, ay, s, tl, dur) {
   const n = Math.min(s.length, Math.floor(tl * 22)), w = anchoTexto(s) + 8, h = 13, a = Math.min(1, tl / .25, (dur - tl) / .3);
   const x = Math.round(Math.max(3, Math.min(W - w - 3, ax - w / 2))), y = Math.round(ay - h - 5);
@@ -122,11 +115,11 @@ function fotograma(t) {
   // la botella flota hacia Pip en la canción 1
   if (n === 1) { const f = (tl - d * .35) / (d * .12); if (f > 0 && f < 1.4) botella(L, 190 - f * 120, 88, t); }
   // compañeros en el muelle
-  const sitio = campo0 ? { mochi: 128, luna: 142, bruno: 157 } : { mochi: n >= 10 ? 6 : 24, luna: 21, bruno: n >= 21 ? 34 : 40 };
+  const sitio = campo0 ? { mochi: 122, luna: 140, bruno: 160 } : { mochi: n >= 10 ? 9 : 24, luna: 25, bruno: n >= 21 ? 38 : 43 };
   const pres = { mochi: n >= 9, luna: n >= 10, bruno: n >= 10 };
-  for (const q of ['mochi', 'luna', 'bruno']) if (pres[q]) compa(L, PJ[q], sitio[q], campo0 ? 95 : 71, { t: t + (q === 'luna' ? 1 : 0), flip: campo0 ? 1 : 0, pose: campo0 ? (duermen[q] ? 'sleep' : 'idle') : (po[q] || (noche && q === 'bruno' ? 'sleep' : 'idle')) });
+  for (const q of ['mochi', 'luna', 'bruno']) if (pres[q]) compa(L, PJ[q], sitio[q], campo0 ? 95 : 70, { t: t + (q === 'luna' ? 1 : 0), flip: campo0 ? 1 : 0, pose: campo0 ? (duermen[q] ? 'sleep' : 'idle') : (po[q] || (noche && q === 'bruno' ? 'sleep' : 'idle')) });
   if (campo0) {
-    const fase = { pip: .1, bruno: .35, luna: .6, mochi: .8 }, nariz = { pip: [76, 78], bruno: [sitio.bruno - 9, 82], luna: [sitio.luna - 7, 84], mochi: [sitio.mochi - 6, 85] };
+    const fase = { pip: .1, bruno: .35, luna: .6, mochi: .8 }, nariz = { pip: [76, 78], bruno: [sitio.bruno - 9, 80], luna: [sitio.luna - 8, 86], mochi: [sitio.mochi - 7, 87] };
     for (const q of ['pip', 'bruno', 'luna', 'mochi']) if ((q === 'pip' || pres[q]) && duermen[q]) CAMPO.burbuja(L, nariz[q][0], nariz[q][1], t, fase[q]);
     CAMPO.luzFuego(L, t);
   }
