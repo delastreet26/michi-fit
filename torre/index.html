@@ -619,10 +619,9 @@ function drawIceFloor(x,y,t,i){
 }
 // yellow-black bumper on ice that touches the edge of the room: you stop here instead of falling
 function drawRails(x,y,i){
-  // a rail marks every side where a slide stops on flat ground: the board edge, fire, water or a closed hatch
+  // a rail marks the board edge, where a slide stops; doors, fire and water are visible on their own
   const gx=i%L.W, gy=(i/L.W)|0, st=k=>(k>>1)%2?'#2b2233':'#ffd75e';
-  const stop=(X,Y)=>{ if(X<0||Y<0||X>=L.W||Y>=L.H||(L.sep&&L.sep.has(Y))) return true; const j=Y*L.W+X, t=S.type[j];
-    return t===T.FIRE||t===T.WATER||(t===T.EXIT&&remaining(S)>0); };
+  const stop=(X,Y)=>X<0||Y<0||X>=L.W||Y>=L.H||!!(L.sep&&L.sep.has(Y));
   if(stop(gx-1,gy)) for(let k=0;k<16;k++) P(x-2,y+k,2,1,st(k));
   if(stop(gx+1,gy)) for(let k=0;k<16;k++) P(x+16,y+k,2,1,st(k));
   if(stop(gx,gy-1)) for(let k=0;k<16;k++) P(x+k,y-2,1,2,st(k));
