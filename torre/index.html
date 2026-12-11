@@ -323,7 +323,7 @@ function settle(L,n,ev){
     let changed=false;
     for(const w of winds(L,n)){
       for(const i of w.cells) if(n.type[i]===T.FIRE){n.type[i]=T.FLOOR;ev.push({k:'gust',i});changed=true;}
-      if(w.block>=0){ const at=n.ice[w.block]; if(slideIce(L,n,w.block,DIRS[w.d][0],DIRS[w.d][1],ev)){ ev[ev.length-1].wind=true; changed=true; } }
+      if(w.block>=0){ const at=n.ice[w.block]; if(slideIce(L,n,w.block,DIRS[w.d][0],DIRS[w.d][1],ev)){ for(let q=ev.length-1;q>=0;q--) if(ev[q].k==='slide'||ev[q].k==='melt'||ev[q].k==='sink'){ev[q].wind=true;break;} changed=true; } }
     }
     if(!changed) break;
   }
@@ -456,7 +456,9 @@ function slideIce(L,n,k,dx,dy,ev){
   if(end==='melt'){n.ice[k]=-1;n.type[c]=T.FLOOR;ev.push({k:'melt',ice:k,from,to:c,via:vv});}
   else if(end==='sink'){n.ice[k]=-1;n.type[c]=T.FLOOR;n.r[c]=1;ev.push({k:'sink',ice:k,from,to:c,via:vv});}
   else if(end==='lost'){n.ice[k]=-1;ev.push({k:'melt',ice:k,from,to:c,via:vv,lost:true});}
-  else{n.ice[k]=c;ev.push({k:'slide',ice:k,from,to:c,via:vv});}
+  else{n.ice[k]=c;ev.push({k:'slide',ice:k,from,to:c,via:vv});
+    // a block that comes to rest on the switch presses it
+    if(n.type[c]===T.SWITCH&&!n.sw){ n.sw=true; for(let j=0;j<n.type.length;j++) if(n.type[j]===T.GATE){n.type[j]=T.FLOOR;ev.push({k:'gate',i:j});} ev.push({k:'switch',i:c,ice:true}); } }
   return true;
 }
 function hasMove(L,s){for(let d=0;d<4;d++) if(tryMove(L,s,d)) return true; return false;}
