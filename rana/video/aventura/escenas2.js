@@ -53,12 +53,19 @@ function bosque(L, t) {
 // Plaza del pueblo de noche: casas con ventanas encendidas, farolillos, fuente que salpica y adoquines
 function plaza(L, t) {
   cielo(L, ['#0a1030', '#182450', '#3a3a78'], 50);
-  const rs = azar(8); for (let k = 0; k < 50; k++) { const x = rs() * W, y = rs() * 28, b = .5 + .5 * Math.sin(t * .9 + k * 2); if (b > .2) L.P(x, y, 1, 1, '#f0f4ff', .3 + b * .6); }
+  const rs = azar(8); for (let k = 0; k < 90; k++) { const x = rs() * W, y = rs() * 40, b = .5 + .5 * Math.sin(t * (.9 + (k % 5) * .3) + k * 2); if (b > .15) { L.P(x, y, 1, 1, k % 7 === 0 ? '#ffe8b0' : '#f0f4ff', .3 + b * .6); if (k % 8 === 0 && b > .7) { L.P(x - 1, y, 3, 1, '#ffffff', .35); L.P(x, y - 1, 1, 3, '#ffffff', .35); } } }
   L.disco(24, 18, 6, '#f6f0d8'); L.disco(27, 16, 5, '#182450'); L.disco(24, 18, 11, '#f6f0d8', .06);
+  // fuegos artificiales: una salva cada 9 s en sitios y colores distintos
+  for (let k = 0; k < 3; k++) { const per = 9, ph = (t + k * 3.1) % per, n = Math.floor((t + k * 3.1) / per), r0 = azar(n * 13 + k * 5 + 1), cx = 30 + r0() * 130, cy = 14 + r0() * 22, col = ['#ff6a8a', '#ffd84a', '#6ae0ff', '#a8ff7a', '#d89aff'][Math.floor(r0() * 5)];
+    if (ph < 1.1) { const y = 62 - (62 - cy) * (ph / 1.1); L.P(cx, y, 1, 2, '#fff0c0'); L.P(cx, y + 2, 1, 3, '#ffb060', .5); }
+    else if (ph < 4.2) { const f = (ph - 1.1) / 3.1, m = 20; if (f < .15) L.disco(cx, cy, 14, '#ffffff', .25 * (1 - f / .15));
+      for (let q = 0; q < m; q++) { const an = q / m * Math.PI * 2, d = 20 * (1 - Math.pow(1 - f, 2)), px = cx + Math.cos(an) * d, py = cy + Math.sin(an) * d + f * f * 10, al = 1 - f;
+        L.P(px, py, 2, 2, col, Math.min(1, al * 1.4)); if (f < .7) L.P(cx + Math.cos(an) * d * .8, cy + Math.sin(an) * d * .8 + f * f * 8, 1, 1, '#ffffff', al * .7); }
+      L.disco(cx, cy, 28, col, .05 * (1 - f)); } }
   const r = azar(11); let x = 0;
   while (x < W) { const w = 20 + Math.floor(r() * 12), h = 20 + Math.floor(r() * 16), y = 66 - h, tin = r() < .5 ? '#d8c0a0' : '#c8a888';
     L.P(x, y, w, h, '#3a3050'); L.P(x + 1, y, w - 2, h, tin, .55); tri(L, x + w / 2, y - 9, w / 2 + 2, 9, r() < .5 ? '#7a3a4a' : '#3a4a7a');
-    for (let wy = y + 4; wy < 62; wy += 8) for (let wx = x + 4; wx < x + w - 4; wx += 8) { const luz = Math.sin(t * .2 + wx * 5 + wy * 3) > -.7; L.P(wx, wy, 4, 4, luz ? '#ffd06a' : '#4a4468'); if (luz) L.disco(wx + 2, wy + 2, 5, '#ffc060', .05); }
+    for (let wy = y + 4; wy < 62; wy += 8) for (let wx = x + 4; wx < x + w - 4; wx += 8) { const off = 20 + Math.abs(Math.sin(wx * 12.9 + wy * 7.7 + x)) * 135, p = t % 180, luz = p < off || p >= 165, tit = luz && Math.sin(t * 7 + wx * 3 + wy) > .93; L.P(wx, wy, 4, 4, luz ? (tit ? '#ffe8a0' : '#ffd06a') : '#4a4468'); if (luz) L.disco(wx + 2, wy + 2, 5, '#ffc060', tit ? .09 : .05); }
     L.P(x + w - 5, y - 13, 3, 6, '#4a3a4a'); L.P(x + w - 5, y - 15 - (t * 4 % 8), 2, 2, '#ffffff', .2);
     x += w + 1 + Math.floor(r() * 2); }
   // suelo de adoquines
@@ -66,7 +73,7 @@ function plaza(L, t) {
   L.P(0, 66, W, 1, '#2a2438');
   // guirnalda de farolillos
   L.linea(0, 20, 96, 28, '#2a2a3a'); L.linea(96, 28, 192, 18, '#2a2a3a');
-  for (let k = 0; k < 9; k++) { const fx = 8 + k * 22, fy = (k < 5 ? 20 + k * 2 : 28 - (k - 4) * 2.4) + 1, c = ['#e8503a', '#f0b030', '#6ac0e8'][k % 3]; L.P(fx - 3, fy + 1, 7, 6, c); L.P(fx - 2, fy + 2, 5, 4, '#fff0c8', .7); L.disco(fx, fy + 4, 7, '#ffc070', .08 + .03 * Math.sin(t * 3 + k)); }
+  for (let k = 0; k < 9; k++) { const fx = 8 + k * 22, fy = (k < 5 ? 20 + k * 2 : 28 - (k - 4) * 2.4) + 1, c = ['#e8503a', '#f0b030', '#6ac0e8'][k % 3]; L.P(fx - 3, fy + 1, 7, 6, c); L.P(fx - 2, fy + 2, 5, 4, '#fff0c8', .7); L.disco(fx, fy + 4, 7, '#ffc070', .08 + .05 * Math.sin(t * 5 + k * 2.1) * Math.sin(t * 1.7 + k)); }
   // fuente
   const fx = 148, fy = 88;
   L.P(fx - 22, fy - 2, 44, 8, '#6a6478'); L.P(fx - 22, fy - 2, 44, 2, '#9a94ac'); L.P(fx - 20, fy, 40, 3, '#5aa0d0'); L.P(fx - 20, fy, 40, 1, '#9ad0f0');
