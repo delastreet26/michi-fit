@@ -306,7 +306,17 @@ const LEVELS = [
 {"name": "Rayo por el portal", "tip": "El rayo cruza el portal. Su palanca está en la otra sala.", "map": ["S=====", "=X====", "Z=.=P=", "XXXXXX", "===K==", "=P==.=", "E====="], "em": ["R0"], "par": 45},
 {"name": "Cerradura en la pista", "tip": "Antes de abrir el candado, aprovéchalo como pared.", "map": ["S=====", "CX.===", "===L==", "===X==", "======", "E====="], "par": 45},
 {"name": "Transbordador de aire", "tip": "El viento cruza el río aunque tú no puedas. Apunta bien antes de subirte.", "map": ["S===.=", ".X==V=", "=.====", "===X==", "~~~~~~", "E====="], "fan": ["D2*"], "par": 50},
-{"name": "Tres bloques", "tip": "Una pared, un puente y un cubo de agua. Decide cuál es cuál.", "map": ["S======", "=XoI==I", "===X===", "~~~~~~~", "=====I=", "==X==F=", "EG====="], "par": 55}
+{"name": "Tres bloques", "tip": "Una pared, un puente y un cubo de agua. Decide cuál es cuál.", "map": ["S======", "=XoI==I", "===X===", "~~~~~~~", "=====I=", "==X==F=", "EG====="], "par": 55},
+{"name": "Sobre ruedas", "tip": "Este ventilador tiene ruedas. Empújalo hasta que sople donde hace falta.", "map": ["S...", ".V..", "...F", "...E"], "fan": ["D2w"], "par": 35},
+{"name": "Hélice de tope", "tip": "En la pista, el ventilador también resbala. Y donde se pare, te frena a ti.", "map": ["S==V==", "=X====", "======", "==IX==", "~~~~~~", "=.===E"], "fan": ["L2w"], "par": 35},
+{"name": "Puente de viento", "tip": "Coloca el ventilador para que su aire te lleve al otro lado.", "map": [".S..#.", "..V.#.", "....#.", "....#E"], "fan": ["R2w"], "par": 40},
+{"name": "Ventilador patinador", "tip": "Primero te sirve de pared. Luego, déjalo resbalar hasta el fuego.", "map": ["S.====", "=X.===", "======", "===X==", "===V==", "E====F"], "fan": ["D2w"], "par": 40},
+{"name": "Escudo con ruedas", "tip": "Un ventilador corta el aire de otro. Pon uno delante del que no te deja pasar.", "map": ["VS...", ".V...", "....#", ".....", "....E"], "fan": ["D2", "U2w"], "par": 45},
+{"name": "Dos con ruedas", "tip": "Dos fuegos, dos ventiladores. Cada uno a su sitio.", "map": ["S....", ".V...", "..V..", "F...F", "....E"], "fan": ["D2w", "D2w"], "par": 45},
+{"name": "Doble empujón", "tip": "Un empujón no basta. Piensa dónde quieres que acabe.", "map": ["S....", ".V...", "..#.F", ".....", "....E"], "fan": ["D2w"], "par": 45},
+{"name": "Escudo contra el rayo", "tip": "El rayo no atraviesa los ventiladores. Aunque tengan ruedas.", "map": ["Z....", "..V..", "S....", ".....", "....E"], "em": ["D2"], "fan": ["U2w"], "par": 50},
+{"name": "Uno gira, otro rueda", "tip": "El de la esquina amarilla se gira. El de las ruedas se empuja. Necesitas los dos.", "map": ["V....", ".S.V.", "....F", ".....", "....E"], "fan": ["R2*", "D2w"], "par": 55},
+{"name": "Interruptor del viento", "tip": "El ventilador solo sopla con la palanca en su lado. Tú decides dónde y cuándo.", "map": ["S..K.", ".....", ".V...", "....F", "....E"], "fan": ["D1w"], "par": 60}
 ];
 // LOGIC CORE
 const DIRS=[[0,-1],[1,0],[0,1],[-1,0]];
@@ -351,17 +361,22 @@ function parseLevel(def){
   const ems=em.map((i,k)=>{const c=(def.em||[])[k]||'R2';return {i,d:'URDL'.indexOf(c[0]),g:+c[1]};});
   // fans: def.fan lists "<dir><group>" for each V in reading order (group 0/1 = lever side, 2 = always, B = only while a beam hits it)
   // a third char '*' makes the fan turnable: walking into it turns it 90° clockwise (its heading lives in r[i])
-  const fans=fn.map((i,k)=>{const c=(def.fan||[])[k]||'R2';const f={i,d:'URDL'.indexOf(c[0]),g:c[1]==='B'?'B':+c[1],rot:c[2]==='*'}; if(f.rot) r[i]=f.d; return f;});
+  // a third char 'w' puts it on wheels: walking into it pushes it, and it slides like an ice block (wheeled fans don't turn)
+  const fans=fn.map((i,k)=>{const c=(def.fan||[])[k]||'R2';const f={i,d:'URDL'.indexOf(c[0]),g:c[1]==='B'?'B':+c[1],rot:c[2]==='*',wh:c[2]==='w'}; if(f.rot) r[i]=f.d; return f;});
   const twin={}, ppair={}; [pp,pq].forEach((a,k)=>{ if(a.length===2){ twin[a[0]]=a[1]; twin[a[1]]=a[0]; ppair[a[0]]=ppair[a[1]]=k; } });
   const sep=new Set(), tops=[0], below={};
   rows.forEach((row,y)=>{ if(/^-+$/.test(row)){ sep.add(y); tops.push(y+1); } });
   for(let f=0;f+1<tops.length;f++){ const hf=(f+1<tops.length?tops[f+1]-1:H)-tops[f];
     for(let y=0;y<hf;y++)for(let x=0;x<W;x++){ const i=(tops[f]+y)*W+x; if(type[i]===T.TRAP) below[i]=(tops[f+1]+y)*W+x; } }
   const Lv={W,H,start,exit,grp,adir,ems,fans,gemsTotal,def,twin,ppair,sep:sep.size?sep:null,below,init:{p:start,type,r,ice,keys:0,sw:false,ph:0,gems:0,win:false}};
+  // wheeled fans move, so every state carries where each fan stands (fp) and the tile under each wheeled fan (fu: [type,r]).
+  // A wheeled fan starts on an unstepped floor tile, like an ice block.
+  if(fans.some(f=>f.wh)){ Lv.init.fp=fans.map(f=>f.i); Lv.init.fu=fans.map(f=>f.wh?[T.FLOOR,1]:null); }
   if(fans.length) settle(Lv,Lv.init,[]);
   return Lv;
 }
-function cloneState(s){return {p:s.p,type:s.type.slice(),r:s.r.slice(),ice:s.ice.slice(),keys:s.keys,sw:s.sw,ph:s.ph,gems:s.gems,win:s.win,dead:s.dead};}
+function cloneState(s){const n={p:s.p,type:s.type.slice(),r:s.r.slice(),ice:s.ice.slice(),keys:s.keys,sw:s.sw,ph:s.ph,gems:s.gems,win:s.win,dead:s.dead}; if(s.fp){n.fp=s.fp.slice();n.fu=s.fu.slice();} return n;}
+const fanAt=(L,s,k)=>s.fp?s.fp[k]:L.fans[k].i;
 // a tile covered by a resting ice block doesn't need to be stepped
 function remaining(s){let n=0;for(let i=0;i<s.r.length;i++) if(s.r[i]>0&&REQ.has(s.type[i])&&s.ice.indexOf(i)<0) n++; return n;}
 // beams: each emitter shoots a ray until a pillar, lever, emitter, gate, lock, chest, ice block or the edge
@@ -378,22 +393,22 @@ function beams(L,s,all){
   return out;
 }
 // wind: each running fan blows along a line until a pillar, device, gate, ice block or the edge
-function fanOn(L,s,f){
+function fanOn(L,s,f,at){
   if(f.g==='B'){ for(const b of beams(L,s)){ const last=b.cells.length?b.cells[b.cells.length-1]:b.i;
-      if(nxt(L,last,b.d)===f.i) return true; } return false; }
+      if(nxt(L,last,b.d)===at) return true; } return false; }
   return f.g===2||f.g===s.ph;
 }
 function winds(L,s,all){
   const out=[];
-  for(const f of L.fans){
-    const on=fanOn(L,s,f); if(!on&&!all) continue;
-    const d=f.rot?s.r[f.i]:f.d;
-    const cells=[], jumps=[]; let c=f.i, block=-1;
-    for(let g=0;g<64;g++){ const via=[]; const i=nxt(L,c,d,via); if(i<0||i===f.i||cells.includes(i)) break;
+  L.fans.forEach((f,k)=>{
+    const at=fanAt(L,s,k), on=fanOn(L,s,f,at); if(!on&&!all) return;
+    const d=f.rot?s.r[at]:f.d;
+    const cells=[], jumps=[]; let c=at, block=-1;
+    for(let g=0;g<64;g++){ const via=[]; const i=nxt(L,c,d,via); if(i<0||i===at||cells.includes(i)) break;
       if(BEAM_STOP.has(s.type[i])) break;
       const k=s.ice.indexOf(i); if(k>=0){block=k;break;} if(via.length) jumps.push({at:cells.length,a:via[0],b:via[1]}); cells.push(i); c=i;}
-    out.push({i:f.i,d,g:f.g,on,cells,jumps,block,rot:f.rot});
-  }
+    out.push({i:at,k,d,g:f.g,on,cells,jumps,block,rot:f.rot,wh:f.wh});
+  });
   return out;
 }
 // after every move: wind puts out fires and pushes blocks until nothing changes, then carries the player
@@ -419,8 +434,11 @@ function carry(L,n,ev){
   const from=n.p, viaTo=jj=>{ const jp=w.jumps.find(q=>q.at>i0&&q.at<=jj); return jp?[jp.a,jp.b]:null; };
   let c=w.cells[j]; const t=n.type[c];
   if(t===T.VOID||(n.r[c]===0&&t!==T.ICEFLOOR&&t!==T.EXIT)){ n.p=c; n.dead=true; ev.push({k:'carry',from,to:c,via:viaTo(j)}); ev.push({k:'fall',i:c}); return; }
-  if(t===T.EXIT){ if(remaining(n)===0){ n.p=c; n.win=true; ev.push({k:'carry',from,to:c,via:viaTo(j)}); ev.push({k:'win',i:c}); } else { /* closed hatch: stop just before */ if(j-1>i0){ const pc=w.cells[j-1]; n.p=pc; ev.push({k:'carry',from,to:pc,via:viaTo(j-1)}); if(n.r[pc]>0&&n.type[pc]!==T.ICEFLOOR) n.r[pc]--;} } return; }
-  if(!canEnter(L,n,c)){ if(j-1===i0) return; j--; c=w.cells[j]; }
+  if(t===T.EXIT){ if(remaining(n)===0){ n.p=c; n.win=true; ev.push({k:'carry',from,to:c,via:viaTo(j)}); ev.push({k:'win',i:c}); } else { /* closed hatch: stop just before (a hole there swallows you) */ if(j-1>i0){ const pc=w.cells[j-1], pt=n.type[pc];
+    if(pt===T.VOID||(n.r[pc]===0&&pt!==T.ICEFLOOR&&pt!==T.TRAP)){ n.p=pc; n.dead=true; ev.push({k:'carry',from,to:pc,via:viaTo(j-1)}); ev.push({k:'fall',i:pc}); return; }
+    n.p=pc; ev.push({k:'carry',from,to:pc,via:viaTo(j-1)}); if(n.r[pc]>0&&n.type[pc]!==T.ICEFLOOR) n.r[pc]--;} } return; }
+  if(!canEnter(L,n,c)){ if(j-1===i0) return; j--; c=w.cells[j];
+    const tc=n.type[c]; if(tc===T.VOID||(n.r[c]===0&&tc!==T.ICEFLOOR&&tc!==T.TRAP)){ n.p=c; n.dead=true; ev.push({k:'carry',from,to:c,via:viaTo(j)}); ev.push({k:'fall',i:c}); return; } }
   n.p=c; ev.push({k:'carry',from,to:c,via:viaTo(j)});
   if(n.type[c]===T.TRAP){ const dst=L.below[c], dt=n.type[dst];
     if(dt===T.VOID||(n.r[dst]===0&&(dt===T.FLOOR||dt===T.SWITCH||dt===T.ARROW||dt===T.SECRET))){ n.p=dst; n.dead=true; ev.push({k:'carry',from:c,to:dst,via:[c,dst],drop:true}); ev.push({k:'fall',i:dst}); return; }
@@ -456,8 +474,9 @@ function tryMove0(L,s,d){
     n.ph=1-n.ph;
     ev.push({k:'lever',i:ni}); settle(L,n,ev); shock(L,n,ev); return {s:n,ev};
   }
-  if(n.type[ni]===T.FAN){ const f=L.fans.find(f=>f.i===ni);
-    if(f&&f.rot){ n.r[ni]=(n.r[ni]+1)%4; ev.push({k:'rotate',i:ni}); settle(L,n,ev); shock(L,n,ev); return {s:n,ev}; } }
+  if(n.type[ni]===T.FAN){ const fk=L.fans.findIndex((f,k)=>fanAt(L,n,k)===ni), f=L.fans[fk];
+    if(f&&f.rot){ n.r[ni]=(n.r[ni]+1)%4; ev.push({k:'rotate',i:ni}); settle(L,n,ev); shock(L,n,ev); return {s:n,ev}; }
+    if(f&&f.wh&&!slideFan(L,n,fk,d,ev)){tryMove.why='fan';return null;} }
   const k=n.ice.indexOf(ni);
   if(k>=0){
     const moved=slideIce(L,n,k,dx,dy,ev);
@@ -541,6 +560,21 @@ function slideIce(L,n,k,dx,dy,ev){
     if(n.type[c]===T.SWITCH&&!n.sw){ n.sw=true; for(let j=0;j<n.type.length;j++) if(n.type[j]===T.GATE){n.type[j]=T.FLOOR;ev.push({k:'gate',i:j});} ev.push({k:'switch',i:c,ice:true}); } }
   return true;
 }
+// pushes wheeled fan k: it rolls over ice floor and unstepped floor (through portals too) until something stops it.
+// The tile it leaves comes back as it was; the tile it stops on is covered (and doesn't need stepping while covered).
+function slideFan(L,n,k,d,ev){
+  const from=n.fp[k], via=[]; let c=from;
+  for(let g=0;g<64;g++){
+    const ti=nxt(L,c,d,via); if(ti<0||ti===from||ti===n.p||n.ice.indexOf(ti)>=0) break;
+    const tt=n.type[ti]; if(tt===T.ICEFLOOR||(tt===T.FLOOR&&n.r[ti]>0)){c=ti;continue;}
+    break;
+  }
+  if(c===from) return false;
+  const u=n.fu[k]; n.type[from]=u[0]; n.r[from]=u[1];
+  n.fu[k]=[n.type[c],n.r[c]]; n.type[c]=T.FAN; n.r[c]=0; n.fp[k]=c;
+  ev.push({k:'fanmove',f:k,from,to:c,via:via.length?via.slice(0,2):null});
+  return true;
+}
 function hasMove(L,s){for(let d=0;d<4;d++) if(tryMove(L,s,d)) return true; return false;}
 // LOGIC END
 
@@ -558,6 +592,7 @@ const BIOMES=[
   {name:'SÓTANOS', stage:'#1c140e', top:'#d9c3a0',hi:'#f5e8cf',side:'#8c6a43',sideD:'#563f25',crack:'#9c7a52',pressed:'#bfa47c',dbl:'#ff9f5a'},
   {name:'LA CISTERNA', stage:'#0b1a26', top:'#a9c9d8',hi:'#e3f2f8',side:'#4f7d94',sideD:'#2c4b5e',crack:'#5d8aa0',pressed:'#87adbf',dbl:'#ffc46b'},
   {name:'EL GLACIAR', stage:'#0e1830', top:'#d6ecff',hi:'#f5fbff',side:'#7aa3c8',sideD:'#3f6488',crack:'#86aed0',pressed:'#b5d3ee',dbl:'#ffb86b'},
+  {name:'SALA DE MÁQUINAS', stage:'#1a1414', top:'#cfc6b8',hi:'#f2ece2',side:'#7d6f62',sideD:'#4a3f36',crack:'#8f8072',pressed:'#b3a798',dbl:'#ffb03b'},
 ];
 const GROUP=['#4be3ff','#ffb03b','#ff4d6a'];
 const off=document.createElement('canvas'); let o=off.getContext('2d');
@@ -701,7 +736,7 @@ function drawEmitter(x,y,d,g,on,t){
   // group dot on top
   P(x+7,y+3,2,2,on?c:'#5a5478');
 }
-function drawFan(x,y,d,on,t,rot){
+function drawFan(x,y,d,on,t,rot,wh){
   P(x+1,y-2,14,15,'#3d4a5c'); P(x+1,y-2,14,3,'#6d7d94'); P(x+1,y-2,14,1,'#9fb0c8'); P(x+1,y+13,14,1,'#1b2230');
   P(x+3,y+2,10,10,'#1e2633');
   // blades: 4 frames when running
@@ -712,6 +747,8 @@ function drawFan(x,y,d,on,t,rot){
   // grille on the side it blows to
   const g=[[4,-2,8,1],[14,3,1,8],[4,12,8,1],[1,3,1,8]][d]; P(x+g[0],y+g[1],g[2],g[3],on?'#7fe0ff':'#556');
   // turnable: yellow corner badge with a little turning arrow
+  // wheeled: two little wheels peeking out at the bottom
+  if(wh){ for(const wx of [2,10]){ P(x+wx,y+12,4,4,'#1b2230'); P(x+wx+1,y+13,2,2,'#c9c0e6'); } }
   if(rot){ P(x+10,y-4,6,6,'#ffd75e'); P(x+11,y-3,4,1,'#2b2233'); P(x+14,y-3,1,3,'#2b2233'); P(x+13,y-1,3,1,'#2b2233'); P(x+11,y-3,1,3,'#2b2233'); }
 }
 function drawWind(w,t){
@@ -902,7 +939,7 @@ setInterval(()=>{ if(!$('mapScreen').hidden) updateFoot(); const el=document.get
 const cv=$('cv'), ctx=cv.getContext('2d');
 let L=null, S=null, hist=[], cur=0, moves=0, undos=0, attempts=0, attemptsLevel=-1;
 let started=false, elapsed=0, lastT=0, playing=false, over=false;
-let anim=null, iceAnim={}, crumbles=[], parts=[], flashes=[], queue=[], falling=null, shake=0, facing=2, revealed=new Set(), tipTimer=0;
+let anim=null, iceAnim={}, fanAnim={}, crumbles=[], parts=[], flashes=[], queue=[], falling=null, shake=0, facing=2, revealed=new Set(), tipTimer=0;
 
 function startLevel(i){
   closeModal();
@@ -911,7 +948,7 @@ function startLevel(i){
   cur=i; L=parseLevel(def); B=i<0?BIOMES[TEST_BIOME]:biomeOf(i); MUS.start(BIOMES.indexOf(B),i<0?0:cur%10);
   document.documentElement.style.setProperty('--stage',B.stage);
   S=cloneState(L.init); hist=[]; moves=0; undos=0;
-  started=false; elapsed=0; over=false; anim=null; iceAnim={}; crumbles=[]; parts=[]; flashes=[]; queue=[]; falling=null; facing=2;
+  started=false; elapsed=0; over=false; anim=null; iceAnim={}; fanAnim={}; crumbles=[]; parts=[]; flashes=[]; queue=[]; falling=null; facing=2;
   revealed=new Set(); reveal();
   $('badge').textContent=i<0?'✏️':floorLabel(i);
   $('biomeLbl').textContent=i<0?'TALLER · PRUEBA':'PLANTA '+floorLabel(i)+' · '+B.name;
@@ -961,7 +998,7 @@ function act(d){
 }
 function undo(){
   if(!hist.length||over||falling) return;
-  S=hist.pop(); moves=Math.max(0,moves-1); undos++; anim=null; iceAnim={}; crumbles=[]; queue=[];
+  S=hist.pop(); moves=Math.max(0,moves-1); undos++; anim=null; iceAnim={}; fanAnim={}; crumbles=[]; queue=[];
   sfx('undo'); hud();
 }
 function restart(){ startLevel(cur); sfx('undo'); }
@@ -1036,6 +1073,9 @@ function playEvents(prev,ev){
       if(e.k==='melt') setTimeout(()=>{burst(e.to,['#ffffff','#d9f6ff'],16,true);sfx('fizz');},dur);
       if(e.k==='sink') setTimeout(()=>{burst(e.to,['#7fb1ff','#ffffff'],14,false);sfx('splash');},dur);
     }
+    if(e.k==='fanmove'){ const dist=pdist(e.from,e.to,e.via), dur=80+dist*60;
+      fanAnim[e.f]={from:e.from,to:e.to,via:e.via,t0:t,dur}; if(e.via) portalFx(e.via,t,dur*pdist(e.from,e.via[0])/dist);
+      sfx('ice'); setTimeout(()=>{sfx('bump');shake=2;},dur); }
     if(e.k==='key'){burst(e.i,['#ffd75e','#fff3b0'],14);sfx('key');}
     if(e.k==='unlock'){burst(e.i,['#ffd75e','#c9c3e0'],10);sfx('unlock');}
     if(e.k==='gem'){burst(e.i,['#5ef2c5','#ffffff'],22);sfx('gem');shake=2;}
@@ -1157,6 +1197,7 @@ const ED_TOOLS=[
   {c:'~',n:'Agua',e:'🌊'},{c:'C',n:'Cofre',e:'🗝️'},{c:'L',n:'Candado',e:'🔒'},{c:'o',n:'Botón',e:'🔴'},{c:'G',n:'Compuerta',e:'🚧'},
   {c:'K',n:'Palanca',e:'🕹️'},{c:'Z',n:'Rayo',e:'⚡',dir:1,grp:[['0','A'],['1','B'],['2','Siempre']]},
   {c:'V',n:'Ventilador',e:'🌀',dir:1,grp:[['0','A'],['1','B'],['2','Siempre'],['B','Con rayo']],rot:1},
+  {c:'W',n:'Con ruedas',e:'🛞',dir:1,grp:[['0','A'],['1','B'],['2','Siempre'],['B','Con rayo']]},
   {c:'A',n:'Flecha',e:'',dir:1},{c:'P',n:'Portal 1',e:'🟣'},{c:'Q',n:'Portal 2',e:'🟠'},{c:'T',n:'Escotilla',e:'🕳️'},
 ];
 const ED_BG={'.':'#d9c3a0','2':'#ffb84d','#':'#0b0817','$':'#2a2148','=':'#bfe9ff','~':'#4f8fe0','X':'#6c6687','T':'#8a8f99','-':'#231b40'};
@@ -1182,7 +1223,8 @@ function edToDef(){
   for(let y=0;y<ED.h;y++){ let r='';
     for(let x=0;x<ED.w;x++){ const k=ED.cells[y][x];
       if(k.c==='A') r+=ARCH[k.d];
-      else{ r+=k.c; if(k.c==='Z') em.push('URDL'[k.d]+k.g); if(k.c==='V') fan.push('URDL'[k.d]+k.g+(k.rot?'*':'')); } }
+      else{ r+=k.c; if(k.c==='Z') em.push('URDL'[k.d]+k.g); if(k.c==='V') fan.push('URDL'[k.d]+k.g+(k.rot?'*':''));
+        if(k.c==='W'){ r=r.slice(0,-1)+'V'; fan.push('URDL'[k.d]+k.g+'w'); } } }
     map.push(r); }
   const def={name:(ED.name||'').trim()||'Mi nivel',tip:(ED.tip||'').trim(),map};
   if(em.length) def.em=em; if(fan.length) def.fan=fan; def.par=30;
@@ -1194,7 +1236,7 @@ function edFromDef(def){
   for(let y=0;y<h;y++)for(let x=0;x<w;x++){ let ch=map[y][x]||'#'; const k=edCell(ch);
     const ai=ARCH.indexOf(ch); if(ai>=0){k.c='A';k.d=ai;}
     if(ch==='Z'){ const s=(def.em||[])[ei++]||'R2'; k.d='URDL'.indexOf(s[0]); k.g=s[1]||'2'; }
-    if(ch==='V'){ const s=(def.fan||[])[fi++]||'R2'; k.d='URDL'.indexOf(s[0]); k.g=s[1]||'2'; k.rot=s[2]==='*'; }
+    if(ch==='V'){ const s=(def.fan||[])[fi++]||'R2'; k.d='URDL'.indexOf(s[0]); k.g=s[1]||'2'; k.rot=s[2]==='*'; if(s[2]==='w') k.c='W'; }
     ED.cells[y][x]=k; }
   edSave(); edDraw();
 }
@@ -1291,7 +1333,7 @@ $('edPlay').onclick=()=>{ const err=edCheck(); if(err){edMsg(err,'bad');return;}
 
 // solver: counts every way to win (up to a limit) and finds the shortest one
 function edAnalyze(def,cap){
-  const L=parseLevel(def); const key=s=>s.p+'|'+s.keys+'|'+s.ph+'|'+s.gems+'|'+s.ice.join(',')+'|'+String.fromCharCode.apply(null,s.r)+String.fromCharCode.apply(null,s.type);
+  const L=parseLevel(def); const key=s=>s.p+'|'+s.keys+'|'+s.ph+'|'+s.gems+'|'+s.ice.join(',')+'|'+s.sw+'|'+(s.fp?s.fp.join(',')+JSON.stringify(s.fu):'')+'|'+String.fromCharCode.apply(null,s.r)+String.fromCharCode.apply(null,s.type);
   const memo=new Map(), on=new Set(); let aborted=false;
   function rec(s){ const k=key(s); if(memo.has(k)) return memo.get(k); if(on.has(k)) return 0; if(memo.size>cap){aborted=true;return 0;}
     on.add(k); let a=0; for(let d=0;d<4&&!aborted;d++){ const r=tryMove(L,s,d); if(!r) continue; if(r.s.win){a++;continue;} if(!r.s.dead) a+=rec(r.s); }
@@ -1299,8 +1341,9 @@ function edAnalyze(def,cap){
   const sols=rec(L.init); if(aborted) return {aborted:true};
   let path=null; const prev=new Map([[key(L.init),null]]); let fr=[[L.init,'']];
   while(fr.length&&!path){ const nx=[]; for(const [s,p] of fr) for(let d=0;d<4;d++){ const r=tryMove(L,s,d); if(!r) continue;
-      const k=key(r.s); if(prev.has(k)) continue; prev.set(k,1); if(r.s.win){path=p+ARW[d];break;} if(!r.s.dead) nx.push([r.s,p+ARW[d]]); } fr=nx; }
-  return {sols,path,states:memo.size};
+      if(r.s.win){path=p+ARW[d];break;} if(r.s.dead) continue; const k=key(r.s); if(prev.has(k)) continue; prev.set(k,1); nx.push([r.s,p+ARW[d]]); } fr=nx; }
+  // on ice you can slide back and forth, and the counter skips those loops: trust the search for whether it can be solved
+  return {sols:path?Math.max(1,sols):0,path,states:memo.size};
 }
 $('edSolve').onclick=()=>{ const err=edCheck(); if(err){edMsg(err,'bad');return;}
   edMsg('Pensando…'); setTimeout(()=>{ let r;
@@ -1385,6 +1428,7 @@ const MECH=[
   {k:'T',test:m=>/T/.test(m),title:'Escotillas',text:'Esta planta tiene dos pisos. Al pisar una escotilla caes a la misma casilla del piso de abajo, y ya no puedes volver a subir. Si debajo no hay suelo, caes al vacío. Los bloques de hielo también caen. Hay que pisar todas las baldosas de los dos pisos.',icon:()=>drawTrap(0,0,false)},
   {k:'V*',test:(m,l)=>!!(l&&l.fan&&l.fan.some(c=>c[2]==='*')),title:'Ventiladores giratorios',text:'Los ventiladores con la esquina amarilla se pueden girar: camina contra ellos y giran un cuarto de vuelta en el sentido de las agujas del reloj. Tú no te mueves.',icon:()=>drawFan(0,2,1,true,0,true)},
   {k:'V',test:m=>m.includes('V'),title:'Ventiladores',text:'Soplan en línea recta. Si pisas la corriente, te lleva volando hasta el final (¡cuidado con los agujeros!). También empujan bloques de hielo y apagan el fuego para siempre. Algunos solo funcionan con la palanca o si les llega un rayo.',icon:()=>drawFan(0,2,1,true,0)},
+  {k:'Vw',test:(m,l)=>!!(l&&l.fan&&l.fan.some(c=>c[2]==='w')),title:'Ventiladores con ruedas',text:'Este ventilador tiene ruedas: camina contra él y lo empujas. Rueda como un bloque de hielo hasta que algo lo para, y sigue soplando hacia donde apuntaba. La baldosa donde estaba hay que pisarla.',icon:()=>drawFan(0,2,1,true,0,false,true)},
   {k:'F',test:m=>m.includes('F'),title:'Hielo y fuego',text:'Empuja el hielo caminando contra él: resbala hasta chocar. Si llega al fuego, lo apaga y esa baldosa se puede pisar.',icon:()=>drawIce(0,0)},
   {k:'~',test:m=>m.includes('~'),title:'Agua',text:'No se puede pisar. Empuja un bloque de hielo dentro y se convierte en una baldosa más.',icon:()=>drawWater(0,0,0,0)},
   {k:'o',test:m=>m.includes('o'),title:'Interruptor',text:'Písalo para abrir todas las compuertas enrejadas.',icon:()=>{slab(0,0,B.top,B.hi,B.side,B.sideD);drawSwitch(0,0,false);}},
@@ -1442,7 +1486,11 @@ function draw(t){
       if(ty===T.PILLAR){drawPillar(X,Y);continue;}
       if(ty===T.WATER){drawWater(X,Y,t,i);continue;}
       if(ty===T.LEVER){drawLever(X,Y,S.ph);continue;}
-      if(ty===T.EMIT||ty===T.FAN) continue;
+      if(ty===T.FAN){ // a wheeled fan stands on a tile: draw it first
+        const k=S.fp?S.fp.indexOf(i):-1, u=k>=0?S.fu[k]:null;
+        if(u){ if(u[0]===T.ICEFLOOR) drawIceFloor(X,Y,t,i); else if(u[1]>0) slab(X,Y,B.top,B.hi,B.side,B.sideD); }
+        continue; }
+      if(ty===T.EMIT) continue;
       if(ty===T.PORTAL){drawPortal(X,Y,t,L.ppair[i]);continue;}
       if(ty===T.TRAP){drawTrap(X,Y,S.r[i]>0);continue;}
       if(ty===T.SECRET){ if(r>0){drawSecret(X,Y,t,i,revealed.has(i)); if(revealed.has(i)) drawGem(X,Y,t);} else if(here){slab(X,Y,'#2e2648','#3a3058','#1f1934','#110d1d');} continue;}
@@ -1499,7 +1547,9 @@ function draw(t){
   // beams and emitters
   if(L.ems.length){ const bs=beams(L,S,true); bs.filter(b=>!b.on).forEach(b=>drawBeam(b,t)); bs.filter(b=>b.on).forEach(b=>drawBeam(b,t));
     for(const b of bs){const X=(b.i%L.W)*CELL, Y=((b.i/L.W)|0)*CELL; drawEmitter(X,Y,b.d,b.g,b.on,t);} }
-  if(L.fans.length){ const ws=winds(L,S,true); ws.forEach(w=>drawWind(w,t)); for(const w of ws){const X=(w.i%L.W)*CELL,Y=((w.i/L.W)|0)*CELL; drawFan(X,Y,w.d,w.on,t,w.rot);} }
+  if(L.fans.length){ const ws=winds(L,S,true); ws.forEach(w=>drawWind(w,t)); for(const w of ws){ let X=(w.i%L.W)*CELL,Y=((w.i/L.W)|0)*CELL; const a=fanAnim[w.k];
+      if(a){ if(t-a.t0<a.dur){ const [qx,qy]=ppos(a,ease((t-a.t0)/a.dur)); X=Math.round(qx*CELL); Y=Math.round(qy*CELL);} else delete fanAnim[w.k]; }
+      drawFan(X,Y,w.d,w.on,t,w.rot,w.wh);} }
   // ice
   S.ice.forEach((i,k)=>{
     const a=iceAnim[k];
@@ -1597,6 +1647,7 @@ const MUS=(()=>{
     mainNuc:{tonic:62,scale:MIN,bpm:144,meter:8,lead:MAIN,chords:MAINCH,chordLen:4,inst:{w:.125,v:.04},bass:'bounce',arp:'16',drums:D3},
     mainCon:{tonic:57,scale:DOR,bpm:128,meter:8,lead:MAIN,chords:MAINCH,chordLen:4,inst:{w:.25,v:.04,echo:1},bass:'bounce',arp:'harp',arpOct:24,drums:D2},
     mainObs:{tonic:60,scale:LYD,bpm:108,meter:8,lead:MAIN,chords:MAINCH,chordLen:4,inst:{w:'tri',v:.09,vib:1,echo:1},bass:'bounce',arp:'harp',arpOct:24,drums:D1},
+    mainMaq:{tonic:55,scale:MIX,bpm:138,meter:8,lead:MAIN,chords:MAINCH,chordLen:4,inst:{w:.25,v:.04},bass:'bounce',arp:'16',drums:D3},
     mainGla:{tonic:64,scale:LYD,bpm:126,meter:8,lead:MAIN,chords:MAINCH,chordLen:4,inst:{w:'tri',v:.09,vib:1,echo:1},bass:'bounce',arp:'harp',arpOct:24,drums:D2},
     mainCis:{tonic:59,scale:DOR,bpm:116,meter:8,lead:MAIN,chords:MAINCH,chordLen:4,inst:{w:.25,v:.04,echo:1},bass:'bounce',arp:'harp',arpOct:24,drums:D2},
     mainSot:{tonic:52,scale:MIN,bpm:120,meter:8,lead:MAIN,chords:MAINCH,chordLen:4,inst:{w:.5,v:.035},bass:'bounce',arp:'16',drums:D3,swing:1},
@@ -1617,6 +1668,12 @@ const MUS=(()=>{
              '4 - 7 - 9 - 8 7  6 - 7 - 4 - 3 -  2 - 3 4 3 - 1 -  0 - - - - - - _'),
       chords:[0,1,0,1,0,1,4,0],chordLen:8,inst:{w:'tri',v:.09,vib:1,echo:1},bass:'drone',arp:'harp',arpOct:24,
       drums:['t','_','h','_','t','_','h','_']},
+    // Sala de máquinas · «Turbina»: G mixolydian, driving, pistons in the bass
+    turbina:{tonic:55,scale:MIX,bpm:132,meter:8,
+      lead:T('0 - 0 4 2 - 0 -1  0 - 2 - 4 - - _  3 - 3 6 5 - 3 2  1 - - _ 4 - 6 -  '+
+             '7 - 6 4 6 - 4 3  4 - 2 0 2 - - _  1 - 2 3 4 - 3 1  0 - - - - - - _'),
+      chords:[0,6,3,0,0,6,4,0],chordLen:8,inst:{w:.125,v:.04},bass:[0,0,4,0,0,4,6,4],arp:'16',
+      drums:['kH','H','sH','H','kH','kH','sH','H']},
     // El Glaciar · «Escarcha»: E lydian in 6/8, bright and glassy
     escarcha:{tonic:64,scale:LYD,bpm8:220,meter:6,
       lead:T('4 - 3 4 - 6  7 - 6 4 - -  3 - 2 3 - 4  2 - - 0 - -  4 - 6 7 - 9  8 - 7 6 - 4  3 - 4 2 - 1  0 - - - - _'),
@@ -1657,7 +1714,7 @@ const MUS=(()=>{
       chords:[0,5,6,0,0,5,6,0],chordLen:8,inst:{w:.125,v:.04},bass:[0,0,4,0,0,4,7,4],arp:'16',
       drums:['kH','H','sH','H','kH','kH','sH','H']},
   };
-  const ZONE_SONGS=[['ventanal','mainOfi'],['aliento','mainFri'],['engranajes','mainAlm'],['pulso','mainNuc'],['corriente','mainCon'],['constelacion','mainObs'],['raices','mainSot'],['goteo','mainCis'],['escarcha','mainGla']];
+  const ZONE_SONGS=[['ventanal','mainOfi'],['aliento','mainFri'],['engranajes','mainAlm'],['pulso','mainNuc'],['corriente','mainCon'],['constelacion','mainObs'],['raices','mainSot'],['goteo','mainCis'],['escarcha','mainGla'],['turbina','mainMaq']];
   let ac=null, bus=null, timer=0, z=null, zName='', step=0, nextT=0, on=false, waves={}, noise=null;
   const midi=(deg,sc,tonic)=>{const o=Math.floor(deg/7),d=((deg%7)+7)%7;return tonic+12*o+sc[d];};
   const hz=m=>440*Math.pow(2,(m-69)/12);
