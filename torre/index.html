@@ -296,7 +296,17 @@ const LEVELS = [
 {"name": "Patinaje entre salas", "tip": "Sales del portal resbalando en la misma dirección.", "map": ["S===P=", ".X====", "===X==", "XXXXXX", "=.X===", "===P=E"], "par": 45},
 {"name": "Llave al viento", "tip": "Gira el ventilador y deja que el aire te lleve al candado.", "map": ["=X==XXE", "=S...#.", "===X^#=", "=XC=.#L", "====X#=", "X=V=##="], "fan": ["D2*"], "par": 45},
 {"name": "Deshielo", "tip": "El fuego te frena mientras arde. Apágalo con el bloque, pero no antes de tiempo.", "map": ["S=F===", "=X=I==", "=====.", "===X=.", "======", "E====="], "par": 55},
-{"name": "Ida y vuelta", "tip": "Portales que suben y bajan, un río, un rayo y un ventilador. Todo cuenta.", "map": ["S#.Q##", ".X..=X", "....C#", "#XI.=#", "##PI.#", "------", ".~.P.E", ".~V.FX", "L~..##", ".~..#Z", "Q==X##"], "em": ["L0"], "fan": ["L0*"], "par": 60}
+{"name": "Ida y vuelta", "tip": "Portales que suben y bajan, un río, un rayo y un ventilador. Todo cuenta.", "map": ["S#.Q##", ".X..=X", "....C#", "#XI.=#", "##PI.#", "------", ".~.P.E", ".~V.FX", "L~..##", ".~..#Z", "Q==X##"], "em": ["L0"], "fan": ["L0*"], "par": 60},
+{"name": "Correo helado", "tip": "Lo que entra resbalando por un portal sale resbalando por el otro. Y se hunde si hay río.", "map": ["S=====", "=X==.I", "=====P", "XXXXXX", "=====P", "~~~~~~", "E=.==="], "par": 30},
+{"name": "Puente desde arriba", "tip": "El río está en el piso de abajo. El hielo, en este.", "map": ["ST===", "=X==I", "====T", "===X=", "-----", "==.==", "=====", "~~~~~", "E===="], "par": 35},
+{"name": "Dos bloques", "tip": "Uno para cruzar ya. El otro tiene trabajo antes de ser puente.", "map": ["S=====", "=X====", "I==I=o", "~~~~~~", "===X==", "EG===="], "par": 40},
+{"name": "Ascensor de portales", "tip": "Este portal sube y baja. La escotilla, solo baja… y aquí no te conviene.", "map": ["S.====", "PX====", "===T==", "======", "------", "======", "P==X==", "===.==", "E====="], "par": 40},
+{"name": "Pulsador helado", "tip": "Que el bloque pulse el botón por ti. Luego aún te servirá.", "map": ["S=====", "=X====", "======", "===X.=", "====Io", "EG===="], "par": 40},
+{"name": "Fuego del sótano", "tip": "El bloque cae antes que tú. Abajo hay un fuego que te cierra la salida.", "map": ["S=====", "=X==T=", ".=IT==", "===X==", "------", "=.=.==", "======", "==.===", "XXXFE#"], "par": 45},
+{"name": "Rayo por el portal", "tip": "El rayo cruza el portal. Su palanca está en la otra sala.", "map": ["S=====", "=X====", "Z=.=P=", "XXXXXX", "===K==", "=P==.=", "E====="], "em": ["R0"], "par": 45},
+{"name": "Cerradura en la pista", "tip": "Antes de abrir el candado, aprovéchalo como pared.", "map": ["S=====", "CX.===", "===L==", "===X==", "======", "E====="], "par": 45},
+{"name": "Transbordador de aire", "tip": "El viento cruza el río aunque tú no puedas. Apunta bien antes de subirte.", "map": ["S===.=", ".X==V=", "=.====", "===X==", "~~~~~~", "E====="], "fan": ["D2*"], "par": 50},
+{"name": "Tres bloques", "tip": "Una pared, un puente y un cubo de agua. Decide cuál es cuál.", "map": ["S======", "=XoI==I", "===X===", "~~~~~~~", "=====I=", "==X==F=", "EG====="], "par": 55}
 ];
 // LOGIC CORE
 const DIRS=[[0,-1],[1,0],[0,1],[-1,0]];
@@ -547,6 +557,7 @@ const BIOMES=[
   {name:'OBSERVATORIO', stage:'#140f26', top:'#c9c0e6',hi:'#f1ecff',side:'#6f639c',sideD:'#3f3768',crack:'#8478b4',pressed:'#a99fd1',dbl:'#ffd36b'},
   {name:'SÓTANOS', stage:'#1c140e', top:'#d9c3a0',hi:'#f5e8cf',side:'#8c6a43',sideD:'#563f25',crack:'#9c7a52',pressed:'#bfa47c',dbl:'#ff9f5a'},
   {name:'LA CISTERNA', stage:'#0b1a26', top:'#a9c9d8',hi:'#e3f2f8',side:'#4f7d94',sideD:'#2c4b5e',crack:'#5d8aa0',pressed:'#87adbf',dbl:'#ffc46b'},
+  {name:'EL GLACIAR', stage:'#0e1830', top:'#d6ecff',hi:'#f5fbff',side:'#7aa3c8',sideD:'#3f6488',crack:'#86aed0',pressed:'#b5d3ee',dbl:'#ffb86b'},
 ];
 const GROUP=['#4be3ff','#ffb03b','#ff4d6a'];
 const off=document.createElement('canvas'); let o=off.getContext('2d');
@@ -1586,6 +1597,7 @@ const MUS=(()=>{
     mainNuc:{tonic:62,scale:MIN,bpm:144,meter:8,lead:MAIN,chords:MAINCH,chordLen:4,inst:{w:.125,v:.04},bass:'bounce',arp:'16',drums:D3},
     mainCon:{tonic:57,scale:DOR,bpm:128,meter:8,lead:MAIN,chords:MAINCH,chordLen:4,inst:{w:.25,v:.04,echo:1},bass:'bounce',arp:'harp',arpOct:24,drums:D2},
     mainObs:{tonic:60,scale:LYD,bpm:108,meter:8,lead:MAIN,chords:MAINCH,chordLen:4,inst:{w:'tri',v:.09,vib:1,echo:1},bass:'bounce',arp:'harp',arpOct:24,drums:D1},
+    mainGla:{tonic:64,scale:LYD,bpm:126,meter:8,lead:MAIN,chords:MAINCH,chordLen:4,inst:{w:'tri',v:.09,vib:1,echo:1},bass:'bounce',arp:'harp',arpOct:24,drums:D2},
     mainCis:{tonic:59,scale:DOR,bpm:116,meter:8,lead:MAIN,chords:MAINCH,chordLen:4,inst:{w:.25,v:.04,echo:1},bass:'bounce',arp:'harp',arpOct:24,drums:D2},
     mainSot:{tonic:52,scale:MIN,bpm:120,meter:8,lead:MAIN,chords:MAINCH,chordLen:4,inst:{w:.5,v:.035},bass:'bounce',arp:'16',drums:D3,swing:1},
     // the map · «Escalera de caracol»: G major, calm, waits while you choose
@@ -1605,6 +1617,11 @@ const MUS=(()=>{
              '4 - 7 - 9 - 8 7  6 - 7 - 4 - 3 -  2 - 3 4 3 - 1 -  0 - - - - - - _'),
       chords:[0,1,0,1,0,1,4,0],chordLen:8,inst:{w:'tri',v:.09,vib:1,echo:1},bass:'drone',arp:'harp',arpOct:24,
       drums:['t','_','h','_','t','_','h','_']},
+    // El Glaciar · «Escarcha»: E lydian in 6/8, bright and glassy
+    escarcha:{tonic:64,scale:LYD,bpm8:220,meter:6,
+      lead:T('4 - 3 4 - 6  7 - 6 4 - -  3 - 2 3 - 4  2 - - 0 - -  4 - 6 7 - 9  8 - 7 6 - 4  3 - 4 2 - 1  0 - - - - _'),
+      chords:[0,1,0,4,3,1,4,0],chordLen:6,inst:{w:'tri',v:.09,vib:1,echo:1},bass:'drone',arp:'harp',arpOct:24,
+      drums:['t','_','h','t','_','h']},
     // La Cisterna · «Goteo»: B dorian, drops of water over a harp
     goteo:{tonic:59,scale:DOR,bpm:100,meter:8,
       lead:T('4 _ 4 _ 7 - 6 4  3 - 2 3 4 - - _  2 _ 2 _ 5 - 4 2  1 - 0 1 2 - - _  '+
@@ -1640,7 +1657,7 @@ const MUS=(()=>{
       chords:[0,5,6,0,0,5,6,0],chordLen:8,inst:{w:.125,v:.04},bass:[0,0,4,0,0,4,7,4],arp:'16',
       drums:['kH','H','sH','H','kH','kH','sH','H']},
   };
-  const ZONE_SONGS=[['ventanal','mainOfi'],['aliento','mainFri'],['engranajes','mainAlm'],['pulso','mainNuc'],['corriente','mainCon'],['constelacion','mainObs'],['raices','mainSot'],['goteo','mainCis']];
+  const ZONE_SONGS=[['ventanal','mainOfi'],['aliento','mainFri'],['engranajes','mainAlm'],['pulso','mainNuc'],['corriente','mainCon'],['constelacion','mainObs'],['raices','mainSot'],['goteo','mainCis'],['escarcha','mainGla']];
   let ac=null, bus=null, timer=0, z=null, zName='', step=0, nextT=0, on=false, waves={}, noise=null;
   const midi=(deg,sc,tonic)=>{const o=Math.floor(deg/7),d=((deg%7)+7)%7;return tonic+12*o+sc[d];};
   const hz=m=>440*Math.pow(2,(m-69)/12);
