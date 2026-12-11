@@ -201,8 +201,10 @@ textarea.share{width:100%;box-sizing:border-box;height:150px;font:13px/1.35 ui-m
     <div class="edActs">
       <button type="button" class="primary" id="edPlay">▶ Probar</button>
       <button type="button" id="edSolve">🧠 ¿Tiene solución?</button>
-      <button type="button" class="gold" id="edCopy">📋 Copiar para Claude</button>
+      <button type="button" class="gold" id="edBankSave">💾 Guardar en el banco</button>
+      <button type="button" id="edBank">🏦 Banco de niveles</button>
       <button type="button" id="edLoad">📥 Abrir…</button>
+      <button type="button" id="edCopy">📋 Copiar texto</button>
     </div>
   </div>
 </section>
@@ -813,6 +815,7 @@ let creatorTaps=0;
 $('logoTitle').addEventListener('click',()=>{ if(++creatorTaps>=5){creatorTaps=0;save.creator=!save.creator;persist();renderMap();toast(save.creator?'Modo creador: todas las plantas abiertas':'Modo creador desactivado');}});
 
 function renderMap(){
+  $('bEdit').hidden=!save.creator;
   let stars=0,gems=0; LEVELS.forEach((_,i)=>{const d=doneOf(i); if(d){stars+=d.stars||0;gems+=d.gems||0;}});
   $('cStars').textContent=stars; $('cGems').textContent=gems; $('cStreak').textContent=streakNow();
   const tin=$('towerIn'); [...tin.querySelectorAll('.band')].forEach(n=>n.remove());
@@ -1046,7 +1049,7 @@ function loseFall(zap){
 }
 function winLevel(){
   over=true; playing=false; MUS.stop(true);
-  if(cur<0){ sfx('win');
+  if(cur<0){ sfx('win'); ED.wonKey=edKey(TEST); edSave();
     modal(`<h2>¡Superado!</h2><p class="sub">Tu nivel se puede pasar: ${moves} pasos${undos?' (usando Atrás '+undos+' '+(undos===1?'vez':'veces')+')':''}.</p>
       <div class="btnrow"><button type="button" data-a="retry">Repetir</button><button type="button" class="primary" data-a="edit">Volver al taller</button></div>`,
       {retry:()=>startLevel(-1),edit:()=>openEditor()});
@@ -1260,7 +1263,7 @@ $('edSolve').onclick=()=>{ const err=edCheck(); if(err){edMsg(err,'bad');return;
     if(r.aborted){ edMsg('Es demasiado grande para comprobarlo en el móvil. Pásamelo y lo compruebo yo.'); return; }
     if(!r.sols){ edMsg('No tiene solución. Prueba a cambiar algo.','bad'); return; }
     edMsg((r.sols===1?'¡Tiene una única solución!':'Tiene '+(r.sols>=1000?'más de mil':r.sols)+' soluciones.')+' La más corta: '+r.path.length+' pasos.','ok');
-    ED.lastPath=r.path; },30); };
+    ED.lastPath=r.path; ED.solve={key:edKey(edToDef()),sols:r.sols,steps:r.path.length}; edSave(); },30); };
 
 $('edCopy').onclick=()=>{ const err=edCheck(); const txt=JSON.stringify(edToDef());
   const done=()=>toast(err?'Copiado (ojo: '+err+')':'Nivel copiado. ¡Pégamelo en el chat!');
@@ -1268,15 +1271,56 @@ $('edCopy').onclick=()=>{ const err=edCheck(); const txt=JSON.stringify(edToDef(
       <div class="btnrow"><button type="button" class="primary" data-a="ok">Listo</button></div>`,{ok:()=>{}});
   try{ navigator.clipboard.writeText(txt).then(done,fb); }catch(e){fb();} };
 
+
+// ---- level bank: shared database the creator saves to and Claude reads ----
+const edKey=d=>JSON.stringify([d.map,d.em||[],d.fan||[]]);
+let BANK=null;
+(async()=>{ try{ if(window.claude&&typeof window.claude.use==='function') BANK=await window.claude.use('db'); }catch(e){ BANK=null; } })();
+const escH=t=>String(t==null?'':t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const BANK_STATE={nuevo:'📨 Enviado a Claude','en juego':'✅ En la torre',descartado:'🗂 Archivado',revisar:'✏️ Claude propone cambios'};
+function bankOff(){ edMsg('El banco solo funciona con el juego abierto en claude.ai y tu cuenta iniciada.','bad'); }
+$('edBankSave').onclick=async()=>{
+  const err=edCheck(); if(err){edMsg(err,'bad');return;}
+  if(!BANK){bankOff();return;}
+  const def=edToDef(), k=edKey(def), now=new Date().toISOString();
+  const row={name:def.name,tip:def.tip||'',map:def.map,em:def.em||[],fan:def.fan||[],updatedAt:now,
+    probado:ED.wonKey===k, soluciones:ED.solve&&ED.solve.key===k?ED.solve.sols:null, pasos:ED.solve&&ED.solve.key===k?ED.solve.steps:null};
+  edMsg('Guardando…');
+  try{
+    if(ED.bankId){ const ref=BANK.doc('banco/'+ED.bankId); const snap=await ref.get();
+      if(snap.exists){ await ref.update(row); } else { ED.bankId=null; } }
+    if(!ED.bankId){ row.createdAt=now; row.estado='nuevo'; const ref=await BANK.collection('banco').add(row); ED.bankId=ref.id; }
+    edSave(); edMsg('Guardado en el banco'+(row.probado?'':' (aún no lo has superado en «Probar»)')+'.','ok');
+  }catch(e){ edMsg('No se ha podido guardar: '+(e&&e.message||e),'bad'); }
+};
+$('edBank').onclick=async()=>{
+  if(!BANK){bankOff();return;}
+  modal(`<h2>Banco de niveles</h2><p class="sub" id="bankInfo">Cargando…</p><div id="bankList" style="display:flex;flex-direction:column;gap:8px;text-align:left"></div>
+    <div class="btnrow"><button type="button" data-a="close">Cerrar</button></div>`,{close:()=>{}});
+  const t=setTimeout(()=>{ const i=$('bankInfo'); if(i&&i.textContent==='Cargando…') i.textContent='El banco tarda en responder. Vuelve a intentarlo en un momento.'; },10000);
+  let snap; try{ snap=await BANK.collection('banco').orderBy('updatedAt','desc').limit(200).get(); }catch(e){ clearTimeout(t); const i=$('bankInfo'); if(i) i.textContent='No se ha podido abrir: '+(e&&e.message||e); return; }
+  clearTimeout(t); const list=$('bankList'), info=$('bankInfo'); if(!list) return;
+  info.textContent=snap.empty?'Todavía no hay niveles. Crea uno y pulsa «Guardar en el banco».':snap.size+(snap.size===1?' nivel':' niveles')+'. Los que guardes aquí los puedo ver yo.';
+  for(const d of snap.docs){ const v=d.data()||{}; const m=v.map||[];
+    const row=document.createElement('div'); row.style.cssText='background:#120d24;border:3px solid var(--line);border-radius:8px;padding:8px 10px;display:flex;flex-direction:column;gap:6px';
+    row.innerHTML=`<div style="display:flex;justify-content:space-between;gap:8px;align-items:baseline"><b>${escH(v.name||'Sin nombre')}</b><small style="color:var(--muted);white-space:nowrap">${(m[0]||'').length}×${m.length}</small></div>
+      <small style="color:var(--muted)">${escH(BANK_STATE[v.estado]||v.estado||'')}${v.planta?' · planta '+escH(v.planta):''}${v.probado?' · superado':''}${v.pasos?' · '+escH(v.pasos)+' pasos':''}</small>
+      ${v.notaClaude?`<small style="color:var(--gold)">Claude: ${escH(v.notaClaude)}</small>`:''}
+      <div class="btnrow"><button type="button" data-o="1" style="padding:6px;font-size:13px">Abrir</button><button type="button" data-x="1" style="padding:6px;font-size:13px">Borrar</button></div>`;
+    row.querySelector('[data-o]').onclick=()=>{ closeModal(); edFromDef({name:v.name,tip:v.tip,map:m,em:v.em,fan:v.fan}); ED.bankId=d.id; ED.biome=0; edSave(); edMsg('Abierto del banco. Al guardar se actualiza el mismo nivel.'); };
+    row.querySelector('[data-x]').onclick=async e=>{ const b=e.currentTarget; if(b.dataset.sure!=='1'){ b.dataset.sure='1'; b.textContent='¿Seguro?'; return; }
+      try{ await BANK.doc('banco/'+d.id).delete(); row.remove(); if(ED.bankId===d.id){ED.bankId=null;edSave();} }catch(err){ b.textContent='Error'; } };
+    list.appendChild(row); }
+};
 $('edLoad').onclick=()=>{
   modal(`<h2>Abrir</h2>
     <p class="sub">Escribe el número de una planta para editarla, o pega el texto de un nivel.</p>
     <input id="edLoadIn" style="font:inherit;font-size:15px;color:var(--fg);background:#120d24;border:3px solid var(--line);border-radius:8px;padding:10px;user-select:text;-webkit-user-select:text" placeholder="Ej.: 23  o  {&quot;map&quot;: …}">
     <div class="btnrow"><button type="button" data-a="new">Nivel vacío</button><button type="button" class="primary" data-a="open">Abrir</button></div>`,
-    {new:()=>{ ED.cells=edBlank(ED.w,ED.h); ED.name=''; ED.tip=''; edSave(); edDraw(); edMsg('Nivel vacío.'); },
+    {new:()=>{ ED.cells=edBlank(ED.w,ED.h); ED.name=''; ED.tip=''; ED.bankId=null; edSave(); edDraw(); edMsg('Nivel vacío.'); },
      open:()=>{ const v=(window._edLoadVal||'').trim();
-       try{ if(/^-?\d+$/.test(v)){ const i=Math.abs(+v)-1; if(!LEVELS[i]) throw new Error('No existe esa planta'); edFromDef(LEVELS[i]); ED.biome=Math.min(BIOMES.length-1,Math.floor(i/10)); edMsg('Planta -'+(i+1)+' abierta. Los cambios no tocan el juego.'); }
-         else{ let d=JSON.parse(v.replace(/,\s*$/,'')); if(Array.isArray(d)) d={map:d}; if(!d.map) throw new Error('Falta el mapa'); edFromDef(d); edMsg('Nivel abierto.'); } }
+       try{ if(/^-?\d+$/.test(v)){ const i=Math.abs(+v)-1; if(!LEVELS[i]) throw new Error('No existe esa planta'); edFromDef(LEVELS[i]); ED.bankId=null; ED.biome=Math.min(BIOMES.length-1,Math.floor(i/10)); edMsg('Planta -'+(i+1)+' abierta. Los cambios no tocan el juego.'); }
+         else{ let d=JSON.parse(v.replace(/,\s*$/,'')); if(Array.isArray(d)) d={map:d}; if(!d.map) throw new Error('Falta el mapa'); edFromDef(d); ED.bankId=null; edMsg('Nivel abierto.'); } }
        catch(e){ edMsg('No he podido abrirlo: '+e.message,'bad'); } }});
   const inp=$('edLoadIn'); window._edLoadVal=''; inp.oninput=()=>{window._edLoadVal=inp.value;}; setTimeout(()=>inp.focus(),50);
 };
