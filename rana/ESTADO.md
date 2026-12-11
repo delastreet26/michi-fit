@@ -108,6 +108,12 @@ node video/generar.js video/listas/ribbit-01.json          # vídeo → salida/v
 - Calibración: la melodía debe quedar 4–6,5 dB por debajo del acompañamiento (`balance.js`); la flauta/ocarina con sierra
   de fondo necesita vel ≈ .15–.19, los metales ≈ .42.
 
+- **Versión 3 de la pieza (1:02:22, 24 canciones)** aprobada por el usuario ("esta muy bien"): cada canción tiene 3 melodías (A, B, C), se añadió
+  «Gone Fishing» (pesca), las batallas van a 168/176 bpm con orquesta, y se rotan los instrumentos melódicos (órgano, guitarra, violines).
+  Los primeros 20 min de la v1/v2 le gustaban mucho (versión anterior en git: commit 2bceca4).
+  El usuario siente que ya es **un OST de JRPG más que «La Ley Innata»**: se acepta; ahora es un álbum-suite continuo con capítulos.
+  Momentos de Pip: inicio del juego, primer compañero, pesca, pueblo, barco, batalla (ver `aventura/mapa-tiempos.md`).
+
 ## Siguiente (por orden de preferencia del usuario, a decidir)
 
 1. **Shorts** verticales (1080×1920) con fragmentos del vídeo 01, uno por tema.
