@@ -399,7 +399,7 @@
   // ── la rana ───────────────────────────────────────────────────────────────────
   const EXTRA = {};   // planos añadidos (aventura): { f(L, t), y } — Pip en tierra, sin muelle ni sedal
   function rana(L, x, y, t, est, escena) {
-    const tierra = !!(EXTRA[escena] && EXTRA[escena].tierra); if (tierra) est = { ...est, captura: null, eventos: {} };
+    const tierra = !!(EXTRA[escena] && EXTRA[escena].tierra); if (tierra) est = { ...est, captura: null, eventos: est.eventos && est.eventos.sueno != null ? { sueno: est.eventos.sueno } : {} };
     const ver = '#5fb84a', osc = '#357a2e', claro = '#b8e07a', borde = '#1d3a1a';
     const cap = est.captura && est.captura.t < 5.2 ? est.captura : null;
     const pesca = cap ? cap.t : null, P0 = cap ? PIEZAS[cap.tipo] : null;

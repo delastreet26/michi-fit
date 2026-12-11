@@ -17,8 +17,8 @@ const CAN = MAPT.canciones, TOTAL = MAPT.duracion;
 const MP3 = path.join(RAIZ, 'musica', 'salida', 'aventura', 'la-gran-aventura.mp3');
 const CAP = { 1: ['CHAPTER I', 'A QUIET POND'], 4: ['CHAPTER II', 'THE ROAD'], 9: ['CHAPTER III', 'A STRANGER'], 12: ['CHAPTER IV', 'THE VILLAGE'], 16: ['CHAPTER V', 'INTO THE DARK'], 21: ['CHAPTER VI', 'SET SAIL'] };
 const MAPA_DUR = 8;
-require('./aguas');
-const ESC_DE = { 1: 'luciernagas', 2: 'sakura', 3: 'lluvia', 4: 'pradera', 5: 'estanque', 6: 'sakura', 7: 'montana', 8: 'campamento', 9: 'ruinas', 10: 'pradera', 11: 'campamento', 12: 'pueblo', 13: 'estanque', 14: 'lluvia', 15: 'farolillos', 16: 'bosque', 17: 'neon', 18: 'cueva', 19: 'volcan', 20: 'sakura', 21: 'mar', 22: 'mar', 23: 'marAtardecer', 24: 'marNoche' };
+require('./aguas'); const CAMPO = require('./campo');
+const ESC_DE = { 1: 'luciernagas', 2: 'sakura', 3: 'lluvia', 4: 'pradera', 5: 'estanque', 6: 'sakura', 7: 'montana', 8: 'bosqueCampo', 9: 'ruinas', 10: 'pradera', 11: 'bosqueCampo', 12: 'pueblo', 13: 'estanque', 14: 'lluvia', 15: 'farolillos', 16: 'bosque', 17: 'neon', 18: 'cueva', 19: 'volcan', 20: 'sakura', 21: 'mar', 22: 'mar', 23: 'marAtardecer', 24: 'marNoche' };
 CAN.forEach(c => { c.escena = ESC_DE[c.n]; });
 
 // ── frases por canción (quién, texto) ───────────────────────────────────────────────
@@ -109,6 +109,10 @@ function pezDorado(L, x, y, t, guino) {
 function fotograma(t) {
   const { est, c, i } = estado(t), tl = t - c.inicio, d = c.fin - c.inicio, n = c.n;
   const L = new R.Lienzo();
+  const campo0 = (est.mezcla && est.mezcla.f > .5 ? est.mezcla.escena : est.escena) === 'bosqueCampo', prog = tl / d;
+  // en el campamento todos se van quedando dormidos (Pip el último)
+  const duermen = { bruno: prog > .3, luna: prog > .5, mochi: prog > .68, pip: prog > (n === 8 ? .55 : .82) };
+  if (campo0) { est.captura = null; est.basura = []; est.eventos = duermen.pip ? { sueno: 1.3 + (t * .7) % 2.5 } : {}; }
   R.dibujar(L, est, t);
   const esc = est.mezcla && est.mezcla.f > .5 ? est.mezcla.escena : est.escena, noche = NOCHE.has(esc);
   const po = POSE[n] || {};
@@ -118,9 +122,14 @@ function fotograma(t) {
   // la botella flota hacia Pip en la canción 1
   if (n === 1) { const f = (tl - d * .35) / (d * .12); if (f > 0 && f < 1.4) botella(L, 190 - f * 120, 88, t); }
   // compañeros en el muelle
-  const sitio = { mochi: n >= 10 ? 6 : 24, luna: 21, bruno: n >= 21 ? 34 : 40 };
+  const sitio = campo0 ? { mochi: 128, luna: 142, bruno: 157 } : { mochi: n >= 10 ? 6 : 24, luna: 21, bruno: n >= 21 ? 34 : 40 };
   const pres = { mochi: n >= 9, luna: n >= 10, bruno: n >= 10 };
-  for (const q of ['mochi', 'luna', 'bruno']) if (pres[q]) compa(L, PJ[q], sitio[q], 71, { t: t + (q === 'luna' ? 1 : 0), pose: po[q] || (noche && q === 'bruno' ? 'sleep' : 'idle') });
+  for (const q of ['mochi', 'luna', 'bruno']) if (pres[q]) compa(L, PJ[q], sitio[q], campo0 ? 95 : 71, { t: t + (q === 'luna' ? 1 : 0), flip: campo0 ? 1 : 0, pose: campo0 ? (duermen[q] ? 'sleep' : 'idle') : (po[q] || (noche && q === 'bruno' ? 'sleep' : 'idle')) });
+  if (campo0) {
+    const fase = { pip: .1, bruno: .35, luna: .6, mochi: .8 }, nariz = { pip: [76, 78], bruno: [sitio.bruno - 9, 82], luna: [sitio.luna - 7, 84], mochi: [sitio.mochi - 6, 85] };
+    for (const q of ['pip', 'bruno', 'luna', 'mochi']) if ((q === 'pip' || pres[q]) && duermen[q]) CAMPO.burbuja(L, nariz[q][0], nariz[q][1], t, fase[q]);
+    CAMPO.luzFuego(L, t);
+  }
   // pez dorado del final
   const finalDe = CAN[CAN.length - 1].fin;
   let pezPos = null;
