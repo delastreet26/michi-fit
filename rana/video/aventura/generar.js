@@ -46,9 +46,9 @@ const FRASES = {
   18: [['luna', 'WATCH YOUR STEP.'], ['pip', 'THE CAVE FISH GLOWS!']],
   19: [['pip', "IT'S HUGE... IS IT BITING?"], ['mochi', 'HOLD THE LINE, PIP!']],
   20: [['pip', 'WE DID IT!'], ['bruno', 'CAN WE EAT NOW?']],
-  21: [['luna', 'LEFT, RIGHT, LEFT...'], ['pip', 'WAIT FOR ME!']],
-  22: [['pip', 'FISHING FROM A SHIP!'], ['pip', 'OOPS. THAT WAS A GULL.']],
-  23: [['pip', 'THE ONE THAT GOT AWAY...'], ['mochi', 'LOOK. THE ISLAND GLOWS.']],
+  21: [['luna', 'LEFT, RIGHT, LEFT...'], ['pip', 'WAIT FOR ME!'], ['mochi', 'A FIN! TO ARMS!'], ['bruno', 'DO SEAGULLS LIKE PIE?'], ['luna', 'IT IS JUST A SHARK.']],
+  22: [['pip', 'FISHING FROM A SHIP!'], ['pip', 'OOPS. THAT WAS A GULL.'], ['bruno', 'A SEAL! HE WANTS PIE.'], ['luna', 'ORCAS! NICE ONES. PROBABLY.'], ['mochi', 'WHO LEFT A TIRE HERE?!']],
+  23: [['pip', 'THE ONE THAT GOT AWAY...'], ['mochi', 'LOOK. THE ISLAND GLOWS.'], ['luna', 'A DOLPHIN! MAKE A WISH.'], ['bruno', 'I WISH FOR MORE PIE.']],
   24: [['pip', 'I MISS THE POND.'], ['pez', '* WINK *']],
 };
 const POSE = { 11: { bruno: 'eat' }, 13: { bruno: 'eat' }, 14: { bruno: 'sleep', mochi: 'sleep', luna: 'sleep' }, 15: { pip: 'cheer', mochi: 'cheer', bruno: 'cheer', luna: 'cheer' }, 17: { mochi: 'attack' }, 20: { mochi: 'cheer', bruno: 'cheer', luna: 'cheer' }, 24: { bruno: 'sleep', mochi: 'sleep' } };
@@ -131,9 +131,12 @@ function fotograma(t) {
     POSADA.luz(L, t);
   }
   // compañeros en el muelle
+  const MARN = n >= 21, tm = t;
+  const poseMar = (q) => { if (duermen_mar(q)) return 'sleep'; const sh = (tm % 40) / 16, or = ((tm + 17) % 53) / 18, fo = ((tm + 5) % 31) / 9; if (q === 'mochi' && sh > .1 && sh < .85) return 'attack'; if (q === 'luna' && or > .1 && or < .6) return 'cheer'; if (q === 'bruno' && fo > .3 && fo < .7) return 'cheer'; if (q === 'bruno' && (tm + 8) % 26 < 6) return 'eat'; if (q === 'mochi' && (tm + 3) % 37 < 3) return 'cheer'; if (q === 'luna' && (tm + 11) % 29 < 2.5) return 'cheer'; return 'idle'; };
+  const duermen_mar = (q) => n === 24 && prog > .7 && q === 'bruno';
   const sitio = campo0 ? { mochi: 122, luna: 140, bruno: 160 } : { mochi: n >= 10 ? 9 : 24, luna: 25, bruno: n >= 21 ? 38 : 43 };
   const pres = { mochi: n >= 9, luna: n >= 10, bruno: n >= 10 };
-  for (const q of ['mochi', 'luna', 'bruno']) if (pres[q] && !posada0) compa(L, PJ[q], sitio[q], campo0 ? 95 : 70, { t: t + (q === 'luna' ? 1 : 0), flip: campo0 ? 1 : 0, pose: campo0 ? (duermen[q] ? 'sleep' : 'idle') : (po[q] || (noche && q === 'bruno' ? 'sleep' : 'idle')) });
+  for (const q of ['mochi', 'luna', 'bruno']) if (pres[q] && !posada0) compa(L, PJ[q], sitio[q], campo0 ? 95 : 70, { t: t + (q === 'luna' ? 1 : 0), flip: campo0 ? 1 : 0, pose: campo0 ? (duermen[q] ? 'sleep' : 'idle') : MARN ? poseMar(q) : (po[q] || (noche && q === 'bruno' ? 'sleep' : 'idle')) });
   if (campo0) {
     const fase = { pip: .1, bruno: .35, luna: .6, mochi: .8 }, nariz = { pip: [76, 78], bruno: [sitio.bruno - 9, 80], luna: [sitio.luna - 8, 86], mochi: [sitio.mochi - 7, 87] };
     for (const q of ['pip', 'bruno', 'luna', 'mochi']) if ((q === 'pip' || pres[q]) && duermen[q]) CAMPO.burbuja(L, nariz[q][0], nariz[q][1], t, fase[q]);
