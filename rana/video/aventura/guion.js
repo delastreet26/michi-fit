@@ -19,14 +19,14 @@ const S = {};
 // 1 ── Home
 S.mov1 = [
   { bg: 'cuarto', w: 2, cast: [['cama', 210, 196], ['pip', 214, 183, { pose: 'sleep' }], ['gallo', 70, 196, {}]], pri: ['rayos'], rayos: '#ffe0a0', lines: [['gallo', 'COCK-A-DOODLE-DOO!'], ['pip', 'Five more minutes... zzz...']] },
-  { bg: 'rio', w: 3, cast: [['pip', 130, 208, { pose: 'fish', mochila: 0, linea: [62, -36] }]], pri: ['hierba', 'polvo'], lines: [['pip', 'Perfect morning. Perfect pond. Zero fish.'], ['pip', 'They are just shy. That is all.']] },
-  { bg: 'rio', w: 2, cast: [['pip', 130, 208, { pose: 'shock', mochila: 0 }], ['botella', 215, 172]], pri: ['hierba', 'polvo'], lines: [['pip', 'A bottle?! With a MAP inside?!'], ['pip', 'The Golden Fish... at the end of the world?']] },
+  { bg: 'rio', w: 3, cast: [['pip', 130, 202, { pose: 'fish', mochila: 0, linea: [72, -22] }]], pri: ['hierba', 'polvo'], lines: [['pip', 'Perfect morning. Perfect pond. Zero fish.'], ['pip', 'They are just shy. That is all.']] },
+  { bg: 'rio', w: 2, cast: [['pip', 130, 202, { pose: 'shock', mochila: 0 }], ['botella', 215, 172]], pri: ['hierba', 'polvo'], lines: [['pip', 'A bottle?! With a MAP inside?!'], ['pip', 'The Golden Fish... at the end of the world?']] },
   { bg: 'dia', w: 2, cast: [['pip', 150, 188, { pose: 'cheer', mochila: 1 }], ['caracol', 250, 192]], pri: P, lines: [['pip', 'A fish of GOLD. I have to go.'], ['pip', "Just me, my rod, and... a sandwich."]] },
 ];
 // 2 ── Morning in the village
 S.mov1b = [
   { bg: 'plaza', w: 1, cast: [['pip', 120, 190, { pose: 'walk', mochila: 1 }], ['pato', 280, 192, { flip: 1 }]], pri: ['polvo'], lines: [['pato', 'Quack. Nice hat, frog.']] },
-  { bg: 'rio', w: 1, cast: [['pip', 130, 208, { pose: 'fish', mochila: 1, linea: [62, -36] }], ['pato', 250, 206, { flip: 1 }]], pri: P, lines: [['pip', 'Maybe in this river...'], ['pato', 'Quack. Try the pond.']] },
+  { bg: 'rio', w: 1, cast: [['pip', 130, 202, { pose: 'fish', mochila: 1, linea: [72, -22] }], ['pato', 250, 206, { flip: 1 }]], pri: P, lines: [['pip', 'Maybe in this river...'], ['pato', 'Quack. Try the pond.']] },
 ];
 // 3 ── Packing the bag
 S.mov1c = [
@@ -44,8 +44,8 @@ S.mov2b = [
 ];
 // 6 ── Gone Fishing
 S.mov2e = [
-  { bg: 'rio', w: 3, cast: [['pip', 150, 208, { pose: 'fish', mochila: 1, linea: [66, -36] }]], pri: P, lines: [['pip', 'Quiet river. Good feeling.'], ['pip', 'A boot. Again?!']] },
-  { bg: 'rio', w: 2, cast: [['pip', 150, 208, { pose: 'shock', mochila: 1 }], ['pez', 250, 176, { c: '#ff9a3a', esc: 1.4, flip: 1 }]], pri: P, lines: [['pip', 'A BITE! A real one! Whoa--!'], ['pip', 'Dinner is served!']] },
+  { bg: 'rio', w: 3, cast: [['pip', 150, 202, { pose: 'fish', mochila: 1, linea: [72, -22] }]], pri: P, lines: [['pip', 'Quiet river. Good feeling.'], ['pip', 'A boot. Again?!']] },
+  { bg: 'rio', w: 2, cast: [['pip', 150, 202, { pose: 'shock', mochila: 1 }], ['pez', 250, 176, { c: '#ff9a3a', esc: 1.4, flip: 1 }]], pri: P, lines: [['pip', 'A BITE! A real one! Whoa--!'], ['pip', 'Dinner is served!']] },
 ];
 // 7 ── Mountain Pass
 S.mov2c = [

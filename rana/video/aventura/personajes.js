@@ -53,13 +53,15 @@ function pip(L, x, y, o = {}) {
     S.rect(-28, sy, 56, 3, PAJA); S.rect(-28, sy, 56, 1, PAJA, { tono: 3 }); S.rect(-28, sy + 2, 56, 1, PAJA, { tono: 1 });
   }
   // caña
+  let punta = null;
   if (caña) {
     if (pose === 'fish') {
       const hx = 22, hyy = by - 3 + alt; S.lin(hx, hyy, hx + 28, hyy - 31, '#8a5a38', 2); S.det(hx + 3, hyy - 4, 3, 3, '#5a3820');
-      if (linea) { const tx = hx + 28, ty = hyy - 31; S.lin(tx, ty, linea[0], linea[1], '#f0f0e8', 1); }
+      punta = [hx + 28, hyy - 31];
     } else if (!dormida) { const hx = 22, hyy = by - 2; S.lin(hx, hyy, hx + 7, hyy - 36, '#8a5a38', 2); S.det(hx, hyy - 3, 3, 3, '#5a3820'); }
   }
   S.dibujar(L, x, y, { flip, tinte: o.tinte, alfa: o.alfa });
+  if (punta && linea) { const d = flip ? -1 : 1, tx = x + punta[0] * d, ty = y + punta[1], bx = x + linea[0] * d, by2 = y + linea[1]; L.linea(tx, ty, bx, by2, "#f0f0e8", .9); const bo = Math.round(Math.sin(t * 2) * 1); L.P(bx - 1, by2 - 2 + bo, 3, 2, "#e0463a"); L.P(bx - 1, by2 + bo, 3, 2, "#ffffff"); }
 }
 
 function mochi(L, x, y, o = {}) {
