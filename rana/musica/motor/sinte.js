@@ -284,6 +284,9 @@ function golpe(destinos, ev, rnd) {
     r: { len: .08, f0: 820, f1: 760, barr: .01, dec: .018, ruido: .3, tono: .6, decR: .015, hpR: 1500, lpR: 5000 },
     h: { len: .07, ruido: 1, tono: 0, decR: .02, hpR: 6000, lpR: 9000 },
     o: { len: .3, ruido: 1, tono: 0, decR: .13, hpR: 6000, lpR: 10000 },
+    // platillo ride (escobilla/ride suave) y pedal de charles
+    d: { len: .5, ruido: 1, tono: 0, decR: .17, hpR: 5200, lpR: 10500, ataque: .003 },
+    p: { len: .09, ruido: 1, tono: 0, decR: .025, hpR: 3000, lpR: 6500 },
     z: { len: .09, ruido: 1, tono: 0, decR: .03, hpR: 3500, lpR: 7500, ataque: .012 },
   }[tipo];
   if (!P) return;

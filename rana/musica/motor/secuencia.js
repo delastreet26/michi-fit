@@ -63,7 +63,7 @@ function construir(c, nombreVar, opciones = {}) {
   const ev = [];
   let t = opciones.inicio != null ? opciones.inicio : .5;
   const marcas = [], paradas = [];
-  let contraPrev = regLead0 - 5, voces = null;
+  let contraPrev = regLead0 - 5, voces = null, walkLinea = null;
 
   for (let fi = 0; fi < forma.length; fi++) {
     const entrada = forma[fi];
@@ -128,6 +128,27 @@ function construir(c, nombreVar, opciones = {}) {
           ev.push({ t: t0, dur, f: hz(midi(partes[0] + dd, escala, regLead + oct + 12 * (cp.oct || 0))), inst: cp.inst, vel: v, pan, rev: 1, eco: eco });
         }
       }
+    }
+
+    // --- frases de jazz: nota a nota. Un texto por compás: «tiempo:nota:duración[:fuerza]», p. ej. «1:E5:1.5 2.5:G5:.5 3:Eb5:1».
+    // tiempo 1..5 (fracciones = corcheas, con swing), duración en tiempos, nota con nombre (C4, F#5, Bb3). «r» = silencio.
+    if (S.frases && C.lead && meter === 8) {
+      const NN = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
+      const trs = tonicaSec - tonica0;
+      S.frases.forEach((fr, j) => {
+        const i0 = j * chordLen; if (!fr) return;
+        for (const tk of fr.split(/\s+/).filter(Boolean)) {
+          const [bt, nm, du, vl] = tk.split(':'); if (!nm || nm === 'r') continue;
+          const mm = nm.match(/^([A-G])([b#]?)(-?\d)$/); if (!mm) throw new Error(`${c.id}/${E.s}: nota «${nm}»`);
+          const nota = 12 * (+mm[3] + 1) + NN[mm[1]] + (mm[2] === '#' ? 1 : mm[2] === 'b' ? -1 : 0) + trs + oct;
+          const x = (+bt - 1) * 2, ib = Math.floor(x / 2) * 2, p = x - ib;   // p: posición dentro del tiempo (0..2 corcheas)
+          const w = p < 1 ? p * (1 + swing) : (1 + swing) + (p - 1) * (1 - swing);
+          const ee = T[i0 + ib + 1] - T[i0 + ib];
+          const t0 = T[i0 + ib] + w * ee + (hum ? (rnd() - .5) * .014 * hum : 0);
+          const dur = Math.max(.08, +(du || 1) * 2 * ee * .94);
+          ev.push({ t: t0, dur, f: hz(nota), inst: C.lead.inst, vel: C.lead.vel * (vl ? +vl : 1) * vh(), pan: C.lead.pan || 0, rev: 1, eco: 1 });
+        }
+      });
     }
 
     // --- por acorde: contramelodía, pad, bajo dron, acorde final -------------------
@@ -199,7 +220,8 @@ function construir(c, nombreVar, opciones = {}) {
         ev.push({ t: t0, dur: e * 2.2, f: hz(m), inst: C.arp.inst, vel: C.arp.vel * vh() * (b === 0 ? 1.15 : 1), pan: Math.max(-.5, Math.min(.5, (m - baseArpa - 9) * .05)), rev: 1.2, g: 'arm' });
       }
       if (C.teclas) {
-        const pat = meter === 6 ? { 0: [2.7, 1], 3: [2.7, .8] } : { 0: [2.6, 1], 3: [4.4, .78] };
+        const COMP = [{ 0: [2.6, 1], 3: [4.4, .78] }, { 3: [2.2, .8], 6: [2.2, .72] }, { 0: [1.6, .9], 4: [1.5, .7], 7: [2.6, .7] }, { 1: [1.6, .75], 5: [4, .82] }];
+        const pat = meter === 6 ? { 0: [2.7, 1], 3: [2.7, .8] } : C.teclas.comp === 'jazz' ? COMP[(compas * 5 + (compas >> 1)) % 4] : { 0: [2.6, 1], 3: [4.4, .78] };
         if (pat[b]) {
           // sin fundamental (la da el bajo): 3ª 5ª 7ª 9ª; con extensión (11ª/13ª) en lugar de la 5ª
           const ds = C.teclas.novenas ? [1, A.conExt ? 5 : 2, 3, 4] : C.teclas.septimas ? [0, 1, 2, 3] : [0, 1, 2];
@@ -230,14 +252,27 @@ function construir(c, nombreVar, opciones = {}) {
             }
             ev.push({ t: t0, dur: e * pat[b][1], f: hz(m), inst: B.inst, vel: B.vel * vh() * (finCompas ? .8 : 1), g });
           }
+        } else if (B.modo === 'walk') {
+          // contrabajo caminando: negra a negra; fundamental, tercera/séptima, quinta y aproximación cromática al siguiente acorde
+          if (b === 0) {
+            const F = m => plegar(m, baseBajo - 9, baseBajo + 8);
+            const prox = i + chordLen < N ? acordeEn(i + chordLen) : primeroSiguiente;
+            const dest = prox ? notaBajo(prox) : bm;
+            const asc = compas % 2 === 0;
+            const m1 = asc ? F(bm + A.t[1]) : F(bm + (A.t[3] != null ? A.t[3] : A.t[2]) - 12);
+            const m2 = asc ? F(bm + A.t[2]) : F(bm + A.t[2] - 12);
+            const arriba = m2 > dest || (m2 === dest && rnd() < .5);
+            walkLinea = [bm, m1, m2, dest === bm ? bm + (arriba ? 2 : -2) : dest + (arriba ? 1 : -1)];
+          }
+          if (b % 2 === 0 && walkLinea) ev.push({ t: t0, dur: e * 1.85, f: hz(walkLinea[b / 2]), inst: B.inst, vel: B.vel * vh() * (b === 0 ? 1.05 : .88), g });
         } else if (Array.isArray(B.modo)) ev.push({ t: t0, dur: e * .75, f: hz(bm + [0, 7, 12, 3, 4, 5, 9][B.modo[b % B.modo.length] % 7]), inst: B.inst, vel: B.vel * vh(), g });
       }
       if (C.bateria) {
         const KIT = KITS[C.bateria.kit];
         // cada 4 compases, el último lleva el patrón de variación (si el kit lo tiene)
         const pat = (KIT['var' + meter] && compas % 4 === 3 ? KIT['var' + meter] : KIT[meter]);
-        const NIVEL = { k: .9, K: 1, s: .3, S: .42, g: .42, r: .22, h: .1, o: .07, z: .1, t: .45, T: .6, c: .16, m: .5, M: .5 };
-        const PAN = { h: .25, o: .25, z: -.25, r: -.1, g: .05, c: -.2, m: .15, M: .1 };
+        const NIVEL = { k: .9, K: 1, s: .3, S: .42, g: .42, r: .22, h: .1, o: .07, z: .1, t: .45, T: .6, c: .16, m: .5, M: .5, d: .17, p: .12 };
+        const PAN = { h: .25, o: .25, z: -.25, r: -.1, g: .05, c: -.2, m: .15, M: .1, d: .3, p: -.2 };
         for (const tk of (pat[b] || '').split(' ').filter(Boolean)) {
           // «5K» = bombo al 50 % · «2g+» = nota fantasma en la semicorchea siguiente
           const m = tk.match(/^(\d?)([a-zA-Z])(\+?)$/); if (!m) continue;

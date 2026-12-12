@@ -1,11 +1,18 @@
-# python3 ambiente.py entrada.mp3 salida.mp3 [trueno_s ...]
+# python3 ambiente.py entrada.mp3 salida.mp3 [--lluvia=10-50,90-140 | --lluvia=none] [trueno_s ...]
+# La lluvia entra y sale con fundidos de 6 s por tramo; sin la opción, suena de principio a fin.
 # Capa de ambiente para la taberna: lluvia lejana (tras el cristal), clic de vinilo por vuelta (33 rpm),
 # caída de aguja al inicio y truenos graves muy bajos. Todo muy por debajo de la música.
 import sys, subprocess, numpy as np
 from scipy.signal import butter, sosfilt
 SR = 44100
 ent, sal = sys.argv[1], sys.argv[2]
-truenos = [float(x) for x in sys.argv[3:]] or [80.0]
+opc = [a for a in sys.argv[3:] if a.startswith('--')]
+truenos = [float(x) for x in sys.argv[3:] if not x.startswith('--')]
+tramos = None
+for o in opc:
+    if o.startswith('--lluvia='):
+        v = o.split('=')[1]
+        tramos = [] if v == 'none' else [tuple(map(float, p.split('-'))) for p in v.split(',')]
 raw = subprocess.run(['ffmpeg','-v','error','-i',ent,'-f','f32le','-ac','2','-ar',str(SR),'-'],capture_output=True).stdout
 m = np.frombuffer(raw, np.float32).reshape(-1, 2).copy()
 n = len(m); t = np.arange(n) / SR
@@ -19,8 +26,13 @@ rms = float(np.sqrt((m ** 2).mean()))
 llu = np.stack([bp(rng.randn(n), 900, 5200), bp(rng.randn(n), 900, 5200)], 1)
 llu *= (.8 + .2 * np.sin(t * .35) + .1 * np.sin(t * 1.1))[:, None]
 llu = llu / llu.std() * rms * .055
-# entra en 6 s y sale en los últimos 8
-llu *= np.clip(t / 6, 0, 1)[:, None] * np.clip((t[-1] - t) / 8, 0, 1)[:, None]
+# envolvente: tramos con fundidos de 6 s (por defecto, toda la canción con 6 s de entrada y 8 de salida)
+if tramos is None: tramos = [(0, t[-1])]
+env = np.zeros(n)
+for a, b in tramos:
+    f = 6.0
+    env = np.maximum(env, np.clip((t - a) / f, 0, 1) * np.clip((b - t) / f, 0, 1))
+llu *= env[:, None]
 # vinilo: surco constante muy bajo + un clic por vuelta (1,8 s)
 vin = bp(rng.randn(n), 2500, 9000) * .004 * rms * 4
 vin = np.stack([vin, np.roll(vin, 90)], 1)

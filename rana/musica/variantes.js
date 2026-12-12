@@ -131,6 +131,12 @@ const KITS = {
     var8: ['K 7h', '3h 2g+', 'S 6h', '4h 6K+', '6K 6h', '4h 3g+', 'S 5h 3g+', '4o 4S+'],
     6:    ['K 6h', '3h 2g+', '4h', 'S 6h', '4h', '5K 4h 2g+'],
   },
+  // jazz: ride con la figura «ding, ding-a-ding», pedal de charles en 2 y 4, bombo apenas insinuado, caja fantasma en la variación
+  jazz: {
+    8:    ['2k d', '', 'd 6p', '4d', '2k d', '', 'd 6p', '4d'],
+    var8: ['2k d', '', 'd 6p', '4d', '2k d', '3g', 'd 6p', '4d 2g+'],
+    6:    ['d', '', '4d', 'd', '', '4d'],
+  },
   boombap: {
     8: ['K 6h', '4h', 'S 6h', '4h 3K', '5h', 'K 6h', 'S 6h', '3S 4h'],
     6: ['K 6h', '4h', '5h', 'S 6h', '4h', '3K 5h'],
