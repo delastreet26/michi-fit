@@ -6,13 +6,17 @@ const { CANCIONES } = require('./canciones');
 const { TABERNA1 } = require('./taberna1');
 const { TABERNA2 } = require('./taberna2');
 const { TABERNA3 } = require('./taberna3');
-Object.assign(CANCIONES, TABERNA1, TABERNA2, TABERNA3);
+const { TABERNA4 } = require('./taberna4');
+const { TABERNA5 } = require('./taberna5');
+Object.assign(CANCIONES, TABERNA1, TABERNA2, TABERNA3, TABERNA4, TABERNA5);
 const { renderizar } = require('./render');
 const P = path.join(__dirname, 'salida', 'pistas');
 const T = {
   1: ['neonNightcap', 'tabernaJazz', 'Neon Nightcap', ['--lluvia=none', '80']],
   2: ['lluviaEnElCristal', 'tabernaSax', 'Rain on the Glass', ['--lluvia=20-70,105-175', '58']],
   3: ['humoYMetal', 'tabernaNoir', 'Smoke & Brass', ['--lluvia=none']],
+  4: ['ultimoTren', 'tabernaPiano', 'Last Train to Neon Street', ['--lluvia=none']],
+  5: ['suenosCromados', 'tabernaVibra', 'Chrome Dreams', ['--lluvia=30-95', '72']],
 }[process.argv[2] || 1];
 renderizar(T[0], T[1], 'pista');
 fs.copyFileSync(P + '/' + T[0] + '.mp3', P + '/' + T[2] + '.mp3');
