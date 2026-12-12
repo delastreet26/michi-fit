@@ -141,3 +141,8 @@ node video/generar.js video/listas/ribbit-01.json          # vídeo → salida/v
 - **Vídeo de la OST: terminado.** Motor de la charca (`video/escena.js`) + escenas en `video/aventura/` (aguas, campo, posada, escenas2, companeros). `cd video/aventura && node generar.js` → `salida/video/aventura.mp4`; partido en 2 con `-f segment -segment_times 1828.709 -c copy` (partes 1 y 2 ya enviadas).
 - **Canciones nuevas de balada** (`musica/balada.js`, `balada2.js`, `balada3.js`; render con `node musica/render-balada.js [luz|sombra]`): Strings of Gold (6:00), Ember Light (~6:50), Edge of Shadow (6:28). Se enlazan por el acorde final y se solapan 4,5 s. Timbre aprobado: violín suave (onda triangular).
 - **Pendiente:** título, miniatura y textos de YouTube (canal aparte recomendado; marcar "contenido alterado: Sí"), historia opcional (narrador y pez dorado), Shorts del vídeo 01 de Ribbit, vídeo 02 de Ribbit.
+
+## Taberna cyberpunk-steampunk (video nuevo)
+- Scripts en `rana/video/taberna/`: `anima2.py` (efectos en codigo sobre la imagen original; `python3 anima2.py out.mp4 <seg>`), `pip.js` (sprite de Pip, easter egg pescando).
+- Humo de Gemini recortado: `humo_gemini.npy` (no en repo, se regenera desde el GIF del primer plano). v4 aprobado por el usuario ("muchisimo mejor").
+- Pendiente: humo del clip del brazo levantando el cigarro, plano de corte, mas planos de Gemini, musica lofi cyberpunk/steampunk con jazz.
