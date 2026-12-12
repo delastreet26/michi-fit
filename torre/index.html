@@ -611,6 +611,7 @@ const BIOMES=[
   {name:'SALA DE MÁQUINAS', stage:'#1a1414', top:'#cfc6b8',hi:'#f2ece2',side:'#7d6f62',sideD:'#4a3f36',crack:'#8f8072',pressed:'#b3a798',dbl:'#ffb03b'},
   {name:'LA CENTRAL', stage:'#0f1226', top:'#c4cde8',hi:'#eef2ff',side:'#5a6698',sideD:'#2f375f',crack:'#6a77aa',pressed:'#9eaad4',dbl:'#ffd23b'},
 ];
+const WARM_TILES={top:'#f2c27a',hi:'#ffe6b8',side:'#b9783e',sideD:'#6e4220',crack:'#a8703a',pressed:'#d9a35e',dbl:'#ff8f4d'};
 const GROUP=['#4be3ff','#ffb03b','#ff4d6a'];
 const off=document.createElement('canvas'); let o=off.getContext('2d');
 function P(x,y,w,h,c){o.fillStyle=c;o.fillRect(x|0,y|0,w,h);}
@@ -967,7 +968,9 @@ function startLevel(i){
   closeModal();
   if(attemptsLevel!==i){attemptsLevel=i;attempts=0;} attempts++;
   const def=i<0?TEST:LEVELS[i];
-  cur=i; L=parseLevel(def); B=i<0?BIOMES[TEST_BIOME]:biomeOf(i); MUS.start(BIOMES.indexOf(B),i<0?0:cur%10);
+  cur=i; L=parseLevel(def); B=i<0?BIOMES[TEST_BIOME]:biomeOf(i);
+  // on icy floors the normal tiles turn warm, so they don't blend in with the ice
+  if(L.init.type.includes(T.ICEFLOOR)) B=Object.assign({},B,WARM_TILES,{base:B}); MUS.start(BIOMES.indexOf(B.base||B),i<0?0:cur%10);
   document.documentElement.style.setProperty('--stage',B.stage);
   S=cloneState(L.init); hist=[]; moves=0; undos=0;
   started=false; elapsed=0; over=false; anim=null; iceAnim={}; fanAnim={}; crumbles=[]; parts=[]; flashes=[]; queue=[]; falling=null; facing=2;
@@ -1652,7 +1655,7 @@ function draw(t){
    Sound (tiny chiptune blips)
    ===================================================================== */
 let AC=null;
-function musicHere(){ if(!$('gameScreen').hidden){ if(L&&!over) MUS.start(BIOMES.indexOf(B),cur%10); } else if(!$('mapScreen').hidden||!$('editScreen').hidden) MUS.start(-1); }
+function musicHere(){ if(!$('gameScreen').hidden){ if(L&&!over) MUS.start(BIOMES.indexOf(B.base||B),cur%10); } else if(!$('mapScreen').hidden||!$('editScreen').hidden) MUS.start(-1); }
 function audioInit(){ if(AC){ if(AC.state==='suspended') AC.resume(); return; } try{AC=new (window.AudioContext||window.webkitAudioContext)();}catch(e){AC=null;} if(AC) musicHere(); }
 document.addEventListener('pointerdown',()=>audioInit(),{passive:true});
 function tone(f,dur,type='square',vol=.05,f2=null,delay=0){
