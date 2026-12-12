@@ -136,3 +136,8 @@ node video/generar.js video/listas/ribbit-01.json          # vídeo → salida/v
 - Pixel art a 384×216 (×5 = 1080p), sprites con sombreado automático (`arte.js`, `personajes.js`, `decorados.js`).
 - Enfoque decidido con el usuario: láminas casi quietas tipo fondo de pantalla (no gameplay), fondos cuidados, personajes casi estáticos, bocadillos discretos en inglés, mapa solo al inicio de cada capítulo. Pip debe ser siempre el de la charca (kasa cónico, verde, mofletes rosas).
 - Guion en `guion.js` (24 canciones), render con `node video/aventura/generar.js` (→ `salida/video/aventura.mp4`; `frames t1 t2…` y `clip desde hasta` para pruebas).
+
+## Pausa (2026-12-12): dónde se queda "Pip's Great Adventure"
+- **Vídeo de la OST: terminado.** Motor de la charca (`video/escena.js`) + escenas en `video/aventura/` (aguas, campo, posada, escenas2, companeros). `cd video/aventura && node generar.js` → `salida/video/aventura.mp4`; partido en 2 con `-f segment -segment_times 1828.709 -c copy` (partes 1 y 2 ya enviadas).
+- **Canciones nuevas de balada** (`musica/balada.js`, `balada2.js`, `balada3.js`; render con `node musica/render-balada.js [luz|sombra]`): Strings of Gold (6:00), Ember Light (~6:50), Edge of Shadow (6:28). Se enlazan por el acorde final y se solapan 4,5 s. Timbre aprobado: violín suave (onda triangular).
+- **Pendiente:** título, miniatura y textos de YouTube (canal aparte recomendado; marcar "contenido alterado: Sí"), historia opcional (narrador y pez dorado), Shorts del vídeo 01 de Ribbit, vídeo 02 de Ribbit.
