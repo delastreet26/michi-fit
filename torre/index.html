@@ -316,7 +316,17 @@ const LEVELS = [
 {"name": "Doble empujón", "tip": "Un empujón no basta. Piensa dónde quieres que acabe.", "map": ["S....", ".V...", "..#.F", ".....", "....E"], "fan": ["D2w"], "par": 45},
 {"name": "Escudo contra el rayo", "tip": "El rayo no atraviesa los ventiladores. Aunque tengan ruedas.", "map": ["Z....", "..V..", "S....", ".....", "....E"], "em": ["D2"], "fan": ["U2w"], "par": 50},
 {"name": "Uno gira, otro rueda", "tip": "El de la esquina amarilla se gira. El de las ruedas se empuja. Necesitas los dos.", "map": ["V....", ".S.V.", "....F", ".....", "....E"], "fan": ["R2*", "D2w"], "par": 55},
-{"name": "Interruptor del viento", "tip": "El ventilador solo sopla con la palanca en su lado. Tú decides dónde y cuándo.", "map": ["S..K.", ".....", ".V...", "....F", "....E"], "fan": ["D1w"], "par": 60}
+{"name": "Interruptor del viento", "tip": "El ventilador solo sopla con la palanca en su lado. Tú decides dónde y cuándo.", "map": ["S..K.", ".....", ".V...", "....F", "....E"], "fan": ["D1w"], "par": 60},
+{"name": "Puerta giratoria", "tip": "Mira por dónde sale el portal antes de entrar: si al otro lado hay una baldosa rota, caes.", "map": ["S..#..", "...#..", "..P#P.", "...#.E"], "par": 42},
+{"name": "Dos puertas", "tip": "Dos pares de portales. Cada uno te deja en un sitio distinto según por dónde entres.", "map": ["SP.#.P.", "...#...", "...#..Q", "..Q#..E"], "par": 48},
+{"name": "Hielo por el portal", "tip": "El bloque de hielo también cruza portales. Envíalo al otro lado a apagar el fuego.", "map": ["S...#..", "P.I.#..", "....#FP", "....#.E"], "par": 52},
+{"name": "Flechas al otro lado", "tip": "Las flechas mandan, también después de cruzar un portal.", "map": ["SP..#.P", "v...#..", "....#..", ".>..#.E"], "par": 52},
+{"name": "Corriente cruzada", "tip": "El viento te lanza al otro lado… directo contra el rayo. Apágalo antes de despegar.", "map": ["S.K##ZE", "..X#...", "...#...", "...#X..", "V#.##.X"], "em": ["D0"], "fan": ["R2"], "par": 50},
+{"name": "Doble viaje", "tip": "Las baldosas dobles te obligan a volver. Cuenta bien tus viajes por el portal.", "map": ["S...#P2", "...P#.2", "....#..", "....#.E"], "par": 58},
+{"name": "Soplo por el portal", "tip": "El viento cruza portales. Coloca el ventilador para que sople a través de uno.", "map": ["S...#...", ".V..#..P", "...P#..F", "....#..E"], "fan": ["D2w"], "par": 60},
+{"name": "Mudanza por portal", "tip": "Los ventiladores con ruedas también viajan por portales. Llévalo hasta el fuego.", "map": ["S...#...", "....#P..", "..VP#..F", "....#..E"], "fan": ["D2w"], "par": 60},
+{"name": "Entre pisos", "tip": "Los portales unen los dos pisos. Cinco viajes, ningún agujero.", "map": ["SP..", ".Q..", "..P.", "----", ".Q..", "....", "...E"], "par": 48},
+{"name": "Cuatro puertas", "tip": "Jefe de La Central: cinco saltos de portal y un solo camino. ¡Cuidado con lo que pisas!", "map": ["SP.#.P.", ".Q.#...", "...#.Q.", "...#..E"], "par": 48}
 ];
 // LOGIC CORE
 const DIRS=[[0,-1],[1,0],[0,1],[-1,0]];
@@ -599,6 +609,7 @@ const BIOMES=[
   {name:'LA CISTERNA', stage:'#0b1a26', top:'#a9c9d8',hi:'#e3f2f8',side:'#4f7d94',sideD:'#2c4b5e',crack:'#5d8aa0',pressed:'#87adbf',dbl:'#ffc46b'},
   {name:'EL GLACIAR', stage:'#0e1830', top:'#d6ecff',hi:'#f5fbff',side:'#7aa3c8',sideD:'#3f6488',crack:'#86aed0',pressed:'#b5d3ee',dbl:'#ffb86b'},
   {name:'SALA DE MÁQUINAS', stage:'#1a1414', top:'#cfc6b8',hi:'#f2ece2',side:'#7d6f62',sideD:'#4a3f36',crack:'#8f8072',pressed:'#b3a798',dbl:'#ffb03b'},
+  {name:'LA CENTRAL', stage:'#0f1226', top:'#c4cde8',hi:'#eef2ff',side:'#5a6698',sideD:'#2f375f',crack:'#6a77aa',pressed:'#9eaad4',dbl:'#ffd23b'},
 ];
 const GROUP=['#4be3ff','#ffb03b','#ff4d6a'];
 const off=document.createElement('canvas'); let o=off.getContext('2d');
@@ -1674,6 +1685,7 @@ const MUS=(()=>{
     mainNuc:{tonic:62,scale:MIN,bpm:144,meter:8,lead:MAIN,chords:MAINCH,chordLen:4,inst:{w:.125,v:.04},bass:'bounce',arp:'16',drums:D3},
     mainCon:{tonic:57,scale:DOR,bpm:128,meter:8,lead:MAIN,chords:MAINCH,chordLen:4,inst:{w:.25,v:.04,echo:1},bass:'bounce',arp:'harp',arpOct:24,drums:D2},
     mainObs:{tonic:60,scale:LYD,bpm:108,meter:8,lead:MAIN,chords:MAINCH,chordLen:4,inst:{w:'tri',v:.09,vib:1,echo:1},bass:'bounce',arp:'harp',arpOct:24,drums:D1},
+    mainCen:{tonic:60,scale:MIN,bpm:136,meter:8,lead:MAIN,chords:MAINCH,chordLen:4,inst:{w:.125,v:.04,echo:1},bass:'bounce',arp:'16',drums:D3},
     mainMaq:{tonic:55,scale:MIX,bpm:138,meter:8,lead:MAIN,chords:MAINCH,chordLen:4,inst:{w:.25,v:.04},bass:'bounce',arp:'16',drums:D3},
     mainGla:{tonic:64,scale:LYD,bpm:126,meter:8,lead:MAIN,chords:MAINCH,chordLen:4,inst:{w:'tri',v:.09,vib:1,echo:1},bass:'bounce',arp:'harp',arpOct:24,drums:D2},
     mainCis:{tonic:59,scale:DOR,bpm:116,meter:8,lead:MAIN,chords:MAINCH,chordLen:4,inst:{w:.25,v:.04,echo:1},bass:'bounce',arp:'harp',arpOct:24,drums:D2},
@@ -1695,6 +1707,12 @@ const MUS=(()=>{
              '4 - 7 - 9 - 8 7  6 - 7 - 4 - 3 -  2 - 3 4 3 - 1 -  0 - - - - - - _'),
       chords:[0,1,0,1,0,1,4,0],chordLen:8,inst:{w:'tri',v:.09,vib:1,echo:1},bass:'drone',arp:'harp',arpOct:24,
       drums:['t','_','h','_','t','_','h','_']},
+    // La Central · «Chispa»: C minor, nervous arpeggios, i–bVI–bIII–bVII
+    chispa:{tonic:60,scale:MIN,bpm:128,meter:8,
+      lead:T('7 - 7 5 4 - 2 4  3 - - _ 0 - 2 -  5 - 5 3 2 - 0 2  -1 - - _ 4 - 5 -  '+
+             '7 - 9 7 10 - 9 7  5 - 4 5 7 - - _  4 - 3 2 0 - 2 -1  0 - - - - - - _'),
+      chords:[0,5,2,6,0,5,4,0],chordLen:8,inst:{w:.25,v:.04,echo:1},bass:[0,0,7,0,0,7,5,7],arp:'16',
+      drums:['kh','h','sh','h','kh','h','sh','sh']},
     // Sala de máquinas · «Turbina»: G mixolydian, driving, pistons in the bass
     turbina:{tonic:55,scale:MIX,bpm:132,meter:8,
       lead:T('0 - 0 4 2 - 0 -1  0 - 2 - 4 - - _  3 - 3 6 5 - 3 2  1 - - _ 4 - 6 -  '+
@@ -1741,7 +1759,7 @@ const MUS=(()=>{
       chords:[0,5,6,0,0,5,6,0],chordLen:8,inst:{w:.125,v:.04},bass:[0,0,4,0,0,4,7,4],arp:'16',
       drums:['kH','H','sH','H','kH','kH','sH','H']},
   };
-  const ZONE_SONGS=[['ventanal','mainOfi'],['aliento','mainFri'],['engranajes','mainAlm'],['pulso','mainNuc'],['corriente','mainCon'],['constelacion','mainObs'],['raices','mainSot'],['goteo','mainCis'],['escarcha','mainGla'],['turbina','mainMaq']];
+  const ZONE_SONGS=[['ventanal','mainOfi'],['aliento','mainFri'],['engranajes','mainAlm'],['pulso','mainNuc'],['corriente','mainCon'],['constelacion','mainObs'],['raices','mainSot'],['goteo','mainCis'],['escarcha','mainGla'],['turbina','mainMaq'],['chispa','mainCen']];
   let ac=null, bus=null, timer=0, z=null, zName='', step=0, nextT=0, on=false, waves={}, noise=null;
   const midi=(deg,sc,tonic)=>{const o=Math.floor(deg/7),d=((deg%7)+7)%7;return tonic+12*o+sc[d];};
   const hz=m=>440*Math.pow(2,(m-69)/12);
