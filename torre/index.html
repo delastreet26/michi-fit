@@ -291,12 +291,12 @@ const LEVELS = [
 {"name": "Freno doble", "tip": "La baldosa de dos marcas te frena dos veces. Guárdala.", "map": ["S=====", "=X.=.=", "===.==", "=2=X==", "======", "E====="], "par": 35},
 {"name": "Botón en la pista", "tip": "Para frenar en el botón necesitas algo contra lo que chocar.", "map": ["S=====", "=X.===", "==I===", "===X==", "===o==", "EG===="], "par": 40},
 {"name": "Sentido del hielo", "tip": "Una flecha solo te frena si resbalas hacia donde apunta. Si no, es una pared.", "map": ["S==.<=", "=X====", "=====^", "==.X==", "======", "E====="], "par": 40},
-{"name": "Rayo de freno", "tip": "El rayo encendido también te frena. Apágalo y enciéndelo cuando toque.", "map": ["S=====", "=X====", "====K=", "Z.=X==", ".=====", "E====="], "em": ["R0"], "par": 40},
+{"name": "Rayo en la pista", "tip": "Si resbalas contra el rayo, te electrocutas. Apágalo con la palanca antes de cruzar su fila.", "map": ["S=.===", "=X====", "======", "Z.==X=", "======", "E==K=="], "em": ["R0"], "par": 35},
 {"name": "Ventolera", "tip": "El viento te cierra el paso. Gíralo para que te lleve.", "map": ["S.====", "=X==.=", "======", "===X=V", "====.=", "E====="], "fan": ["U2*"], "par": 40},
 {"name": "Patinaje entre salas", "tip": "Sales del portal resbalando en la misma dirección.", "map": ["S===P=", ".X====", "===X==", "XXXXXX", "=.X===", "===P=E"], "par": 45},
 {"name": "Llave al viento", "tip": "Gira el ventilador y deja que el aire te lleve al candado.", "map": ["=X==XXE", "=S...#.", "===X^#=", "=XC=.#L", "====X#=", "X=V=##="], "fan": ["D2*"], "par": 45},
-{"name": "Deshielo", "tip": "El fuego te frena mientras arde. Apágalo con el bloque, pero no antes de tiempo.", "map": ["S=F===", "=X=I==", "=====.", "===X=.", "======", "E====="], "par": 55},
-{"name": "Ida y vuelta", "tip": "Portales que suben y bajan, un río, un rayo y un ventilador. Todo cuenta.", "map": ["S#.Q##", ".X..=X", "....C#", "#XI.=#", "##PI.#", "------", ".~.P.E", ".~V.FX", "L~..##", ".~..#Z", "Q==X##"], "em": ["L0"], "fan": ["L0*"], "par": 60},
+{"name": "Pista en llamas", "tip": "Resbalar hacia el fuego te quema. Lleva el bloque de hielo hasta él antes de patinar por esa columna.", "map": ["S===F=", "=X.===", "===I=.", "===X=.", "======", "E====="], "par": 55},
+{"name": "Ida y vuelta helada", "tip": "Portales que suben y bajan, un río, un rayo y un ventilador. Todo cuenta.", "map": ["S#.Q##", ".X..=X", "....C#", "#XI.=#", "##PI.#", "------", ".~.P.E", ".~V.FX", "L~..##", ".~..#Z", "Q==X##"], "em": ["L0"], "fan": ["L0*"], "par": 60},
 {"name": "Correo helado", "tip": "Lo que entra resbalando por un portal sale resbalando por el otro. Y se hunde si hay río.", "map": ["S=====", "=X==.I", "=====P", "XXXXXX", "=====P", "~~~~~~", "E=.==="], "par": 30},
 {"name": "Puente desde arriba", "tip": "El río está en el piso de abajo. El hielo, en este.", "map": ["ST===", "=X==I", "====T", "===X=", "-----", "==.==", "=====", "~~~~~", "E===="], "par": 35},
 {"name": "Dos bloques", "tip": "Uno para cruzar ya. El otro tiene trabajo antes de ser puente.", "map": ["S=====", "=X====", "I==I=o", "~~~~~~", "===X==", "EG===="], "par": 40},
@@ -512,7 +512,10 @@ function tryMove0(L,s,d){
     let c=ni;
     for(let g=0;g<64;g++){
       const ti=nxt(L,c,d,via); if(ti<0) break; const tt=n.type[ti];
-      if(n.ice.indexOf(ti)>=0||zapped(L,n,ti)) break;
+      if(n.ice.indexOf(ti)>=0) break;
+      // sliding into a beam or a fire is no brake: it kills you
+      if(zapped(L,n,ti)){ev.push({k:'step',from:s.p,to:ti});ev.push({k:'shock',i:ti,walk:true,slide:true});n.p=ti;n.dead=true;return {s:n,ev};}
+      if(tt===T.FIRE){ev.push({k:'step',from:s.p,to:ti});ev.push({k:'burn',i:ti,slide:true});n.p=ti;n.dead=true;return {s:n,ev};}
       if(tt===T.ICEFLOOR){c=ti;continue;}
       if(tt===T.VOID||(n.r[ti]===0&&(tt===T.FLOOR||tt===T.SWITCH||tt===T.ARROW||tt===T.SECRET))){
         ev.push({k:'step',from:s.p,to:ti}); ev.push({k:'fall',i:ti}); n.p=ti; n.dead=true; return {s:n,ev};}
@@ -1109,9 +1112,9 @@ function playEvents(prev,ev){
     if(e.k==='lever'){sfx('lever');shake=3;burst(e.i,[GROUP[S.ph],'#ffffff'],10);}
     if(e.k==='win'){const w=anim?Math.max(120,anim.t0+anim.dur-t):120; falling={t0:t+w};sfx('fall');}
     if(e.k==='fall'){const w=anim?anim.t0+anim.dur-t:0; falling={t0:t+w,dead:true,why:(e.via||(ev.find(x=>x.k==='step')||{}).via)?'portal':'fall'};setTimeout(()=>sfx('fall'),w);}
-    if(e.k==='burn'){const w=anim?Math.max(0,anim.t0+anim.dur-t):0; falling={t0:t+w,dead:true,burn:true,why:'burn'};
+    if(e.k==='burn'){const w=anim?Math.max(0,anim.t0+anim.dur-t):0; falling={t0:t+w,dead:true,burn:true,why:e.slide?'slideburn':'burn'};
       setTimeout(()=>{sfx('burn');shake=5;burst(e.i,['#ff4d3d','#ff9a3d','#ffe07a'],24);try{navigator.vibrate&&navigator.vibrate([60,30,40]);}catch(_){}},w);}
-    if(e.k==='shock'){const w=anim?Math.max(0,anim.t0+anim.dur-t):0; falling={t0:t+w,dead:true,shock:true,why:e.wind?'windbeam':e.walk?'beam':'zap'};
+    if(e.k==='shock'){const w=anim?Math.max(0,anim.t0+anim.dur-t):0; falling={t0:t+w,dead:true,shock:true,why:e.wind?'windbeam':e.slide?'slidebeam':e.walk?'beam':'zap'};
       setTimeout(()=>{sfx('zap');shake=6;burst(e.i,['#ffffff','#4be3ff','#ffd75e'],26);try{navigator.vibrate&&navigator.vibrate([40,30,60]);}catch(_){}},w);}
   }
   if(!S.win&&remaining(S)===0&&remaining(prev)>0){flashes.push({i:L.exit,t0:t});sfx('open');setTip('¡Trampilla abierta! Ve hacia ella.',true);}
@@ -1138,6 +1141,8 @@ const DEATH={
   zap:['¡Calambrazo!','El rayo te ha alcanzado. Antes de usar la palanca (o de apartar un bloque), mira la línea de puntos: es por donde pasará el rayo.'],
   beam:['¡Electrocutado!','Caminaste contra un rayo. Apágalo con la palanca o córtalo con un bloque o un ventilador antes de cruzar.'],
   windbeam:['¡Electrocutado!','El viento te empujó contra un rayo. Apágalo o córtalo antes de ponerte en la corriente.'],
+  slidebeam:['¡Electrocutado!','Resbalaste por el hielo hasta el rayo. Sobre el hielo no puedes frenar: apaga el rayo antes de patinar hacia él.'],
+  slideburn:['¡Chamuscado!','Resbalaste por el hielo hasta el fuego. Apágalo antes de patinar hacia él.'],
   burn:['¡Chamuscado!','Caminaste contra el fuego. Apágalo con un bloque de hielo o con el viento de un ventilador.'],
   portal:['¡Al vacío!','Al otro lado del portal había un agujero. Mira bien dónde sale antes de entrar.'],
   fall:['¡Al vacío!','Resbalaste por el hielo hasta un agujero. Al salir del hielo siempre acabas una baldosa más allá.']};
