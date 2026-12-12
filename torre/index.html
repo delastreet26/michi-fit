@@ -430,8 +430,10 @@ function carry(L,n,ev){
   // the current is a path (it may jump through portals): follow it to its end
   const i0=w.cells.indexOf(n.p); let j=i0;
   while(j+1<w.cells.length&&!zapped(L,n,w.cells[j+1])) j++;
-  if(j===i0) return;
   const from=n.p, viaTo=jj=>{ const jp=w.jumps.find(q=>q.at>i0&&q.at<=jj); return jp?[jp.a,jp.b]:null; };
+  // the wind blows you straight into a beam: electrocuted
+  if(j+1<w.cells.length){ const c=w.cells[j+1]; n.p=c; n.dead=true; ev.push({k:'carry',from,to:c,via:viaTo(j+1)}); ev.push({k:'shock',i:c,walk:true,wind:true}); return; }
+  if(j===i0) return;
   let c=w.cells[j]; const t=n.type[c];
   if(t===T.VOID||(n.r[c]===0&&t!==T.ICEFLOOR&&t!==T.EXIT)){ n.p=c; n.dead=true; ev.push({k:'carry',from,to:c,via:viaTo(j)}); ev.push({k:'fall',i:c}); return; }
   if(t===T.EXIT){ if(remaining(n)===0){ n.p=c; n.win=true; ev.push({k:'carry',from,to:c,via:viaTo(j)}); ev.push({k:'win',i:c}); } else { /* closed hatch: stop just before (a hole there swallows you) */ if(j-1>i0){ const pc=w.cells[j-1], pt=n.type[pc];
@@ -1095,7 +1097,7 @@ function playEvents(prev,ev){
     if(e.k==='fall'){const w=anim?anim.t0+anim.dur-t:0; falling={t0:t+w,dead:true,why:(e.via||(ev.find(x=>x.k==='step')||{}).via)?'portal':'fall'};setTimeout(()=>sfx('fall'),w);}
     if(e.k==='burn'){const w=anim?Math.max(0,anim.t0+anim.dur-t):0; falling={t0:t+w,dead:true,burn:true,why:'burn'};
       setTimeout(()=>{sfx('burn');shake=5;burst(e.i,['#ff4d3d','#ff9a3d','#ffe07a'],24);try{navigator.vibrate&&navigator.vibrate([60,30,40]);}catch(_){}},w);}
-    if(e.k==='shock'){const w=anim?Math.max(0,anim.t0+anim.dur-t):0; falling={t0:t+w,dead:true,shock:true,why:e.walk?'beam':'zap'};
+    if(e.k==='shock'){const w=anim?Math.max(0,anim.t0+anim.dur-t):0; falling={t0:t+w,dead:true,shock:true,why:e.wind?'windbeam':e.walk?'beam':'zap'};
       setTimeout(()=>{sfx('zap');shake=6;burst(e.i,['#ffffff','#4be3ff','#ffd75e'],26);try{navigator.vibrate&&navigator.vibrate([40,30,60]);}catch(_){}},w);}
   }
   if(!S.win&&remaining(S)===0&&remaining(prev)>0){flashes.push({i:L.exit,t0:t});sfx('open');setTip('¡Trampilla abierta! Ve hacia ella.',true);}
@@ -1121,6 +1123,7 @@ function burst(i,cols,n,steam){
 const DEATH={
   zap:['¡Calambrazo!','El rayo te ha alcanzado. Antes de usar la palanca (o de apartar un bloque), mira la línea de puntos: es por donde pasará el rayo.'],
   beam:['¡Electrocutado!','Caminaste contra un rayo. Apágalo con la palanca o córtalo con un bloque o un ventilador antes de cruzar.'],
+  windbeam:['¡Electrocutado!','El viento te empujó contra un rayo. Apágalo o córtalo antes de ponerte en la corriente.'],
   burn:['¡Chamuscado!','Caminaste contra el fuego. Apágalo con un bloque de hielo o con el viento de un ventilador.'],
   portal:['¡Al vacío!','Al otro lado del portal había un agujero. Mira bien dónde sale antes de entrar.'],
   fall:['¡Al vacío!','Resbalaste por el hielo hasta un agujero. Al salir del hielo siempre acabas una baldosa más allá.']};
