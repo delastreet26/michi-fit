@@ -1302,6 +1302,7 @@ function edCheck(){
   if(n('P')&&n('P')!==2) return 'Los portales van de dos en dos (🟣 tiene '+n('P')+').';
   if(n('Q')&&n('Q')!==2) return 'Los portales van de dos en dos (🟠 tiene '+n('Q')+').';
   if(n('T')&&!n('-')) return 'Las escotillas necesitan un piso debajo: sube «Pisos» a 2.';
+  try{ const L=parseLevel(def); if(zapped(L,L.init,L.start)) return 'El 🙂 inicio está dentro de un rayo: muévelo o tapa el rayo.'; }catch(e){}
   return null;
 }
 function edPaint(x,y,tap){
