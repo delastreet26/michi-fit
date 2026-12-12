@@ -628,6 +628,7 @@ const BIOMES=[
   {name:'SALA DE MÁQUINAS', stage:'#1a1414', top:'#cfc6b8',hi:'#f2ece2',side:'#7d6f62',sideD:'#4a3f36',crack:'#8f8072',pressed:'#b3a798',dbl:'#ffb03b'},
   {name:'LA CENTRAL', stage:'#0f1226', top:'#c4cde8',hi:'#eef2ff',side:'#5a6698',sideD:'#2f375f',crack:'#6a77aa',pressed:'#9eaad4',dbl:'#ffd23b'},
   {name:'EL LABERINTO', stage:'#151022', top:'#d9c9e6',hi:'#f6efff',side:'#8a6aa3',sideD:'#4c3763',crack:'#9478ad',pressed:'#bba6cf',dbl:'#ff9f6b'},
+  {name:'LA FUNDICIÓN', stage:'#1f100c', top:'#e3c4ae',hi:'#fbeadc',side:'#9a5c3e',sideD:'#5a301e',crack:'#a8684a',pressed:'#c9a088',dbl:'#ffcf4d'},
 ];
 const WARM_TILES={top:'#f2c27a',hi:'#ffe6b8',side:'#b9783e',sideD:'#6e4220',crack:'#a8703a',pressed:'#d9a35e',dbl:'#ff8f4d'};
 const GROUP=['#4be3ff','#ffb03b','#ff4d6a'];
@@ -1709,6 +1710,7 @@ const MUS=(()=>{
     mainNuc:{tonic:62,scale:MIN,bpm:144,meter:8,lead:MAIN,chords:MAINCH,chordLen:4,inst:{w:.125,v:.04},bass:'bounce',arp:'16',drums:D3},
     mainCon:{tonic:57,scale:DOR,bpm:128,meter:8,lead:MAIN,chords:MAINCH,chordLen:4,inst:{w:.25,v:.04,echo:1},bass:'bounce',arp:'harp',arpOct:24,drums:D2},
     mainObs:{tonic:60,scale:LYD,bpm:108,meter:8,lead:MAIN,chords:MAINCH,chordLen:4,inst:{w:'tri',v:.09,vib:1,echo:1},bass:'bounce',arp:'harp',arpOct:24,drums:D1},
+    mainFun:{tonic:52,scale:MIN,bpm:140,meter:8,lead:MAIN,chords:MAINCH,chordLen:4,inst:{w:.5,v:.035},bass:'bounce',arp:'16',drums:D3,swing:1},
     mainLab:{tonic:57,scale:DOR,bpm:120,meter:8,lead:MAIN,chords:MAINCH,chordLen:4,inst:{w:'tri',v:.09,vib:1,echo:1},bass:'bounce',arp:'harp',arpOct:24,drums:D2},
     mainCen:{tonic:60,scale:MIN,bpm:136,meter:8,lead:MAIN,chords:MAINCH,chordLen:4,inst:{w:.125,v:.04,echo:1},bass:'bounce',arp:'16',drums:D3},
     mainMaq:{tonic:55,scale:MIX,bpm:138,meter:8,lead:MAIN,chords:MAINCH,chordLen:4,inst:{w:.25,v:.04},bass:'bounce',arp:'16',drums:D3},
@@ -1732,6 +1734,12 @@ const MUS=(()=>{
              '4 - 7 - 9 - 8 7  6 - 7 - 4 - 3 -  2 - 3 4 3 - 1 -  0 - - - - - - _'),
       chords:[0,1,0,1,0,1,4,0],chordLen:8,inst:{w:'tri',v:.09,vib:1,echo:1},bass:'drone',arp:'harp',arpOct:24,
       drums:['t','_','h','_','t','_','h','_']},
+    // La Fundición · «Forja»: E minor, hammer on the anvil every bar
+    forja:{tonic:52,scale:MIN,bpm:124,meter:8,
+      lead:T('0 - 0 3 2 - 0 -2  -1 - 0 - 2 - - _  3 - 3 5 4 - 3 2  4 - - _ 7 - - _  '+
+             '7 - 5 4 5 - 4 2  3 - 2 0 2 - - _  -1 - 0 2 3 - 2 -1  0 - - - - - - _'),
+      chords:[0,5,6,0,3,5,4,0],chordLen:8,inst:{w:.5,v:.035},bass:[0,0,7,0,0,7,0,7],arp:'16',
+      drums:['kH','H','sH','kH','kH','H','sH','H']},
     // El Laberinto · «Eco»: A dorian, call and answer, every phrase comes back
     eco:{tonic:57,scale:DOR,bpm:108,meter:8,
       lead:T('0 - 2 4 3 - 2 0  4 - - _ 4 - - _  1 - 3 5 4 - 3 1  5 - - _ 5 - - _  '+
@@ -1790,7 +1798,7 @@ const MUS=(()=>{
       chords:[0,5,6,0,0,5,6,0],chordLen:8,inst:{w:.125,v:.04},bass:[0,0,4,0,0,4,7,4],arp:'16',
       drums:['kH','H','sH','H','kH','kH','sH','H']},
   };
-  const ZONE_SONGS=[['ventanal','mainOfi'],['aliento','mainFri'],['engranajes','mainAlm'],['pulso','mainNuc'],['corriente','mainCon'],['constelacion','mainObs'],['raices','mainSot'],['goteo','mainCis'],['escarcha','mainGla'],['turbina','mainMaq'],['chispa','mainCen'],['eco','mainLab']];
+  const ZONE_SONGS=[['ventanal','mainOfi'],['aliento','mainFri'],['engranajes','mainAlm'],['pulso','mainNuc'],['corriente','mainCon'],['constelacion','mainObs'],['raices','mainSot'],['goteo','mainCis'],['escarcha','mainGla'],['turbina','mainMaq'],['chispa','mainCen'],['eco','mainLab'],['forja','mainFun']];
   let ac=null, bus=null, timer=0, z=null, zName='', step=0, nextT=0, on=false, waves={}, noise=null;
   const midi=(deg,sc,tonic)=>{const o=Math.floor(deg/7),d=((deg%7)+7)%7;return tonic+12*o+sc[d];};
   const hz=m=>440*Math.pow(2,(m-69)/12);
