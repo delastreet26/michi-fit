@@ -253,7 +253,7 @@ const LEVELS = [
 {"name": "Triple corriente", "tip": "Tres rayos. Mira la línea de puntos antes de tocar la palanca.", "map": ["Z...Z", "#.K..", "#....", "E...S", "Z...."], "em": ["R0", "D1", "R1"], "par": 45},
 {"name": "Cuadro eléctrico", "tip": "Fuego, hielo y una palanca que no para quieta.", "map": ["Z..F.", ".....", "..KI.", "#.S.#", "E...Z"], "em": ["R1", "L0"], "par": 50},
 {"name": "Escudo de hielo", "tip": "El rayo vigila la salida. Ponle un escudo... y no olvides el fuego.", "map": ["Z##.EL", "....#.", "CS.I..", "......", "#.IF.."], "em": ["R2"], "par": 50},
-{"name": "Aislante", "tip": "El hielo para el rayo. Pero también tapa una baldosa.", "map": ["Z#.I.#", "......", "....S.", "E.L...", "#.C..#"], "em": ["R2"], "par": 50},
+{"name": "Aislante", "tip": "El hielo para el rayo. Pero también tapa una baldosa.", "map": ["Z#I..#", "......", "....S.", "E.L...", "#.C..#"], "em": ["R2"], "par": 50},
 {"name": "Compuerta viva", "tip": "La compuerta frena el rayo. Si la abres, ya no.", "map": ["#.....", "Z..G..", "#.oK..", "#.....", "Z..SE."], "em": ["R0", "R1"], "par": 55},
 {"name": "Candado eléctrico", "tip": "El candado frena el rayo. Ábrelo cuando el rayo duerma.", "map": ["Z#.L##", "..C...", "...KS.", "......", "Z..E.."], "em": ["R0", "R1"], "par": 55},
   {"name":"Deshielo","tip":"Un hielo apaga, el otro construye.","map":["F..I..","......","EX....","##S...","#$.2I.","#$..~."],"par":55},
@@ -289,17 +289,17 @@ const LEVELS = [
 {"name": "Hielo mensajero", "tip": "El bloque baja antes que tú. Abajo te hará falta… y luego te estorbará.", "map": ["S==.T", "=X===", ".IT==", "=====", "-----", "==.==", "E==X=", "X====", "==X.X"], "par": 50},
 {"name": "Puente resbaladizo", "tip": "El bloque sirve de pared… y también de puente.", "map": ["S====#", "=X====", "===.==", "==I=X=", "~~~~~~", "=.==.E"], "par": 35},
 {"name": "Freno doble", "tip": "La baldosa de dos marcas te frena dos veces. Guárdala.", "map": ["S=====", "=X.=.=", "===.==", "=2=X==", "======", "E====="], "par": 35},
-{"name": "Botón en la pista", "tip": "Para frenar en el botón necesitas algo contra lo que chocar.", "map": ["S=====", "=X.===", "==I===", "===X==", "===o==", "EG===="], "par": 40},
+{"name": "Botón en la pista", "tip": "Para frenar en el botón necesitas algo contra lo que chocar.", "map": ["S=====", "=X.===", "==IX==", "===X==", "===o==", "EG===="], "par": 40},
 {"name": "Sentido del hielo", "tip": "Una flecha solo te frena si resbalas hacia donde apunta. Si no, es una pared.", "map": ["S==.<=", "=X====", "=====^", "==.X==", "======", "E====="], "par": 40},
 {"name": "Rayo en la pista", "tip": "Si resbalas contra el rayo, te electrocutas. Apágalo con la palanca antes de cruzar su fila.", "map": ["S=.===", "=X====", "======", "Z.==X=", "======", "E==K=="], "em": ["R0"], "par": 35},
 {"name": "Ventolera", "tip": "El viento te cierra el paso. Gíralo para que te lleve.", "map": ["S.====", "=X==.=", "======", "===X=V", "====.=", "E====="], "fan": ["U2*"], "par": 40},
 {"name": "Patinaje entre salas", "tip": "Sales del portal resbalando en la misma dirección.", "map": ["S===P=", ".X====", "===X==", "XXXXXX", "=.X===", "===P=E"], "par": 45},
 {"name": "Llave al viento", "tip": "Gira el ventilador y deja que el aire te lleve al candado.", "map": ["=X==XXE", "=S...#.", "===X^#=", "=XC=.#L", "====X#=", "X=V=##="], "fan": ["D2*"], "par": 45},
-{"name": "Pista en llamas", "tip": "Resbalar hacia el fuego te quema. Lleva el bloque de hielo hasta él antes de patinar por esa columna.", "map": ["S===F=", "=X.===", "===I=.", "===X=.", "======", "E====="], "par": 55},
+{"name": "Pista en llamas", "tip": "Resbalar hacia el fuego te quema. Lleva el bloque de hielo hasta él antes de patinar por esa columna.", "map": ["S===F=", "=X.===", "===I=X", "===X=.", "======", "E====="], "par": 55},
 {"name": "Ida y vuelta helada", "tip": "Portales que suben y bajan, un río, un rayo y un ventilador. Todo cuenta.", "map": ["S#.Q##", ".X..=X", "....C#", "#XI.=#", "##PI.#", "------", ".~.P.E", ".~V.FX", "L~..##", ".~..#Z", "Q==X##"], "em": ["L0"], "fan": ["L0*"], "par": 60},
 {"name": "Correo helado", "tip": "Lo que entra resbalando por un portal sale resbalando por el otro. Y se hunde si hay río.", "map": ["S=====", "=X==.I", "=====P", "XXXXXX", "=====P", "~~~~~~", "E=.==="], "par": 30},
 {"name": "Puente desde arriba", "tip": "El río está en el piso de abajo. El hielo, en este.", "map": ["ST===", "=X==I", "====T", "===X=", "-----", "==.==", "=====", "~~~~~", "E===="], "par": 35},
-{"name": "Dos bloques", "tip": "Uno para cruzar ya. El otro tiene trabajo antes de ser puente.", "map": ["S=====", "=X====", "I==I=o", "~~~~~~", "===X==", "EG===="], "par": 40},
+{"name": "Dos bloques en la pista", "tip": "Uno para cruzar ya. El otro tiene trabajo antes de ser puente.", "map": ["S=====", "=X====", "I==I=o", "~~~~~~", "===X==", "EG===="], "par": 40},
 {"name": "Ascensor de portales", "tip": "Este portal sube y baja. La escotilla, solo baja… y aquí no te conviene.", "map": ["S.====", "PX====", "===T==", "======", "------", "======", "P==X==", "===.==", "E====="], "par": 40},
 {"name": "Pulsador helado", "tip": "Que el bloque pulse el botón por ti. Luego aún te servirá.", "map": ["S=====", "=X====", "======", "===X.=", "====Io", "EG===="], "par": 40},
 {"name": "Fuego del sótano", "tip": "El bloque cae antes que tú. Abajo hay un fuego que te cierra la salida.", "map": ["S=====", "=X==T=", ".=IT==", "===X==", "------", "=.=.==", "======", "==.===", "XXXFE#"], "par": 45},
@@ -567,6 +567,8 @@ function slideIce(L,n,k,dx,dy,ev){
       else if(!(dt===T.ICEFLOOR||((dt===T.FLOOR||dt===T.SWITCH||dt===T.ARROW||dt===T.SECRET)&&n.r[dst]>0))) break;
       n.r[ti]=1; if(!via.length) via.push(ti,dst); c=dst; break; }
     if(tt===T.ICEFLOOR||((tt===T.FLOOR||tt===T.SWITCH||tt===T.ARROW)&&n.r[ti]>0)){c=ti;continue;}
+    // a hole (void or a tile already stepped) swallows the block
+    if(tt===T.VOID||(n.r[ti]===0&&(tt===T.FLOOR||tt===T.SWITCH||tt===T.ARROW||tt===T.SECRET))){c=ti;end='lost';break;}
     break;
   }
   if(c===from) return hit;
