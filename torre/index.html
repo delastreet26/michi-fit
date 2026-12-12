@@ -487,10 +487,14 @@ function tryMove0(L,s,d){
   }
   if(!canEnter(L,n,ni)){
     const t=n.type[ni];
+    // walking into fire burns you; a portal that spits you out over a hole drops you
+    if(t===T.FIRE){ev.push({k:'step',from:s.p,to:ni});ev.push({k:'burn',i:ni});n.p=ni;n.dead=true;return {s:n,ev};}
+    if(via.length&&(t===T.VOID||(n.r[ni]===0&&(t===T.FLOOR||t===T.SWITCH||t===T.ARROW||t===T.SECRET||t===T.CHEST)))){
+      ev.push({k:'step',from:s.p,to:ni});ev.push({k:'fall',i:ni});n.p=ni;n.dead=true;return {s:n,ev};}
     tryMove.why=t===T.EXIT?'exit':t===T.LOCK?'lock':t===T.GATE?'gate':t===T.FIRE?'fire':t===T.WATER?'water':'';
     return null;
   }
-  if(zapped(L,n,ni)){tryMove.why='beam';return null;}
+  if(zapped(L,n,ni)){ev.push({k:'step',from:s.p,to:ni});ev.push({k:'shock',i:ni,walk:true});n.p=ni;n.dead=true;return {s:n,ev};}
   if(n.type[ni]===T.ICEFLOOR){
     // slide across the ice until the first non-ice tile; a hole there means a fall
     let c=ni;
@@ -575,7 +579,7 @@ function slideFan(L,n,k,d,ev){
   ev.push({k:'fanmove',f:k,from,to:c,via:via.length?via.slice(0,2):null});
   return true;
 }
-function hasMove(L,s){for(let d=0;d<4;d++) if(tryMove(L,s,d)) return true; return false;}
+function hasMove(L,s){for(let d=0;d<4;d++){const r=tryMove(L,s,d); if(r&&!r.s.dead) return true;} return false;}
 // LOGIC END
 
 /* =====================================================================
@@ -846,6 +850,11 @@ const biomeOf=i=>BIOMES[Math.min(BIOMES.length-1,Math.floor(i/10))];
 const $=id=>document.getElementById(id);
 function show(id){$('mapScreen').hidden=id!=='map';$('gameScreen').hidden=id!=='game';$('editScreen').hidden=id!=='edit'; if(id==='map'||id==='edit') MUS.start(-1); else if(id!=='game') MUS.stop(true);}
 
+// the player with a colour wash over just the sprite (burnt, electrified)
+const tintC=document.createElement('canvas'); tintC.width=tintC.height=40;
+function tintPlayer(x,y,face,t,blink,col,a){ const old=o; o=tintC.getContext('2d'); o.clearRect(0,0,40,40);
+  drawPlayer(12,12,face,t,blink); o.globalCompositeOperation='source-atop'; o.globalAlpha=a; P(0,0,40,40,col); o.globalAlpha=1; o.globalCompositeOperation='source-over';
+  o=old; o.drawImage(tintC,x-12,y-12); }
 function miniSprite(c,fn){const old=o;o=c.getContext('2d');o.clearRect(0,0,c.width,c.height);fn();o=old;}
 miniSprite($('logoSprite'),()=>drawPlayer(0,0,2,0,false));
 
@@ -1083,8 +1092,10 @@ function playEvents(prev,ev){
     if(e.k==='switch'){sfx('switch');shake=5;}
     if(e.k==='lever'){sfx('lever');shake=3;burst(e.i,[GROUP[S.ph],'#ffffff'],10);}
     if(e.k==='win'){const w=anim?Math.max(120,anim.t0+anim.dur-t):120; falling={t0:t+w};sfx('fall');}
-    if(e.k==='fall'){const w=anim?anim.t0+anim.dur-t:0; falling={t0:t+w,dead:true};setTimeout(()=>sfx('fall'),w);}
-    if(e.k==='shock'){const w=anim?Math.max(0,anim.t0+anim.dur-t):0; falling={t0:t+w,dead:true,shock:true};
+    if(e.k==='fall'){const w=anim?anim.t0+anim.dur-t:0; falling={t0:t+w,dead:true,why:(e.via||(ev.find(x=>x.k==='step')||{}).via)?'portal':'fall'};setTimeout(()=>sfx('fall'),w);}
+    if(e.k==='burn'){const w=anim?Math.max(0,anim.t0+anim.dur-t):0; falling={t0:t+w,dead:true,burn:true,why:'burn'};
+      setTimeout(()=>{sfx('burn');shake=5;burst(e.i,['#ff4d3d','#ff9a3d','#ffe07a'],24);try{navigator.vibrate&&navigator.vibrate([60,30,40]);}catch(_){}},w);}
+    if(e.k==='shock'){const w=anim?Math.max(0,anim.t0+anim.dur-t):0; falling={t0:t+w,dead:true,shock:true,why:e.walk?'beam':'zap'};
       setTimeout(()=>{sfx('zap');shake=6;burst(e.i,['#ffffff','#4be3ff','#ffd75e'],26);try{navigator.vibrate&&navigator.vibrate([40,30,60]);}catch(_){}},w);}
   }
   if(!S.win&&remaining(S)===0&&remaining(prev)>0){flashes.push({i:L.exit,t0:t});sfx('open');setTip('¡Trampilla abierta! Ve hacia ella.',true);}
@@ -1107,12 +1118,18 @@ function burst(i,cols,n,steam){
 }
 
 /* win / fail */
-function loseFall(zap){
+const DEATH={
+  zap:['¡Calambrazo!','El rayo te ha alcanzado. Antes de usar la palanca (o de apartar un bloque), mira la línea de puntos: es por donde pasará el rayo.'],
+  beam:['¡Electrocutado!','Caminaste contra un rayo. Apágalo con la palanca o córtalo con un bloque o un ventilador antes de cruzar.'],
+  burn:['¡Chamuscado!','Caminaste contra el fuego. Apágalo con un bloque de hielo o con el viento de un ventilador.'],
+  portal:['¡Al vacío!','Al otro lado del portal había un agujero. Mira bien dónde sale antes de entrar.'],
+  fall:['¡Al vacío!','Resbalaste por el hielo hasta un agujero. Al salir del hielo siempre acabas una baldosa más allá.']};
+function loseFall(why){
   over=true; playing=false;
   sfx('fail'); try{navigator.vibrate&&navigator.vibrate(80);}catch(e){}
-  modal(zap?`<h2>¡Calambrazo!</h2><p class="sub">El rayo te ha alcanzado. Antes de usar la palanca (o de apartar un bloque), mira la línea de puntos: es por donde pasará el rayo.</p>
-    <div class="btnrow"><button type="button" class="primary" data-a="restart">Reiniciar</button></div>`:`<h2>¡Al vacío!</h2><p class="sub">Resbalaste por el hielo hasta un agujero. Al salir del hielo siempre acabas una baldosa más allá.</p>
-    <div class="btnrow"><button type="button" class="primary" data-a="restart">Reiniciar</button></div>`,{restart:()=>restart()});
+  const D=DEATH[why]||DEATH.fall;
+  modal(`<h2>${D[0]}</h2><p class="sub">${D[1]}</p>
+    <div class="btnrow"><button type="button" data-a="undo">↶ Atrás</button><button type="button" class="primary" data-a="restart">Reiniciar</button></div>`,{restart:()=>restart(),undo:()=>{closeModal();over=false;playing=true;falling=null;undo();}});
 }
 function winLevel(){
   over=true; playing=false; MUS.stop(true);
@@ -1590,12 +1607,19 @@ function draw(t){
     if(falling.shock){
       const jx=u<1?Math.round((Math.random()-.5)*3):0;
       if(t<falling.t0) drawPlayer(Math.round(px),Math.round(py)-4,facing,t,false);
-      else if(u<1){ drawPlayer(Math.round(px)+jx,Math.round(py)-4,facing,t,true);
-        if(Math.floor(t/60)%2){ o.globalCompositeOperation='source-atop'; o.globalAlpha=.85; P(Math.round(px)-2,Math.round(py)-8,20,20,'#ffffff'); o.globalAlpha=1; o.globalCompositeOperation='source-over'; }
+      else if(u<1){ const fl=Math.floor(t/60)%3; if(fl===0) drawPlayer(Math.round(px)+jx,Math.round(py)-4,facing,t,true);
+        else tintPlayer(Math.round(px)+jx,Math.round(py)-4,facing,t,true,fl===1?'#ffffff':'#4be3ff',.85);
         if(Math.random()<.5) parts.push({x:px+8+(Math.random()-.5)*12,y:py+4+(Math.random()-.5)*10,vx:(Math.random()-.5)*1.4,vy:-Math.random()*1.2,life:.6,c:Math.random()<.5?'#4be3ff':'#ffffff'}); }
       else{ o.globalAlpha=Math.max(0,1-(u-1)*4); drawPlayer(Math.round(px),Math.round(py)-4,facing,t,true); o.globalAlpha=1; }
+    }else if(falling.burn){
+      if(t<falling.t0) drawPlayer(Math.round(px),Math.round(py)-4,facing,t,false);
+      else if(u<1){ const hop=Math.round(Math.sin(Math.min(1,u*2.5)*Math.PI)*5);
+        // tint orange, then char to black
+        tintPlayer(Math.round(px),Math.round(py)-4-hop,facing,t,true,u<.45?'#ff7a2e':'#2a1410',Math.min(.9,.3+u*1.4));
+        if(Math.random()<.7) parts.push({x:px+4+Math.random()*8,y:py+2-hop+Math.random()*6,vx:(Math.random()-.5)*.6,vy:-.6-Math.random()*1.2,life:.7,c:['#ff4d3d','#ff9a3d','#ffe07a','#6b5a5a'][(Math.random()*4)|0]}); }
+      else{ o.globalAlpha=Math.max(0,1-(u-1)*4); tintPlayer(Math.round(px),Math.round(py)-4,facing,t,true,'#2a1410',.9); o.globalAlpha=1; }
     }else if(u<1){o.save();o.translate(Math.round(px)+8,Math.round(py)+6);o.rotate(u*5);o.scale(1-u,1-u);drawPlayer(-8,-8,facing,t,false);o.restore();}
-    if(u>=1.2&&!over){ if(falling.dead) loseFall(falling.shock); else winLevel(); }
+    if(u>=1.2&&!over){ if(falling.dead) loseFall(falling.why); else winLevel(); }
   }else drawPlayer(Math.round(px),Math.round(py)-4-hop+bob,facing,t,blink);
   // particles
   parts=parts.filter(p=>p.life>0);
@@ -1795,6 +1819,7 @@ function sfx(k){
     case 'ice': tone(900,.22,'triangle',.05,450); break;
     case 'wind': tone(300,.35,'sawtooth',.015,900); tone(200,.35,'triangle',.03,600); break;
     case 'fizz': tone(1600,.3,'sawtooth',.02,300); break;
+    case 'burn': tone(300,.35,'sawtooth',.05,60); tone(1800,.25,'square',.015,400); break;
     case 'splash': tone(500,.25,'triangle',.06,120); break;
     case 'key': tone(880,.07,'square',.05); tone(1320,.12,'square',.05,null,.07); break;
     case 'unlock': tone(330,.06,'square',.05); tone(495,.1,'square',.05,null,.06); break;
