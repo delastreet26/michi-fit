@@ -1,0 +1,27 @@
+{
+ "id": "nocturno",
+ "variante": "dia",
+ "titulo": "Nocturno del tejado",
+ "duracion": 40.69,
+ "bpm": 70,
+ "lufs": -14,
+ "tp": -2.22,
+ "marcas": [
+  {
+   "seccion": "intro",
+   "t": 0.5
+  },
+  {
+   "seccion": "A",
+   "t": 3.9285714285714275
+  },
+  {
+   "seccion": "B",
+   "t": 17.642857142857157
+  },
+  {
+   "seccion": "fin",
+   "t": 31.357142857142822
+  }
+ ]
+}

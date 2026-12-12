@@ -1,0 +1,117 @@
+[
+ {
+  "name": "Rosa de los vientos",
+  "map": [
+   "V..#E",
+   ".....",
+   "....#",
+   "#.S..",
+   "F...."
+  ],
+  "fan": [
+   "R2*"
+  ],
+  "nota": "giratorio: fuego y luego arrastre"
+ },
+ {
+  "name": "Ráfagas",
+  "map": [
+   "VF..#E",
+   "......",
+   ".#K#..",
+   "...S..",
+   "....#V"
+  ],
+  "fan": [
+   "R1",
+   "U2"
+  ],
+  "nota": "tres palancazos"
+ },
+ {
+  "name": "Torbellino",
+  "map": [
+   "##..S.",
+   "V#....",
+   ".#..I.",
+   ".$$...",
+   ".E...V"
+  ],
+  "fan": [
+   "U2*",
+   "L2"
+  ],
+  "nota": "giratorio + bloque + gemas"
+ },
+ {
+  "name": "Soplo de compuerta",
+  "map": [
+   "S...##",
+   "#.Go..",
+   "FIV#..",
+   "......",
+   "E....."
+  ],
+  "fan": [
+   "D2*"
+  ],
+  "nota": "compuerta + giratorio: el viento lanza el hielo al fuego"
+ },
+ {
+  "name": "Soplo",
+  "map": [
+   "..S..",
+   ".....",
+   "V.FI.",
+   "#....",
+   "K...E"
+  ],
+  "fan": [
+   "R1"
+  ],
+  "nota": "palanca: el viento apaga y empuja"
+ },
+ {
+  "name": "Apagón",
+  "map": [
+   "VK...",
+   ".E...",
+   "F....",
+   "F....",
+   "..#S."
+  ],
+  "fan": [
+   "D1"
+  ],
+  "nota": "palanca: sopla dos fuegos"
+ },
+ {
+  "name": "Viento helado",
+  "map": [
+   "..=..",
+   ".E=..",
+   "V.=..",
+   "#.I..",
+   "#..S."
+  ],
+  "fan": [
+   "R2"
+  ],
+  "nota": "hielo + viento"
+ },
+ {
+  "name": "Alta tensión",
+  "map": [
+   ".....",
+   "....E",
+   "..KS.",
+   ".....",
+   "#Z..Z"
+  ],
+  "em": [
+   "U1",
+   "U0"
+  ],
+  "nota": "rayos alternos"
+ }
+]

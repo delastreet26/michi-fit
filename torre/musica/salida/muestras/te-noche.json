@@ -1,0 +1,27 @@
+{
+ "id": "te",
+ "variante": "noche",
+ "titulo": "Té en la sala de mapas",
+ "duracion": 71.45,
+ "bpm": 74,
+ "lufs": -14,
+ "tp": -3.84,
+ "marcas": [
+  {
+   "seccion": "intro",
+   "t": 0.5
+  },
+  {
+   "seccion": "A",
+   "t": 6.986486486486485
+  },
+  {
+   "seccion": "B",
+   "t": 32.932432432432485
+  },
+  {
+   "seccion": "fin",
+   "t": 58.87837837837831
+  }
+ ]
+}

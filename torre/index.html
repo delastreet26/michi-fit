@@ -1,0 +1,1900 @@
+<title>Torre de Baldosas</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="theme-color" content="#140f26">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Rubik:wght@400;500;700&display=swap">
+<style>
+/* Layout: two screens. Map = a vertical cross-section of the tower, one floor node per level, scrolling down.
+   Game = pixel-art floor plan centred, HUD on top, three chunky buttons below. Single dark arcade look. */
+:root{
+  --bg:#140f26;        /* night inside the tower */
+  --panel:#231b40;
+  --line:#0b0817;      /* hard pixel outline */
+  --fg:#f8f0e3;
+  --muted:#a69fc8;
+  --coral:#e8764f;     /* the protagonist */
+  --coral-d:#a84a2e;
+  --gold:#ffd75e;      /* stars, sparks */
+  --mint:#5ef2c5;      /* gems */
+  --danger:#ff5a6a;
+  --stage:#1d1636;
+  --pix:"Press Start 2P",ui-monospace,"Courier New",monospace;
+  --body:"Rubik",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  color-scheme:dark;
+}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:var(--body);overflow:hidden;touch-action:none;
+  user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;box-sizing:border-box}
+.screen{height:100%;box-sizing:border-box;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:560px;margin:0 auto;height:100%;display:flex;flex-direction:column;gap:10px;padding-block:10px;box-sizing:border-box}
+
+/* pixel buttons */
+button{font:inherit;color:var(--fg);background:var(--panel);border:3px solid var(--line);border-radius:8px;padding:12px 10px;
+  font-weight:700;font-size:15px;cursor:pointer;box-shadow:0 4px 0 var(--line);transition:transform .05s}
+button:active{transform:translateY(3px);box-shadow:0 1px 0 var(--line)}
+button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+button.primary{background:var(--coral);color:#1b0d06}
+button.gold{background:var(--gold);color:#2a1a00}
+button:disabled{opacity:.45;cursor:default;transform:none}
+
+/* ---------- map ---------- */
+#mapScreen .wrap{gap:0;padding-block:0}
+.maphead{display:flex;flex-direction:column;gap:10px;padding-block:14px 10px;border-bottom:3px solid var(--line)}
+.logo{display:flex;align-items:center;gap:12px}
+.logo canvas{width:56px;height:56px;image-rendering:pixelated;flex:none}
+.logo h1{font-family:var(--pix);font-weight:400;font-size:18px;line-height:1.35;margin:0;color:var(--fg);text-shadow:3px 3px 0 var(--coral-d)}
+.logo h1 span{color:var(--coral)}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{font-family:var(--pix);font-size:10px;background:var(--panel);border:3px solid var(--line);border-radius:6px;padding:7px 9px;display:flex;gap:6px;align-items:center;font-variant-numeric:tabular-nums}
+.chip b{font-weight:400;color:var(--gold)}
+button.chip.snd{color:var(--ink,#fff);cursor:pointer;font-size:15px;padding:4px 10px;position:relative}
+button.chip.snd.off{opacity:.45}
+button.chip.snd.off::after{content:'';position:absolute;left:8px;right:8px;top:50%;height:3px;background:#ff4d5e;transform:rotate(-35deg);border-radius:2px}
+#tower{flex:1;min-height:0;overflow-y:auto;touch-action:pan-y;position:relative;-webkit-overflow-scrolling:touch}
+.towerIn{position:relative;padding-block:16px 60px}
+.band{position:relative;padding-block:8px}
+.bandLbl{font-family:var(--pix);font-size:9px;letter-spacing:.1em;color:var(--muted);text-align:center;padding:10px 0 36px}
+.row{height:92px;position:relative}
+.node{position:absolute;top:8px;width:66px;height:66px;margin-left:-33px;padding:0;border-radius:12px;font-family:var(--pix);font-size:14px;font-weight:400;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
+.node .st{font-size:9px;letter-spacing:1px;color:var(--gold)}
+.node.done{background:#3a2f63}
+.node.cur{background:var(--coral);color:#1b0d06;animation:pulse 1.2s ease-in-out infinite}
+.node.locked{background:#191430;color:#5d5683;opacity:1}
+.node .when{position:absolute;top:72px;white-space:nowrap;font-family:var(--body);font-size:11px;color:var(--muted);font-weight:500}
+.node canvas.me{position:absolute;width:40px;height:40px;top:-34px;image-rendering:pixelated;pointer-events:none}
+@keyframes pulse{50%{transform:scale(1.07)}}
+#pathSvg{position:absolute;left:0;top:0;width:100%;pointer-events:none}
+.mapfoot{font-size:13px;color:var(--muted);text-align:center;padding:10px 0;border-top:3px solid var(--line)}
+.mapfoot b{color:var(--gold);font-family:var(--pix);font-size:11px;font-weight:400}
+
+/* ---------- game ---------- */
+.hud{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center}
+.badge{font-family:var(--pix);font-size:16px;background:var(--coral);color:#1b0d06;border:3px solid var(--line);border-radius:8px;padding:9px 8px;min-width:54px;text-align:center;box-shadow:0 4px 0 var(--line)}
+.lvname{min-width:0}
+.lvname span{display:block;font-family:var(--pix);font-size:9px;color:var(--muted);letter-spacing:.08em;margin-bottom:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lvname b{display:block;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.timer{font-family:var(--pix);font-size:15px;color:var(--gold);text-align:right;min-width:64px;font-variant-numeric:tabular-nums}
+.timer.low{color:var(--danger);animation:blink .6s steps(2) infinite}
+.timer.idle{opacity:.6}
+@keyframes blink{50%{opacity:.35}}
+.stats{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+#stage{flex:1;min-height:0;position:relative;border-radius:12px;background:var(--stage);border:3px solid var(--line);
+  background-image:linear-gradient(rgba(255,255,255,.03) 2px,transparent 2px),linear-gradient(90deg,rgba(255,255,255,.03) 2px,transparent 2px);background-size:24px 24px}
+#cv{position:absolute;inset:0;width:100%;height:100%;display:block;image-rendering:pixelated}
+.tip{font-size:14px;line-height:1.4;text-align:center;min-height:40px;display:flex;align-items:center;justify-content:center;color:var(--fg);padding:0 6px}
+.tip.warn{color:var(--gold)}
+.ctrls{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+
+/* ---------- modal ---------- */
+.overlay{position:fixed;inset:0;background:rgba(8,5,18,.82);display:flex;align-items:flex-start;justify-content:center;z-index:20;overflow:auto;touch-action:pan-y;
+  padding:calc(env(safe-area-inset-top,0px) + 16px) max(16px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 16px) max(16px,env(safe-area-inset-left,0px));box-sizing:border-box}
+.card{margin:auto;background:var(--panel);border:3px solid var(--line);border-radius:12px;box-shadow:0 6px 0 var(--line);padding:22px 18px;max-width:400px;width:100%;
+  display:flex;flex-direction:column;gap:14px;text-align:center;box-sizing:border-box}
+.card h2{font-family:var(--pix);font-weight:400;font-size:16px;line-height:1.5;margin:0;color:var(--gold);text-wrap:balance}
+.card p{margin:0;line-height:1.5}
+.card .sub{color:var(--muted);font-size:14px}
+.card canvas.icon{width:96px;height:96px;margin:0 auto;image-rendering:pixelated}
+.stars{display:flex;justify-content:center;gap:10px;font-size:40px;line-height:1}
+.stars span{filter:grayscale(1) brightness(.4);transform:scale(.6);transition:transform .3s cubic-bezier(.3,1.8,.5,1),filter .3s}
+.stars span.on{filter:none;transform:scale(1)}
+.starlist{display:grid;grid-template-columns:auto 1fr;gap:6px 10px;text-align:left;font-size:14px}
+.starlist .ok{color:var(--gold)}
+.starlist .no{color:#5d5683}
+.btnrow{display:flex;gap:10px;flex-wrap:wrap}
+.btnrow button{flex:1 1 120px}
+textarea.share{width:100%;box-sizing:border-box;height:150px;font:13px/1.35 ui-monospace,monospace;background:#120d24;color:var(--fg);border:3px solid var(--line);border-radius:8px;padding:8px;resize:none}
+.toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 24px);transform:translateX(-50%);background:var(--gold);color:#2a1a00;font-weight:700;
+  border:3px solid var(--line);border-radius:8px;padding:10px 14px;z-index:40;box-shadow:0 4px 0 var(--line);max-width:calc(100% - 40px);text-align:center}
+@media (prefers-reduced-motion:reduce){.node.cur,.timer.low{animation:none}}
+
+/* ---------- level editor (taller) ---------- */
+#editScreen .wrap{gap:8px;overflow-y:auto;touch-action:pan-y;-webkit-overflow-scrolling:touch}
+.edHead{display:flex;align-items:center;gap:8px}
+.edHead h2{font-family:var(--pix);font-weight:400;font-size:13px;margin:0;color:var(--gold);flex:1}
+.edHead button{padding:8px 10px;font-size:13px}
+.edSize{display:flex;gap:6px;align-items:center;justify-content:center;flex-wrap:wrap;font-size:13px;color:var(--muted)}
+.edSize button{padding:4px 12px;font-size:16px;box-shadow:0 2px 0 var(--line)}
+.edSize b{font-family:var(--pix);font-size:11px;color:var(--fg);min-width:22px;text-align:center;font-weight:400}
+#edGrid{display:grid;gap:2px;margin:0 auto;touch-action:none;background:var(--line);border:3px solid var(--line);border-radius:8px}
+.edCell{position:relative;display:flex;align-items:center;justify-content:center;background:#d9c3a0;color:#2a1a00;font-size:20px;line-height:1;border-radius:3px;overflow:hidden}
+.edCell .dir{position:absolute;right:1px;bottom:0;font-size:12px;font-weight:700;color:#fff;text-shadow:0 0 2px #000,0 0 2px #000}
+.edCell .grp{position:absolute;left:2px;top:1px;font-size:10px;font-weight:700;color:#fff;text-shadow:0 0 2px #000,0 0 2px #000}
+.edCell.sep{background:repeating-linear-gradient(90deg,#ffd75e 0 6px,#231b40 6px 12px)}
+.edTools{position:sticky;top:-10px;z-index:3;background:var(--bg);padding:6px 0;display:flex;flex-direction:column;gap:6px;border-bottom:3px solid var(--line)}
+.edPal{display:flex;gap:6px;overflow-x:auto;touch-action:pan-x;padding:2px 2px 6px;scrollbar-width:thin}
+.edPal button{flex:none;min-width:62px}
+.edPal button{padding:6px 2px;font-size:20px;line-height:1.1;display:flex;flex-direction:column;align-items:center;gap:2px;box-shadow:0 3px 0 var(--line)}
+.edPal button small{font-size:10px;font-weight:500;color:var(--muted);white-space:nowrap}
+.edPal button.on{background:var(--gold);color:#2a1a00}
+.edPal button.on small{color:#2a1a00}
+.edOpts{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;font-size:12px;color:var(--muted);align-items:center}
+.edOpts button{padding:6px 9px;font-size:12px;box-shadow:0 2px 0 var(--line)}
+.edOpts button.on{background:var(--gold);color:#2a1a00}
+.edFields{display:flex;flex-direction:column;gap:6px}
+.edFields input{font:inherit;font-size:15px;color:var(--fg);background:#120d24;border:3px solid var(--line);border-radius:8px;padding:9px 10px;user-select:text;-webkit-user-select:text}
+.edActs{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.edActs button{padding:10px 6px;font-size:14px}
+.edMsg{font-size:13px;color:var(--muted);text-align:center;min-height:18px;line-height:1.4}
+.edMsg.ok{color:var(--mint)} .edMsg.bad{color:var(--danger)}
+
+</style>
+
+<!-- ============ MAP ============ -->
+<section class="screen" id="mapScreen">
+  <div class="wrap">
+    <div class="maphead">
+      <div class="logo">
+        <canvas id="logoSprite" width="16" height="16" aria-hidden="true"></canvas>
+        <h1 id="logoTitle">TORRE DE<br><span>BALDOSAS</span></h1>
+      </div>
+      <div class="chips">
+        <div class="chip" title="Días seguidos superando una planta">🔥 <b id="cStreak">0</b> días</div>
+        <div class="chip">⭐ <b id="cStars">0</b></div>
+        <div class="chip">💎 <b id="cGems">0</b></div>
+        <button class="chip" id="bSkin" type="button" aria-label="Tu personaje">🎨</button>
+        <button class="chip" id="bEdit" type="button" aria-label="Crear niveles">✏️ Crear</button>
+      </div>
+    </div>
+    <div id="tower"><div class="towerIn" id="towerIn"><svg id="pathSvg" aria-hidden="true"></svg></div></div>
+    <div class="mapfoot" id="mapFoot"></div>
+  </div>
+</section>
+
+<!-- ============ GAME ============ -->
+<section class="screen" id="gameScreen" hidden>
+  <div class="wrap">
+    <div class="hud">
+      <div class="badge" id="badge">-1</div>
+      <div class="lvname"><span id="biomeLbl">OFICINAS</span><b id="lvName">Primer paso</b></div>
+      <div class="timer" id="moveCount">👣 0</div>
+    </div>
+    <div class="stats">
+      <div class="chip">BALDOSAS <b id="left">0</b></div>
+      <div class="chip" id="gemChip">💎 <b id="gems">0/0</b></div>
+      <div class="chip" id="keyChip">🗝 <b id="keys">0</b></div>
+      <button class="chip snd" id="bMusic" type="button" aria-label="Música" aria-pressed="true">🎵</button>
+      <button class="chip snd" id="bSfx" type="button" aria-label="Efectos de sonido" aria-pressed="true">🔊</button>
+    </div>
+    <div id="stage"><canvas id="cv"></canvas></div>
+    <div class="tip" id="tip"></div>
+    <div class="ctrls">
+      <button id="bUndo" type="button">↶ Atrás</button>
+      <button id="bRestart" type="button">⟳ Reiniciar</button>
+      <button id="bMap" type="button">Mapa</button>
+    </div>
+  </div>
+</section>
+
+<!-- ============ TALLER (level editor) ============ -->
+<section class="screen" id="editScreen" hidden>
+  <div class="wrap">
+    <div class="edHead"><button type="button" id="edBack">‹ Mapa</button><h2>TALLER</h2></div>
+    <div class="edSize">Ancho <button type="button" data-s="w-">−</button><b id="edW">5</b><button type="button" data-s="w+">+</button>
+      &nbsp; Alto <button type="button" data-s="h-">−</button><b id="edH">5</b><button type="button" data-s="h+">+</button>
+      &nbsp; Pisos <button type="button" data-s="p-">−</button><b id="edP">1</b><button type="button" data-s="p+">+</button></div>
+    <div class="edTools"><div class="edPal" id="edPal"></div><div class="edOpts" id="edOpts"></div></div>
+    <div id="edGrid"></div>
+    <div class="edMsg" id="edMsg">Elige una pieza y toca las casillas. Toca otra vez un rayo, ventilador o flecha para girarlo.</div>
+    <div class="edFields"><input id="edName" maxlength="40" placeholder="Nombre del nivel"><input id="edTip" maxlength="120" placeholder="Pista (opcional)"></div>
+    <div class="edActs">
+      <button type="button" class="primary" id="edPlay">▶ Probar</button>
+      <button type="button" id="edSolve">🧠 ¿Tiene solución?</button>
+      <button type="button" class="gold" id="edBankSave">💾 Guardar en el banco</button>
+      <button type="button" id="edBank">🏦 Banco de niveles</button>
+      <button type="button" id="edLoad">📥 Abrir…</button>
+      <button type="button" id="edDup">🧬 Hacer variante</button>
+      <button type="button" id="edCopy">📋 Copiar texto</button>
+    </div>
+  </div>
+</section>
+
+<div class="overlay" id="modal" hidden><div class="card" id="card"></div></div>
+<div class="toast" id="toast" hidden></div>
+
+<script>
+// LOGIC START
+const LEVELS = [
+  {"name": "Primer paso", "tip": "Desliza para moverte. Pisa todas las baldosas y baja.", "map": ["S..", "##.", "E.."], "par": 30},
+  {"name": "Rodeo", "tip": "Las baldosas se hunden al salir de ellas. No te encierres.", "map": ["S...", "....", ".E.."], "par": 30},
+  {"name": "El destello", "tip": "¿Ves un destello en la pared? Las gemas son opcionales.", "map": ["...#", "S..#", "..$$", "...E"], "par": 30},
+  {"name": "Dos pisadas", "tip": "La baldosa con dos marcas aguanta dos pisadas.", "map": ["ES.##", ".X.##", "..2..", "##.X.", "##..."], "par": 30},
+  {"name": "La encrucijada", "tip": "Cuatro caminos y un solo cruce.", "map": [".S...", ".X.X.", ".#2..", ".X.X.", "...E."], "par": 30},
+  {"name": "Columnas", "tip": "Rodea los pilares sin dejarte ninguna baldosa.", "map": ["S.X..", "..X..", ".....", "..X..", "..X.E"], "par": 30},
+  {"name": "Dirección única", "tip": "Las flechas solo se cruzan en su sentido.", "map": ["...S", "..>.", "E...", "...."], "par": 30},
+  {"name": "Contracorriente", "tip": "Dos flechas que se miran. ¿Por cuál empiezas?", "map": ["..S..", ".>...", ".....", "...<.", "....E"], "par": 30},
+  {"name": "Doble sentido", "tip": "Una baldosa doble pegada a una flecha.", "map": [".E...", "..2>.", ".....", ".X...", "...S."], "par": 30},
+  {"name": "Jefe de oficinas", "tip": "Dos pasadizos y una salida al lado. El orden lo es todo.", "map": ["...$$", ".X...", "E.2>.", "S..X.", "$$..."], "par": 30},
+  {"name": "Pista de hielo", "tip": "El hielo te hace resbalar hasta la primera baldosa que no es hielo.", "map": ["SE.#", "....", ".===", "...."], "par": 30},
+  {"name": "Una más allá", "tip": "Mira bien dónde termina el hielo antes de pisarlo.", "map": ["....", ".==.", "#...", "#.SE"], "par": 30},
+  {"name": "Cruce helado", "tip": "Por dónde entras en la cruz decide dónde sales.", "map": [".=..E", ".=...", "====S", ".=...", ".=..#"], "par": 30},
+  {"name": "Ida y vuelta", "tip": "El hielo no se rompe: puedes cruzarlo tantas veces como quieras.", "map": ["S#...", "=....", "====.", "E...."], "par": 30},
+  {"name": "Bloque y llama", "tip": "Empuja el bloque contra el fuego para apagarlo.", "map": ["....E", ".==F.", "...I.", "...S#"], "par": 30},
+  {"name": "Carambola", "tip": "Lanza un bloque contra el otro: el que choca se para y el otro sale disparado.", "map": [".I.IF", ".....", ".....", "#.SE."], "par": 30},
+  {"name": "Patinaje", "tip": "Los bloques también resbalan sobre el hielo.", "map": [".....", ".I..S", ".=..#", ".=.#E", ".=.F."], "par": 30},
+  {"name": "Tres en fila", "tip": "Tres bloques en fila. ¿Por cuál empiezas?", "map": ["...", ".I.", "..S", "#I.", "...", "EI.", ".F."], "par": 30},
+  {"name": "Escarcha", "tip": "Algo brilla entre el hielo.", "map": ["S..E.", ".==$.", "...$#", ".===.", "....."], "par": 30},
+  {"name": "Cámara frigorífica", "tip": "Cruz de hielo, dos bloques y una llama.", "map": ["#=.$EF", "===$.I", ".=....", "..S.I.", "......"], "par": 30},
+{"name": "La llave olvidada", "tip": "El candado está ahí mismo. La llave, no tanto.", "map": ["C..", ".#S", "...", "##L", "...", "E.."], "par": 30},
+{"name": "Puente de hielo", "tip": "Un bloque hundido en el agua hace de puente. ¿Dónde lo necesitas?", "map": ["......", ".I...S", "~~~~~~", "...###", "....E#"], "par": 40},
+{"name": "El interruptor", "tip": "Las compuertas se abren al pisar el interruptor rojo.", "map": ["....S", ".#...", ".#.G.", "...GE", "..o.#"], "par": 40},
+{"name": "Archivo muerto", "tip": "Primero la llave. Y quizá un pasadizo secreto.", "map": ["$...E", "$..C.", "#.2..", "..L.#", "S...#"], "par": 45},
+{"name": "La cámara", "tip": "La salida está a un paso... o a veinticinco.", "map": ["S....#", "E.G...", "L..C#.", "#..$$.", "#...o."], "par": 50},
+  {"name":"Dos bloques","tip":"Dos hielos, dos fuegos, un solo camino.","map":["FI..$#",".F..$#","...SX#",".I...E","......"],"par":45},
+{"name": "Llavero", "tip": "Dos llaves, dos candados. No te precipites.", "map": ["EL.C.S", "#..#..", ".L....", "..C..#", ".....#"], "par": 50},
+{"name": "El río", "tip": "El río da un rodeo. Tu puente también.", "map": ["##~...", "E.~I..", "#.~~I.", "...~..", "...~.S"], "par": 45},
+  {"name":"Inundación","tip":"El cofre está lejos y el agua en medio.","map":[".....","I$$E.","~#..S",".L...",".....","..C.."],"par":50},
+  {"name":"Calderas","tip":"Fuego, rejas y una baldosa doble.","map":["##F...","$$I2..","EG..S.","G.....","o....."],"par":50},
+{"name": "Primera chispa", "tip": "Un rayo corta el paso. Camina contra la palanca para apagarlo.", "map": ["K..Z", "S..E", "...#", "...#"], "em": ["L0"], "par": 30},
+{"name": "Vaivén", "tip": "Cuando un rayo se apaga, el otro se enciende.", "map": ["E#..Z", "....K", "....S", "Z#..."], "em": ["L1", "R0"], "par": 35},
+{"name": "Salida electrificada", "tip": "Este rayo no se apaga nunca. Pero el hielo lo corta.", "map": ["Z..E#", "...S#", ".I..#", ".....", "....."], "em": ["R2"], "par": 40},
+{"name": "Triple corriente", "tip": "Tres rayos. Mira la línea de puntos antes de tocar la palanca.", "map": ["Z...Z", "#.K..", "#....", "E...S", "Z...."], "em": ["R0", "D1", "R1"], "par": 45},
+{"name": "Cuadro eléctrico", "tip": "Fuego, hielo y una palanca que no para quieta.", "map": ["Z..F.", ".....", "..KI.", "#.S.#", "E...Z"], "em": ["R1", "L0"], "par": 50},
+{"name": "Escudo de hielo", "tip": "El rayo vigila la salida. Ponle un escudo... y no olvides el fuego.", "map": ["Z##.EL", "....#.", "CS.I..", "......", "#.IF.."], "em": ["R2"], "par": 50},
+{"name": "Aislante", "tip": "El hielo para el rayo. Pero también tapa una baldosa.", "map": ["Z#I..#", "......", "....S.", "E.L...", "#.C..#"], "em": ["R2"], "par": 50},
+{"name": "Compuerta viva", "tip": "La compuerta frena el rayo. Si la abres, ya no.", "map": ["#.....", "Z..G..", "#.oK..", "#.....", "Z..SE."], "em": ["R0", "R1"], "par": 55},
+{"name": "Candado eléctrico", "tip": "El candado frena el rayo. Ábrelo cuando el rayo duerma.", "map": ["Z#.L##", "..C...", "...KS.", "......", "Z..E.."], "em": ["R0", "R1"], "par": 55},
+  {"name":"Deshielo","tip":"Un hielo apaga, el otro construye.","map":["F..I..","......","EX....","##S...","#$.2I.","#$..~."],"par":55},
+  {"name": "Brisa", "tip": "Pisa la corriente y el viento te lleva hasta el final.", "map": ["V.#.E", ".....", ".....", "..S.#"], "fan": ["R2"], "par": 30},
+{"name": "Puente al viento", "tip": "El viento puede lanzar el hielo al río. Y luego, ¿qué?", "map": ["K..~##", "#.S~E.", "V.I~..", "...~..", "...~.."], "fan": ["R1"], "par": 40},
+  {"name": "Enchufe", "tip": "Este ventilador solo gira cuando le llega el rayo.", "map": ["E.V#Z", ".....", "...S.", "....#", "....K"], "fan": ["DB"], "em": ["L0"], "par": 40},
+{"name": "Compuerta de aire", "tip": "La compuerta frena el viento. Si la abres, ya no.", "map": ["#..o.", "#....", "V.GSF", "#....", "E...."], "fan": ["R2"], "par": 45},
+{"name": "Cerrojo de aire", "tip": "Un candado entre tú y el ventilador. Piensa dónde estarás al abrirlo.", "map": ["E.....", "V.LSC.", "..##..", "......", "##...."], "fan": ["R2"], "par": 50},
+{"name": "Media vuelta", "tip": "Camina contra el ventilador de la esquina amarilla para girarlo.", "map": ["#..S.", ".....", "..V..", "..#E#", "..F.#"], "fan": ["U2*"], "par": 40},
+{"name": "Aspas y chispas", "tip": "Un rayo, un bloque y un ventilador que gira. Cada cosa a su tiempo.", "map": ["F...##", "#.E.##", "V....Z", "SI....", "..K..."], "fan": ["R2*"], "em": ["L0"], "par": 45},
+{"name": "Remolino", "tip": "A veces el ventilador tiene que apuntarte a ti.", "map": [".....", ".....", "..V.F", ".ES##", "...##"], "fan": ["U2*"], "par": 45},
+{"name": "Vendaval", "tip": "Primero el fuego. Las gemas, si te atreves.", "map": ["###...", ".$$...", "...V.F", "I.#S..", "...E.."], "fan": ["U2*"], "par": 50},
+{"name": "Ojo del huracán", "tip": "El fondo de los conductos. Gemas, fuego, hielo y un ventilador que no para de girar.", "map": ["E....#", ".$$..#", ".S.V..", "...##.", "FI...."], "fan": ["U2*"], "par": 55},
+{"name": "Atajo", "tip": "Dos salas sin puente. Mira bien el remolino morado.", "map": ["..S", "...", "..P", "###", "...", ".P.", "E.."], "par": 25},
+{"name": "Por dónde entras", "tip": "Sales del portal hacia donde ibas. Elige bien el lado.", "map": ["..S", ".P.", "...", "###", "...", ".P.", "..E"], "par": 25},
+{"name": "Hielo exprés", "tip": "Lo que entra por un portal sale por el otro. Lo que sea.", "map": ["..S", ".I.", ".P.", "...", "###", "...", ".P.", "...", "EF."], "par": 30},
+{"name": "Rayo viajero", "tip": "El rayo también cruza el portal. Apágalo, pero no antes de tiempo.", "map": ["#ZSZ", "K#..", ".P..", "...X", "####", "....", "..P.", "E...", "...."], "em": ["D0", "D1"], "par": 40},
+{"name": "Viaje redondo", "tip": "Los portales funcionan en los dos sentidos. El viento también los cruza.", "map": ["...S#", "..P.V", "....#", "#####", ".....", ".X.P.", ".....", "....E"], "fan": ["L2"], "par": 45},
+{"name": "Cruce de portales", "tip": "Dos colores, dos parejas. Irás y volverás más de una vez.", "map": ["E..S", ".Q.P", "....", "####", "....", ".PQ.", "...."], "par": 35},
+{"name": "Puente a domicilio", "tip": "El río está aquí. El hielo, en la otra sala.", "map": ["...", ".P.", "~~~", "..E", "...", "###", "...", "...", ".IS", ".P."], "par": 45},
+{"name": "Correo de aire", "tip": "Ese bloque no lo puedes empujar tú. Pero algo sí.", "map": ["S.V#", "..I.", "..P.", "####", "..P.", "..F.", ".EX.", "...."], "fan": ["U2*"], "par": 45},
+{"name": "Escudo por correo", "tip": "El rayo no perdona. Mándale algo que lo pare.", "map": [".....", "...IS", "...P.", "...E.", "#####", "...P.", ".Z#=.", "...X.", "....."], "em": ["R2"], "par": 55},
+{"name": "Gran conexión", "tip": "Todo lo que has aprendido en el Observatorio, en una sola planta.", "map": ["...Q", "..I.", "..P.", "....", "####", "..P.", "...E", "~~~~", "...S", "Q..."], "par": 45},
+{"name": "Primer descenso", "tip": "Por la escotilla solo se baja. Termina arriba antes de dejarte caer.", "map": ["S..", "...", "..T", "---", "...", "...", "E.."], "par": 25},
+{"name": "Dos escotillas", "tip": "Las dos bajan. Solo una te deja terminar.", "map": ["T...", "....", ".S.T", "----", ".E..", ".#..", "...."], "par": 30},
+{"name": "Hielo en caída", "tip": "Lo que cae por una escotilla aterriza justo debajo.", "map": ["S...", ".IT.", "....", "----", "..E.", "..F.", "...."], "par": 30},
+{"name": "Escotilla trampa", "tip": "No todas las escotillas te dejan en buen sitio. Mira antes dónde caes.", "map": ["...S", "...T", "..T#", "----", ".T..", ".2..", "T...", "----", "..#E", "....", "...."], "par": 38},
+{"name": "Escudo caído", "tip": "Un bloque que cae por la escotilla también corta rayos en el piso de abajo.", "map": [".....", "...S.", "..IT.", "...T.", "-----", "Z....", "E....", "....Z", "..K..", "Z...."], "em": ["R0", "L2", "R1"], "par": 46},
+{"name": "Golpe al botón", "tip": "El hielo también pulsa botones. Aunque no seas tú quien lo empuja.", "map": ["S...~", ".I.Io", "~~~..", "...G.", "E...."], "par": 26},
+{"name": "Frenos de un uso", "tip": "En la pista resbalas hasta la primera baldosa. Cada una te frena una sola vez.", "map": [".==S==", ".X===.", "==.===", "===X==", "=.===.", "X==.=E"], "par": 35},
+{"name": "Tope de hielo", "tip": "Si no hay dónde frenar, fabrícate tú el tope.", "map": ["#.====", "S====.", "===I==", "=X===#", "====.=", "#E=.=="], "par": 35},
+{"name": "Resbalón al sótano", "tip": "La escotilla también te frena… y te tira abajo. Termina arriba antes de tocarla.", "map": ["S===.", "=X===", ".=T==", "====X", "-----", "=.===", "====.", "X====", "==E=."], "par": 40},
+{"name": "Hielo mensajero", "tip": "El bloque baja antes que tú. Abajo te hará falta… y luego te estorbará.", "map": ["S==.T", "=X===", ".IT==", "=====", "-----", "==.==", "E==X=", "X====", "==X.X"], "par": 50},
+{"name": "Puente resbaladizo", "tip": "El bloque sirve de pared… y también de puente.", "map": ["S====#", "=X====", "===.==", "==I=X=", "~~~~~~", "=.==.E"], "par": 35},
+{"name": "Freno doble", "tip": "La baldosa de dos marcas te frena dos veces. Guárdala.", "map": ["S=====", "=X.=.=", "===.==", "=2=X==", "======", "E====="], "par": 35},
+{"name": "Botón en la pista", "tip": "Para frenar en el botón necesitas algo contra lo que chocar.", "map": ["S=====", "=X.===", "==IX==", "===X==", "===o==", "EG===="], "par": 40},
+{"name": "Sentido del hielo", "tip": "Una flecha solo te frena si resbalas hacia donde apunta. Si no, es una pared.", "map": ["S==.<=", "=X====", "=====^", "==.X==", "======", "E====="], "par": 40},
+{"name": "Rayo en la pista", "tip": "Si resbalas contra el rayo, te electrocutas. Apágalo con la palanca antes de cruzar su fila.", "map": ["S=.===", "=X====", "======", "Z.==X=", "======", "E==K=="], "em": ["R0"], "par": 35},
+{"name": "Ventolera", "tip": "El viento te cierra el paso. Gíralo para que te lleve.", "map": ["S.====", "=X==.=", "======", "===X=V", "====.=", "E====="], "fan": ["U2*"], "par": 40},
+{"name": "Patinaje entre salas", "tip": "Sales del portal resbalando en la misma dirección.", "map": ["S===P=", ".X====", "===X==", "XXXXXX", "=.X===", "===P=E"], "par": 45},
+{"name": "Llave al viento", "tip": "Gira el ventilador y deja que el aire te lleve al candado.", "map": ["=X==XXE", "=S...#.", "===X^#=", "=XC=.#L", "====X#=", "X=V=##="], "fan": ["D2*"], "par": 45},
+{"name": "Pista en llamas", "tip": "Resbalar hacia el fuego te quema. Lleva el bloque de hielo hasta él antes de patinar por esa columna.", "map": ["S===F=", "=X.===", "===I=X", "===X=.", "======", "E====="], "par": 55},
+{"name": "Ida y vuelta helada", "tip": "Portales que suben y bajan, un río, un rayo y un ventilador. Todo cuenta.", "map": ["S#.Q##", ".X..=X", "....C#", "#XI.=#", "##PI.#", "------", ".~.P.E", ".~V.FX", "L~..##", ".~..#Z", "Q==X##"], "em": ["L0"], "fan": ["L0*"], "par": 60},
+{"name": "Correo helado", "tip": "Lo que entra resbalando por un portal sale resbalando por el otro. Y se hunde si hay río.", "map": ["S=====", "=X==.I", "=====P", "XXXXXX", "=====P", "~~~~~~", "E=.==="], "par": 30},
+{"name": "Puente desde arriba", "tip": "El río está en el piso de abajo. El hielo, en este.", "map": ["ST===", "=X==I", "====T", "===X=", "-----", "==.==", "=====", "~~~~~", "E===="], "par": 35},
+{"name": "Dos bloques en la pista", "tip": "Uno para cruzar ya. El otro tiene trabajo antes de ser puente.", "map": ["S=====", "=X====", "I==I=o", "~~~~~~", "===X==", "EG===="], "par": 40},
+{"name": "Ascensor de portales", "tip": "Este portal sube y baja. La escotilla, solo baja… y aquí no te conviene.", "map": ["S.====", "PX====", "===T==", "======", "------", "======", "P==X==", "===.==", "E====="], "par": 40},
+{"name": "Pulsador helado", "tip": "Que el bloque pulse el botón por ti. Luego aún te servirá.", "map": ["S=====", "=X====", "======", "===X.=", "====Io", "EG===="], "par": 40},
+{"name": "Fuego del sótano", "tip": "El bloque cae antes que tú. Abajo hay un fuego que te cierra la salida.", "map": ["S=====", "=X==T=", ".=IT==", "===X==", "------", "=.=.==", "======", "==.===", "XXXFE#"], "par": 45},
+{"name": "Rayo por el portal", "tip": "El rayo cruza el portal. Su palanca está en la otra sala.", "map": ["S=====", "=X====", "Z=.=P=", "XXXXXX", "===K==", "=P==.=", "E====="], "em": ["R0"], "par": 45},
+{"name": "Cerradura en la pista", "tip": "Antes de abrir el candado, aprovéchalo como pared.", "map": ["S=====", "CX.===", "===L==", "===X==", "======", "E====="], "par": 45},
+{"name": "Transbordador de aire", "tip": "El viento cruza el río aunque tú no puedas. Apunta bien antes de subirte.", "map": ["S===.=", ".X==V=", "=.====", "===X==", "~~~~~~", "E====="], "fan": ["D2*"], "par": 50},
+{"name": "Tres bloques", "tip": "Una pared, un puente y un cubo de agua. Decide cuál es cuál.", "map": ["S======", "=XoI==I", "===X===", "~~~~~~~", "=====I=", "==X==F=", "EG====="], "par": 55},
+{"name": "Sobre ruedas", "tip": "Este ventilador tiene ruedas. Empújalo hasta que sople donde hace falta.", "map": ["S...", ".V..", "...F", "...E"], "fan": ["D2w"], "par": 35},
+{"name": "Hélice de tope", "tip": "En la pista, el ventilador también resbala. Y donde se pare, te frena a ti.", "map": ["S==V==", "=X====", "======", "==IX==", "~~~~~~", "=.===E"], "fan": ["L2w"], "par": 35},
+{"name": "Puente de viento", "tip": "Coloca el ventilador para que su aire te lleve al otro lado.", "map": [".S..#.", "..V.#.", "....#.", "....#E"], "fan": ["R2w"], "par": 40},
+{"name": "Ventilador patinador", "tip": "Primero te sirve de pared. Luego, déjalo resbalar hasta el fuego.", "map": ["S.====", "=X.===", "======", "===X==", "===V==", "E====F"], "fan": ["D2w"], "par": 40},
+{"name": "Escudo con ruedas", "tip": "Un ventilador corta el aire de otro. Pon uno delante del que no te deja pasar.", "map": ["VS...", ".V...", "....#", ".....", "....E"], "fan": ["D2", "U2w"], "par": 45},
+{"name": "Dos con ruedas", "tip": "Dos fuegos, dos ventiladores. Cada uno a su sitio.", "map": ["S....", ".V...", "..V..", "F...F", "....E"], "fan": ["D2w", "D2w"], "par": 45},
+{"name": "Dos llamas en fila", "tip": "El ventilador puede apagar dos fuegos de un soplido. Luego tendrás que volver a moverlo.", "map": ["S....", ".....", "...V.", "..F..", "..FXE"], "fan": ["D2w"], "par": 55},
+{"name": "Muro con ruedas", "tip": "El rayo no atraviesa los ventiladores. Empuja este hasta la fila del rayo… y luego hasta el emisor.", "map": ["Z..=.", "..V..", ".....", "..X..", "S...E"], "em": ["R2"], "fan": ["U2w"], "par": 55},
+{"name": "Uno gira, otro rueda", "tip": "El de la esquina amarilla se gira. El de las ruedas se empuja. Necesitas los dos.", "map": ["V....", ".S.V.", "....F", ".....", "....E"], "fan": ["R2*", "D2w"], "par": 55},
+{"name": "Interruptor del viento", "tip": "El ventilador solo sopla con la palanca en su lado. Tú decides dónde y cuándo.", "map": ["S..K.", ".....", ".V...", "....F", "....E"], "fan": ["D1w"], "par": 60},
+{"name": "Puerta giratoria", "tip": "Mira por dónde sale el portal antes de entrar: si al otro lado hay una baldosa rota, caes.", "map": ["S..#..", "...#..", "..P#P.", "...#.E"], "par": 42},
+{"name": "Dos puertas", "tip": "Dos pares de portales. Cada uno te deja en un sitio distinto según por dónde entres.", "map": ["SP.#.P.", "...#...", "...#..Q", "..Q#..E"], "par": 48},
+{"name": "Hielo por el portal", "tip": "El bloque de hielo también cruza portales. Envíalo al otro lado a apagar el fuego.", "map": ["S...#..", "P.I.#..", "....#FP", "....#.E"], "par": 52},
+{"name": "Flechas al otro lado", "tip": "Las flechas mandan, también después de cruzar un portal.", "map": ["SP..#.P", "v...#..", "....#..", ".>..#.E"], "par": 52},
+{"name": "Corriente cruzada", "tip": "El viento te lanza al otro lado… directo contra el rayo. Apágalo antes de despegar.", "map": ["S.K##ZE", "..X#...", "...#...", "...#X..", "V#.##.X"], "em": ["D0"], "fan": ["R2"], "par": 50},
+{"name": "Doble viaje", "tip": "Las baldosas dobles te obligan a volver. Cuenta bien tus viajes por el portal.", "map": ["S...#P2", "...P#.2", "....#..", "....#.E"], "par": 58},
+{"name": "Soplo por el portal", "tip": "El viento cruza portales. Coloca el ventilador para que sople a través de uno.", "map": ["S...#...", ".V..#..P", "...P#..F", "....#..E"], "fan": ["D2w"], "par": 60},
+{"name": "Mudanza por portal", "tip": "Los ventiladores con ruedas también viajan por portales. Llévalo hasta el fuego.", "map": ["S...#...", "....#P..", "..VP#..F", "....#..E"], "fan": ["D2w"], "par": 60},
+{"name": "Entre pisos", "tip": "Los portales unen los dos pisos. Cinco viajes, ningún agujero.", "map": ["SP..", ".Q..", "..P.", "----", ".Q..", "....", "...E"], "par": 48},
+{"name": "Cuatro puertas", "tip": "Jefe de La Central: cinco saltos de portal y un solo camino. ¡Cuidado con lo que pisas!", "map": ["SP.#.P.", ".Q.#...", "...#.Q.", "...#..E"], "par": 48},
+{"name": "Doble ida", "tip": "La baldosa doble te obliga a volver a pasar. El portal es el atajo… si sabes cuándo usarlo.", "map": ["S.P.", "....", "..P.", ".2.E"], "par": 35},
+{"name": "Torbellino", "tip": "Cuatro portales en un cuarto diminuto. Cada viaje te lleva a otro sitio.", "map": ["S.P.", ".Q..", ".P2.", ".Q.E"], "par": 30},
+{"name": "Espiral", "tip": "Pocas baldosas, muchos saltos. La doble marca el ritmo.", "map": ["S2P.", ".QP.", "..Q.", "...E"], "par": 30},
+{"name": "Vuelta obligada", "tip": "Dos salas, un portal y una baldosa doble junto a él. Piensa en qué orden cruzas.", "map": ["S..#..", ".P.#..", "...#2P", "...#.E"], "par": 45},
+{"name": "Paso doble", "tip": "El portal te deja justo al lado de la baldosa doble. Tendrás que volver a ella.", "map": ["S..#..", "...#P.", "P..#2.", "...#.E"], "par": 45},
+{"name": "Esquinas dobles", "tip": "Dos baldosas dobles lejos una de otra y un portal en medio. Calcula cuántas veces pasas por cada una.", "map": ["S....", "..P..", "2....", "P.2.E"], "par": 48},
+{"name": "Atajo entre pilares", "tip": "Un solo viaje por el portal. Elige bien el momento.", "map": ["S....", ".PX..", "....P", "..X..", ".2..E"], "par": 52},
+{"name": "Rodeo entre pilares", "tip": "Un solo viaje por el portal, pero hay que llegar a él habiendo pisado ya lo justo.", "map": ["S....", "..X..", ".2...", "..XP.", "P...E"], "par": 52},
+{"name": "Doble piso", "tip": "Las baldosas dobles están en pisos distintos. El portal es el único ascensor.", "map": ["S...", "2P..", "....", "----", "....", "..P.", "..2E"], "par": 58},
+{"name": "El laberinto", "tip": "Jefe de El Laberinto: cinco viajes por el portal y dos baldosas dobles. Cualquier salto de más acaba en el vacío.", "map": ["S..#...", "2P.#...", "...#2P.", "...#..E"], "par": 58}
+];
+// LOGIC CORE
+const DIRS=[[0,-1],[1,0],[0,1],[-1,0]];
+const T={VOID:0,FLOOR:1,FIRE:2,LOCK:3,CHEST:4,SWITCH:5,GATE:6,EXIT:7,PILLAR:8,WATER:9,LEVER:10,ELEC:11,SECRET:12,ARROW:13,EMIT:14,ICEFLOOR:15,FAN:16,PORTAL:17,TRAP:18};
+// next cell in direction d; stepping into a portal comes out of its twin and keeps going (via collects [in,out] pairs)
+function nxt(L,c,d,via){ const W=L.W; let x=c%W+DIRS[d][0], y=((c/W)|0)+DIRS[d][1]; if(x<0||y<0||x>=W||y>=L.H||(L.sep&&L.sep.has(y))) return -1; let i=y*W+x;
+  for(let g=0;g<4&&L.twin&&L.twin[i]!==undefined;g++){ const t=L.twin[i]; if(via) via.push(i,t); x=t%W+DIRS[d][0]; y=((t/W)|0)+DIRS[d][1]; if(x<0||y<0||x>=W||y>=L.H||(L.sep&&L.sep.has(y))) return -1; i=y*W+x; }
+  return (L.twin&&L.twin[i]!==undefined)?-1:i; }
+const dirOf=(dx,dy)=>dy<0?0:dx>0?1:dy>0?2:3;
+const REQ=new Set([T.FLOOR,T.FIRE,T.LOCK,T.CHEST,T.SWITCH,T.GATE,T.ARROW]);
+const ARROWS={'^':0,'>':1,'v':2,'<':3};
+function parseLevel(def){
+  const rows=def.map, H=rows.length, W=Math.max(...rows.map(r=>r.length));
+  const type=new Uint8Array(W*H), r=new Uint8Array(W*H), grp=new Uint8Array(W*H), adir=new Int8Array(W*H).fill(-1), ice=[], em=[], fn=[], pp=[], pq=[];
+  let start=-1, exit=-1, gemsTotal=0;
+  for(let y=0;y<H;y++)for(let x=0;x<W;x++){
+    const ch=rows[y][x]||'#', i=y*W+x;
+    switch(ch){
+      case '.': type[i]=T.FLOOR; r[i]=1; break;
+      case '2': type[i]=T.FLOOR; r[i]=2; break;
+      case 'S': type[i]=T.FLOOR; r[i]=0; start=i; break;
+      case 'E': type[i]=T.EXIT; exit=i; break;
+      case 'I': type[i]=T.FLOOR; r[i]=1; ice.push(i); break;
+      case 'F': type[i]=T.FIRE; r[i]=1; break;
+      case 'L': type[i]=T.LOCK; r[i]=1; break;
+      case 'C': type[i]=T.CHEST; r[i]=1; break;
+      case 'o': type[i]=T.SWITCH; r[i]=1; break;
+      case 'G': type[i]=T.GATE; r[i]=1; break;
+      case 'X': type[i]=T.PILLAR; break;
+      case '~': type[i]=T.WATER; break;
+      case 'K': type[i]=T.LEVER; break;
+      case 'Z': type[i]=T.EMIT; em.push(i); break;
+      case '=': type[i]=T.ICEFLOOR; break;
+      case 'V': type[i]=T.FAN; fn.push(i); break;
+      case 'T': type[i]=T.TRAP; r[i]=0; break;
+      case 'P': case 'Q': type[i]=T.PORTAL; r[i]=0; (ch==='P'?pp:pq).push(i); break;
+      case '$': type[i]=T.SECRET; r[i]=1; gemsTotal++; break;
+      case '^': case '>': case 'v': case '<': type[i]=T.ARROW; r[i]=1; adir[i]=ARROWS[ch]; break;
+    }
+  }
+  // emitters: def.em lists "<dir><group>" for each Z in reading order (dir URDL, group 0/1 = lever side, 2 = always on)
+  const ems=em.map((i,k)=>{const c=(def.em||[])[k]||'R2';return {i,d:'URDL'.indexOf(c[0]),g:+c[1]};});
+  // fans: def.fan lists "<dir><group>" for each V in reading order (group 0/1 = lever side, 2 = always, B = only while a beam hits it)
+  // a third char '*' makes the fan turnable: walking into it turns it 90° clockwise (its heading lives in r[i])
+  // a third char 'w' puts it on wheels: walking into it pushes it, and it slides like an ice block (wheeled fans don't turn)
+  const fans=fn.map((i,k)=>{const c=(def.fan||[])[k]||'R2';const f={i,d:'URDL'.indexOf(c[0]),g:c[1]==='B'?'B':+c[1],rot:c[2]==='*',wh:c[2]==='w'}; if(f.rot) r[i]=f.d; return f;});
+  const twin={}, ppair={}; [pp,pq].forEach((a,k)=>{ if(a.length===2){ twin[a[0]]=a[1]; twin[a[1]]=a[0]; ppair[a[0]]=ppair[a[1]]=k; } });
+  const sep=new Set(), tops=[0], below={};
+  rows.forEach((row,y)=>{ if(/^-+$/.test(row)){ sep.add(y); tops.push(y+1); } });
+  for(let f=0;f+1<tops.length;f++){ const hf=(f+1<tops.length?tops[f+1]-1:H)-tops[f];
+    for(let y=0;y<hf;y++)for(let x=0;x<W;x++){ const i=(tops[f]+y)*W+x; if(type[i]===T.TRAP) below[i]=(tops[f+1]+y)*W+x; } }
+  const Lv={W,H,start,exit,grp,adir,ems,fans,gemsTotal,def,twin,ppair,sep:sep.size?sep:null,below,init:{p:start,type,r,ice,keys:0,sw:false,ph:0,gems:0,win:false}};
+  // wheeled fans move, so every state carries where each fan stands (fp) and the tile under each wheeled fan (fu: [type,r]).
+  // A wheeled fan starts on an unstepped floor tile, like an ice block.
+  if(fans.some(f=>f.wh)){ Lv.init.fp=fans.map(f=>f.i); Lv.init.fu=fans.map(f=>f.wh?[T.FLOOR,1]:null); }
+  if(fans.length) settle(Lv,Lv.init,[]);
+  return Lv;
+}
+function cloneState(s){const n={p:s.p,type:s.type.slice(),r:s.r.slice(),ice:s.ice.slice(),keys:s.keys,sw:s.sw,ph:s.ph,gems:s.gems,win:s.win,dead:s.dead}; if(s.fp){n.fp=s.fp.slice();n.fu=s.fu.slice();} return n;}
+const fanAt=(L,s,k)=>s.fp?s.fp[k]:L.fans[k].i;
+// a tile covered by a resting ice block doesn't need to be stepped
+function remaining(s){let n=0;for(let i=0;i<s.r.length;i++) if(s.r[i]>0&&REQ.has(s.type[i])&&s.ice.indexOf(i)<0) n++; return n;}
+// beams: each emitter shoots a ray until a pillar, lever, emitter, gate, lock, chest, ice block or the edge
+const BEAM_STOP=new Set([T.PILLAR,T.LEVER,T.EMIT,T.GATE,T.LOCK,T.CHEST,T.FAN]);
+function beams(L,s,all){
+  const out=[];
+  for(const e of L.ems){
+    const on=e.g===2||e.g===s.ph; if(!on&&!all) continue;
+    const cells=[]; let c=e.i;
+    for(let g=0;g<64;g++){ const i=nxt(L,c,e.d); if(i<0||i===e.i) break;
+      if(BEAM_STOP.has(s.type[i])||s.ice.indexOf(i)>=0||cells.includes(i)) break; cells.push(i); c=i;}
+    out.push({i:e.i,d:e.d,g:e.g,on,cells});
+  }
+  return out;
+}
+// wind: each running fan blows along a line until a pillar, device, gate, ice block or the edge
+function fanOn(L,s,f,at){
+  if(f.g==='B'){ for(const b of beams(L,s)){ const last=b.cells.length?b.cells[b.cells.length-1]:b.i;
+      if(nxt(L,last,b.d)===at) return true; } return false; }
+  return f.g===2||f.g===s.ph;
+}
+function winds(L,s,all){
+  const out=[];
+  L.fans.forEach((f,k)=>{
+    const at=fanAt(L,s,k), on=fanOn(L,s,f,at); if(!on&&!all) return;
+    const d=f.rot?s.r[at]:f.d;
+    const cells=[], jumps=[]; let c=at, block=-1;
+    for(let g=0;g<64;g++){ const via=[]; const i=nxt(L,c,d,via); if(i<0||i===at||cells.includes(i)) break;
+      if(BEAM_STOP.has(s.type[i])) break;
+      const k=s.ice.indexOf(i); if(k>=0){block=k;break;} if(via.length) jumps.push({at:cells.length,a:via[0],b:via[1]}); cells.push(i); c=i;}
+    out.push({i:at,k,d,g:f.g,on,cells,jumps,block,rot:f.rot,wh:f.wh});
+  });
+  return out;
+}
+// after every move: wind puts out fires and pushes blocks until nothing changes, then carries the player
+function settle(L,n,ev){
+  if(!L.fans||!L.fans.length) return;
+  for(let guard=0;guard<20;guard++){
+    let changed=false;
+    for(const w of winds(L,n)){
+      for(const i of w.cells) if(n.type[i]===T.FIRE){n.type[i]=T.FLOOR;ev.push({k:'gust',i});changed=true;}
+      if(w.block>=0){ const at=n.ice[w.block]; if(slideIce(L,n,w.block,DIRS[w.d][0],DIRS[w.d][1],ev)){ for(let q=ev.length-1;q>=0;q--) if(ev[q].k==='slide'||ev[q].k==='melt'||ev[q].k==='sink'){ev[q].wind=true;break;} changed=true; } }
+    }
+    if(!changed) break;
+  }
+  for(let k=0;k<6&&!n.win&&!n.dead;k++){ const was=n.p; carry(L,n,ev); if(n.p===was) break; }
+}
+function carry(L,n,ev){
+  const w=winds(L,n).find(w=>w.cells.indexOf(n.p)>=0); if(!w) return;
+  // fly to the end of the current, then land on the next tile in the wind's way (or stop against what ends the current)
+  // the current is a path (it may jump through portals): follow it to its end
+  const i0=w.cells.indexOf(n.p); let j=i0;
+  while(j+1<w.cells.length&&!zapped(L,n,w.cells[j+1])) j++;
+  const from=n.p, viaTo=jj=>{ const jp=w.jumps.find(q=>q.at>i0&&q.at<=jj); return jp?[jp.a,jp.b]:null; };
+  // the wind blows you straight into a beam: electrocuted
+  if(j+1<w.cells.length){ const c=w.cells[j+1]; n.p=c; n.dead=true; ev.push({k:'carry',from,to:c,via:viaTo(j+1)}); ev.push({k:'shock',i:c,walk:true,wind:true}); return; }
+  if(j===i0) return;
+  let c=w.cells[j]; const t=n.type[c];
+  if(t===T.VOID||(n.r[c]===0&&t!==T.ICEFLOOR&&t!==T.EXIT)){ n.p=c; n.dead=true; ev.push({k:'carry',from,to:c,via:viaTo(j)}); ev.push({k:'fall',i:c}); return; }
+  if(t===T.EXIT){ if(remaining(n)===0){ n.p=c; n.win=true; ev.push({k:'carry',from,to:c,via:viaTo(j)}); ev.push({k:'win',i:c}); } else { /* closed hatch: stop just before (a hole there swallows you) */ if(j-1>i0){ const pc=w.cells[j-1], pt=n.type[pc];
+    if(pt===T.VOID||(n.r[pc]===0&&pt!==T.ICEFLOOR&&pt!==T.TRAP)){ n.p=pc; n.dead=true; ev.push({k:'carry',from,to:pc,via:viaTo(j-1)}); ev.push({k:'fall',i:pc}); return; }
+    n.p=pc; ev.push({k:'carry',from,to:pc,via:viaTo(j-1)}); if(n.r[pc]>0&&n.type[pc]!==T.ICEFLOOR) n.r[pc]--;} } return; }
+  if(!canEnter(L,n,c)){ if(j-1===i0) return; j--; c=w.cells[j];
+    const tc=n.type[c]; if(tc===T.VOID||(n.r[c]===0&&tc!==T.ICEFLOOR&&tc!==T.TRAP)){ n.p=c; n.dead=true; ev.push({k:'carry',from,to:c,via:viaTo(j)}); ev.push({k:'fall',i:c}); return; } }
+  n.p=c; ev.push({k:'carry',from,to:c,via:viaTo(j)});
+  if(n.type[c]===T.TRAP){ const dst=L.below[c], dt=n.type[dst];
+    if(dt===T.VOID||(n.r[dst]===0&&(dt===T.FLOOR||dt===T.SWITCH||dt===T.ARROW||dt===T.SECRET))){ n.p=dst; n.dead=true; ev.push({k:'carry',from:c,to:dst,via:[c,dst],drop:true}); ev.push({k:'fall',i:dst}); return; }
+    if(n.ice.indexOf(dst)<0&&dt!==T.TRAP&&canEnter(L,n,dst)&&!zapped(L,n,dst)){ const tc=c; n.r[tc]=1; n.p=dst; c=dst; ev.push({k:'carry',from:tc,to:dst,via:[tc,dst],drop:true});
+      if(n.type[c]===T.EXIT){ n.win=true; ev.push({k:'win',i:c}); return; } } }
+  if(n.type[c]!==T.ICEFLOOR&&n.r[c]>0){ n.r[c]--; if(n.type[c]===T.SECRET){n.gems++;ev.push({k:'gem',i:c});} }
+}
+function zapped(L,s,i){if(!L.ems.length) return false; for(const b of beams(L,s)) if(b.cells.indexOf(i)>=0) return true; return false;}
+function canEnter(L,s,i){
+  const t=s.type[i];
+  if(t===T.EXIT) return remaining(s)===0;
+  if(t===T.ICEFLOOR||t===T.TRAP) return true;
+  if(t===T.FLOOR||t===T.CHEST||t===T.SWITCH||t===T.SECRET||t===T.ARROW) return s.r[i]>0;
+  if(t===T.LOCK) return s.keys>0;
+  return false;
+}
+// returns {s,ev} or null. When blocked for a reason worth explaining, sets tryMove.why
+function tryMove(L,s,d){
+  tryMove.via=null; const r=tryMove0(L,s,d);
+  if(r&&tryMove.via&&tryMove.via.length){ const e=r.ev.find(e=>e.k==='step'); if(e) e.via=tryMove.via.slice(0,2); }
+  return r;
+}
+function tryMove0(L,s,d){
+  tryMove.why='';
+  if(s.win||s.dead) return null;
+  const dx=DIRS[d][0], dy=DIRS[d][1], via=[];
+  let ni=nxt(L,s.p,d,via); if(ni<0||ni===s.p) return null;
+  if(s.type[s.p]===T.ARROW&&L.adir[s.p]!==d){tryMove.why='arrowOut';return null;}
+  if(via.length&&(s.type[ni]===T.LEVER||s.type[ni]===T.FAN)){tryMove.why='portal';return null;}
+  tryMove.via=via; const n=cloneState(s), ev=[];
+  if(n.type[ni]===T.ARROW&&n.r[ni]>0&&L.adir[ni]!==d&&n.ice.indexOf(ni)<0){tryMove.why='arrowIn';return null;}
+  if(n.type[ni]===T.LEVER){
+    n.ph=1-n.ph;
+    ev.push({k:'lever',i:ni}); settle(L,n,ev); shock(L,n,ev); return {s:n,ev};
+  }
+  if(n.type[ni]===T.FAN){ const fk=L.fans.findIndex((f,k)=>fanAt(L,n,k)===ni), f=L.fans[fk];
+    if(f&&f.rot){ n.r[ni]=(n.r[ni]+1)%4; ev.push({k:'rotate',i:ni}); settle(L,n,ev); shock(L,n,ev); return {s:n,ev}; }
+    if(f&&f.wh&&!slideFan(L,n,fk,d,ev)){tryMove.why='fan';return null;} }
+  const k=n.ice.indexOf(ni);
+  if(k>=0){
+    const moved=slideIce(L,n,k,dx,dy,ev);
+    if(!moved){tryMove.why='ice';return null;}
+    if(n.ice[k]===ni){ // our block stayed put but knocked another one away
+      settle(L,n,ev); shock(L,n,ev); return {s:n,ev};
+    }
+  }
+  if(!canEnter(L,n,ni)){
+    const t=n.type[ni];
+    // walking into fire burns you; a portal that spits you out over a hole drops you
+    if(t===T.FIRE){ev.push({k:'step',from:s.p,to:ni});ev.push({k:'burn',i:ni});n.p=ni;n.dead=true;return {s:n,ev};}
+    if(via.length&&(t===T.VOID||(n.r[ni]===0&&(t===T.FLOOR||t===T.SWITCH||t===T.ARROW||t===T.SECRET||t===T.CHEST)))){
+      ev.push({k:'step',from:s.p,to:ni});ev.push({k:'fall',i:ni});n.p=ni;n.dead=true;return {s:n,ev};}
+    tryMove.why=t===T.EXIT?'exit':t===T.LOCK?'lock':t===T.GATE?'gate':t===T.FIRE?'fire':t===T.WATER?'water':'';
+    return null;
+  }
+  if(zapped(L,n,ni)){ev.push({k:'step',from:s.p,to:ni});ev.push({k:'shock',i:ni,walk:true});n.p=ni;n.dead=true;return {s:n,ev};}
+  if(n.type[ni]===T.ICEFLOOR){
+    // slide across the ice until the first non-ice tile; a hole there means a fall
+    let c=ni;
+    for(let g=0;g<64;g++){
+      const ti=nxt(L,c,d,via); if(ti<0) break; const tt=n.type[ti];
+      if(n.ice.indexOf(ti)>=0) break;
+      // sliding into a beam or a fire is no brake: it kills you
+      if(zapped(L,n,ti)){ev.push({k:'step',from:s.p,to:ti});ev.push({k:'shock',i:ti,walk:true,slide:true});n.p=ti;n.dead=true;return {s:n,ev};}
+      if(tt===T.FIRE){ev.push({k:'step',from:s.p,to:ti});ev.push({k:'burn',i:ti,slide:true});n.p=ti;n.dead=true;return {s:n,ev};}
+      if(tt===T.ICEFLOOR){c=ti;continue;}
+      if(tt===T.VOID||(n.r[ti]===0&&(tt===T.FLOOR||tt===T.SWITCH||tt===T.ARROW||tt===T.SECRET))){
+        ev.push({k:'step',from:s.p,to:ti}); ev.push({k:'fall',i:ti}); n.p=ti; n.dead=true; return {s:n,ev};}
+      if(canEnter(L,n,ti)&&!(tt===T.ARROW&&L.adir[ti]!==d)){c=ti;}
+      break;
+    }
+    if(n.type[c]===T.ICEFLOOR){ev.push({k:'step',from:s.p,to:c});n.p=c;settle(L,n,ev);shock(L,n,ev);return {s:n,ev};}
+    ni=c;
+  }
+  if(n.type[ni]===T.TRAP){
+    const dst=L.below[ni]; if(dst===undefined) return null; const dt=n.type[dst];
+    if(dt===T.VOID||(n.r[dst]===0&&(dt===T.FLOOR||dt===T.SWITCH||dt===T.ARROW||dt===T.SECRET))){
+      ev.push({k:'step',from:s.p,to:dst,via:[ni,dst],drop:true}); ev.push({k:'fall',i:dst}); n.p=dst; n.dead=true; return {s:n,ev};}
+    if(n.ice.indexOf(dst)>=0||dt===T.TRAP||!canEnter(L,n,dst)||zapped(L,n,dst)){tryMove.why='trap';return null;}
+    n.r[ni]=1; if(!via.length) via.push(ni,dst); ni=dst;
+  }
+  const t=n.type[ni];
+  ev.push({k:'step',from:s.p,to:ni});
+  if(t===T.EXIT){n.p=ni;n.win=true;ev.push({k:'win',i:ni});return {s:n,ev};}
+  if(t===T.LOCK){n.keys--;n.type[ni]=T.FLOOR;ev.push({k:'unlock',i:ni});}
+  n.r[ni]--;
+  if(t===T.CHEST){n.keys++;n.type[ni]=T.FLOOR;ev.push({k:'key',i:ni});}
+  if(t===T.SECRET){n.gems++;ev.push({k:'gem',i:ni});}
+  if(t===T.SWITCH&&!n.sw){
+    n.sw=true;
+    for(let j=0;j<n.type.length;j++) if(n.type[j]===T.GATE){n.type[j]=T.FLOOR;ev.push({k:'gate',i:j});}
+    ev.push({k:'switch',i:ni});
+  }
+  n.p=ni;
+  settle(L,n,ev); shock(L,n,ev);
+  return {s:n,ev};
+}
+// a beam that lands on the player (lever, a block knocked or blown out of its way) is a death
+function shock(L,n,ev){ if(!n.dead&&!n.win&&zapped(L,n,n.p)){ n.dead=true; ev.push({k:'shock',i:n.p}); } }
+// slides ice block k; a sliding block that hits another stops there and the other one shoots on (chains).
+// returns true if anything moved
+function slideIce(L,n,k,dx,dy,ev){
+  const from=n.ice[k], d=dirOf(dx,dy), via=[]; let c=from, end='', hit=false;
+  for(let g=0;g<64;g++){
+    const ti=nxt(L,c,d,via); if(ti<0||ti===from) break; const k2=n.ice.indexOf(ti);
+    if(ti===n.p) break;
+    // only a block that is already sliding passes its momentum on; blocks that touch don't move
+    if(k2>=0){ if(c!==from) hit=slideIce(L,n,k2,dx,dy,ev); break; }
+    const tt=n.type[ti];
+    if(tt===T.FIRE){c=ti;end='melt';break;}
+    if(tt===T.WATER){c=ti;end='sink';break;}
+    if(tt===T.TRAP){ const dst=L.below[ti], dt=n.type[dst]; if(dst===undefined||n.ice.indexOf(dst)>=0||dst===n.p) break;
+      if(dt===T.FIRE){end='melt';} else if(dt===T.WATER){end='sink';} else if(dt===T.VOID||(n.r[dst]===0&&(dt===T.FLOOR||dt===T.SWITCH||dt===T.ARROW||dt===T.SECRET))){end='lost';}
+      else if(!(dt===T.ICEFLOOR||((dt===T.FLOOR||dt===T.SWITCH||dt===T.ARROW||dt===T.SECRET)&&n.r[dst]>0))) break;
+      n.r[ti]=1; if(!via.length) via.push(ti,dst); c=dst; break; }
+    if(tt===T.ICEFLOOR||((tt===T.FLOOR||tt===T.SWITCH||tt===T.ARROW)&&n.r[ti]>0)){c=ti;continue;}
+    // a hole (void or a tile already stepped) swallows the block
+    if(tt===T.VOID||(n.r[ti]===0&&(tt===T.FLOOR||tt===T.SWITCH||tt===T.ARROW||tt===T.SECRET))){c=ti;end='lost';break;}
+    break;
+  }
+  if(c===from) return hit;
+  const vv=via.length?via.slice(0,2):null;
+  if(end==='melt'){n.ice[k]=-1;n.type[c]=T.FLOOR;ev.push({k:'melt',ice:k,from,to:c,via:vv});}
+  else if(end==='sink'){n.ice[k]=-1;n.type[c]=T.FLOOR;n.r[c]=1;ev.push({k:'sink',ice:k,from,to:c,via:vv});}
+  else if(end==='lost'){n.ice[k]=-1;ev.push({k:'melt',ice:k,from,to:c,via:vv,lost:true});}
+  else{n.ice[k]=c;ev.push({k:'slide',ice:k,from,to:c,via:vv});
+    // a block that comes to rest on the switch presses it
+    if(n.type[c]===T.SWITCH&&!n.sw){ n.sw=true; for(let j=0;j<n.type.length;j++) if(n.type[j]===T.GATE){n.type[j]=T.FLOOR;ev.push({k:'gate',i:j});} ev.push({k:'switch',i:c,ice:true}); } }
+  return true;
+}
+// pushes wheeled fan k: it rolls over ice floor and unstepped floor (through portals too) until something stops it.
+// The tile it leaves comes back as it was; the tile it stops on is covered (and doesn't need stepping while covered).
+function slideFan(L,n,k,d,ev){
+  const from=n.fp[k], via=[]; let c=from;
+  for(let g=0;g<64;g++){
+    const ti=nxt(L,c,d,via); if(ti<0||ti===from||ti===n.p||n.ice.indexOf(ti)>=0) break;
+    const tt=n.type[ti]; if(tt===T.ICEFLOOR||(tt===T.FLOOR&&n.r[ti]>0)){c=ti;continue;}
+    break;
+  }
+  if(c===from) return false;
+  const u=n.fu[k]; n.type[from]=u[0]; n.r[from]=u[1];
+  n.fu[k]=[n.type[c],n.r[c]]; n.type[c]=T.FAN; n.r[c]=0; n.fp[k]=c;
+  ev.push({k:'fanmove',f:k,from,to:c,via:via.length?via.slice(0,2):null});
+  return true;
+}
+// "Sin salida" only when every move left is a fall; a move that burns or electrocutes you still counts,
+// so the player gets to see what happens
+function hasMove(L,s){for(let d=0;d<4;d++){const r=tryMove(L,s,d); if(r&&(!r.s.dead||r.ev.some(e=>e.k==='burn'||e.k==='shock'))) return true;} return false;}
+// LOGIC END
+
+/* =====================================================================
+   Pixel renderer
+   ===================================================================== */
+const CELL=16, PADX=4, PADT=10, PADB=4;
+const BIOMES=[
+  {name:'OFICINAS',  stage:'#1d1636', top:'#ffd98a',hi:'#fff1c9',side:'#c98a4a',sideD:'#7d4f25',crack:'#b07a3f',pressed:'#e3b26a',dbl:'#ffb84d'},
+  {name:'CÁMARAS FRÍAS', stage:'#0f2234', top:'#c7cfdf',hi:'#eef2fa',side:'#7b86a3',sideD:'#4a5470',crack:'#7f8aa6',pressed:'#a7b1c7',dbl:'#ffc56b'},
+  {name:'ALMACÉN', stage:'#1b1a12', top:'#d9cfa8',hi:'#f6f0d8',side:'#8f7f4e',sideD:'#584b28',crack:'#9a8a58',pressed:'#bdb18a',dbl:'#ff9f5a'},
+  {name:'EL NÚCLEO', stage:'#1e1030', top:'#d8c8ff',hi:'#f6f1ff',side:'#7c63c9',sideD:'#46368a',crack:'#7a64c4',pressed:'#b3a0ee',dbl:'#a98cff'},
+  {name:'CONDUCTOS', stage:'#0d1f22', top:'#b8d8d2',hi:'#e8f6f3',side:'#5f8f8a',sideD:'#36585a',crack:'#6c9a94',pressed:'#93bdb6',dbl:'#ffb86b'},
+  {name:'OBSERVATORIO', stage:'#140f26', top:'#c9c0e6',hi:'#f1ecff',side:'#6f639c',sideD:'#3f3768',crack:'#8478b4',pressed:'#a99fd1',dbl:'#ffd36b'},
+  {name:'SÓTANOS', stage:'#1c140e', top:'#d9c3a0',hi:'#f5e8cf',side:'#8c6a43',sideD:'#563f25',crack:'#9c7a52',pressed:'#bfa47c',dbl:'#ff9f5a'},
+  {name:'LA CISTERNA', stage:'#0b1a26', top:'#a9c9d8',hi:'#e3f2f8',side:'#4f7d94',sideD:'#2c4b5e',crack:'#5d8aa0',pressed:'#87adbf',dbl:'#ffc46b'},
+  {name:'EL GLACIAR', stage:'#0e1830', top:'#d6ecff',hi:'#f5fbff',side:'#7aa3c8',sideD:'#3f6488',crack:'#86aed0',pressed:'#b5d3ee',dbl:'#ffb86b'},
+  {name:'SALA DE MÁQUINAS', stage:'#1a1414', top:'#cfc6b8',hi:'#f2ece2',side:'#7d6f62',sideD:'#4a3f36',crack:'#8f8072',pressed:'#b3a798',dbl:'#ffb03b'},
+  {name:'LA CENTRAL', stage:'#0f1226', top:'#c4cde8',hi:'#eef2ff',side:'#5a6698',sideD:'#2f375f',crack:'#6a77aa',pressed:'#9eaad4',dbl:'#ffd23b'},
+  {name:'EL LABERINTO', stage:'#151022', top:'#d9c9e6',hi:'#f6efff',side:'#8a6aa3',sideD:'#4c3763',crack:'#9478ad',pressed:'#bba6cf',dbl:'#ff9f6b'},
+];
+const WARM_TILES={top:'#f2c27a',hi:'#ffe6b8',side:'#b9783e',sideD:'#6e4220',crack:'#a8703a',pressed:'#d9a35e',dbl:'#ff8f4d'};
+const GROUP=['#4be3ff','#ffb03b','#ff4d6a'];
+const off=document.createElement('canvas'); let o=off.getContext('2d');
+function P(x,y,w,h,c){o.fillStyle=c;o.fillRect(x|0,y|0,w,h);}
+function spr(x,y,rows,pal,flip){
+  for(let j=0;j<rows.length;j++){const row=rows[j];for(let i=0;i<row.length;i++){const ch=row[i];if(ch==='.')continue;
+    P(x+(flip?row.length-1-i:i),y+j,1,1,pal[ch]);}}
+}
+const SPR={
+  flame:["...r....","...rr...","..rro...","..roor..",".rooyr..",".royyor.",".royyor.","..ryyr..","...rr..."],
+  chest:[".dddddddd.","dbbbbbbbbd","dbbbbbbbbd","ddddggdddd","dbbbggbbbd","dbbbbbbbbd","dbbbbbbbbd",".dddddddd."],
+  lock:["..kkkk..",".k....k.",".k....k.","kkkkkkkk","kggggggk","kggkkggk","kggkkggk","kggggggk","kkkkkkkk"],
+  gem:["...w...","..wpp..",".wpppP.","wppppPP",".pppPP.","..pPP..","...P..."],
+  arrow:["kkkkk",".kkk.","..k.."],
+};
+let B=BIOMES[0];
+function slab(x,y,top,hi,side,sideD){
+  P(x+1,y+1,14,11,top); P(x+1,y+1,14,1,hi); P(x+1,y+2,1,10,hi);
+  P(x+1,y+12,14,2,side); P(x+1,y+14,14,1,sideD);
+}
+function cracks(x,y,c,heavy){
+  P(x+4,y+3,1,1,c);P(x+5,y+4,1,1,c);P(x+6,y+5,1,1,c);P(x+7,y+5,2,1,c);P(x+9,y+6,1,1,c);P(x+6,y+6,1,2,c);
+  if(heavy){P(x+10,y+3,1,2,c);P(x+11,y+8,1,1,c);P(x+12,y+9,1,1,c);P(x+4,y+9,2,1,c);P(x+3,y+10,1,1,c);}
+}
+// the character is three pieces: top (rows 0-3), middle = body with the face, bottom = feet
+const SKIN={
+  top:[
+    {name:'Antena',draw:(x,y,t)=>{ const g=Math.floor(t/350)%2?'#ffd75e':'#fff3b0'; P(x+7,y,2,2,g); P(x+8,y+2,1,2,'#7a3a22'); }},
+    {name:'Orejas de gato',draw:(x,y,t,c)=>{ P(x+3,y+2,2,2,c.d); P(x+4,y+1,1,1,c.d); P(x+11,y+2,2,2,c.d); P(x+11,y+1,1,1,c.d); P(x+4,y+3,1,1,c.cheek); P(x+11,y+3,1,1,c.cheek); }},
+    {name:'Cuernos',lock:{text:'Racha de 7 días',ok:()=>streakNow()>=7||(save.best||0)>=7},draw:(x,y)=>{ P(x+3,y+3,2,1,'#e23b3b'); P(x+3,y+1,1,2,'#e23b3b'); P(x+11,y+3,2,1,'#e23b3b'); P(x+12,y+1,1,2,'#e23b3b'); P(x+3,y,1,1,'#ff8a8a'); P(x+12,y,1,1,'#ff8a8a'); }},
+    {name:'Flor',draw:(x,y)=>{ P(x+8,y+2,1,2,'#3fa34d'); P(x+7,y,3,1,'#ff7ab8'); P(x+6,y+1,5,1,'#ff7ab8'); P(x+8,y+1,1,1,'#ffd75e'); }},
+    {name:'Gorro de fiesta',lock:{text:'Supera la planta -50',ok:()=>!!doneOf(49)},draw:(x,y)=>{ P(x+7,y,2,1,'#ffd75e'); P(x+6,y+1,4,1,'#4be3ff'); P(x+5,y+2,6,1,'#ff4d6a'); P(x+4,y+3,8,1,'#4be3ff'); }},
+  ],
+  mid:[
+    {name:'Clásico',c:{oc:'#e8764f',h:'#ffa784',d:'#b0502f',cheek:'#ff8f9c'}},
+    {name:'Rana',c:{oc:'#5fbf5a',h:'#9be68f',d:'#2f7a34',cheek:'#ff8f9c'}},
+    {name:'Pollito',c:{oc:'#ffd23f',h:'#fff09a',d:'#c99a14',cheek:'#ff9a5c'},extra:(x,y,face)=>{ const ex=[0,1,0,-1][face]; P(x+7+ex,y+9,2,1,'#ff8a1f'); }},
+    {name:'Panda',lock:{text:'Consigue 10 gemas',ok:()=>gemsTotal()>=10},c:{oc:'#f4f1ea',h:'#ffffff',d:'#9a958c',cheek:'#ffb3c0'},extra:(x,y,face)=>{ const ex=[0,1,0,-1][face], ey=face===2?1:0; P(x+4+ex,y+6+ey,4,4,'#2b2233'); P(x+8+ex,y+6+ey,4,4,'#2b2233'); }},
+  ],
+  bot:[
+    {name:'Patitas',draw:(x,y,c)=>{ P(x+4,y+13,2,1,c.d); P(x+10,y+13,2,1,c.d); }},
+    {name:'Patas de pollo',draw:(x,y)=>{ P(x+5,y+13,1,2,'#ff8a1f'); P(x+10,y+13,1,2,'#ff8a1f'); P(x+4,y+15,3,1,'#ff8a1f'); P(x+9,y+15,3,1,'#ff8a1f'); }},
+    {name:'Botas',draw:(x,y)=>{ P(x+3,y+13,4,2,'#3b2a5a'); P(x+9,y+13,4,2,'#3b2a5a'); P(x+3,y+13,4,1,'#5a4585'); P(x+9,y+13,4,1,'#5a4585'); }},
+    {name:'Ruedas',lock:{text:'3 estrellas en 20 plantas',ok:()=>LEVELS.filter((_,i)=>(doneOf(i)||{}).stars===3).length>=20},draw:(x,y)=>{ P(x+3,y+13,3,3,'#2b2233'); P(x+10,y+13,3,3,'#2b2233'); P(x+4,y+14,1,1,'#c9c0e6'); P(x+11,y+14,1,1,'#c9c0e6'); }},
+  ],
+};
+function gemsTotal(){ let g=0; LEVELS.forEach((_,i)=>{const d=doneOf(i); if(d) g+=d.gems||0;}); return g; }
+const skinOK=(part,k)=>{ const p=SKIN[part][k]; return !p.lock||p.lock.ok(); };
+let skinPreview=null; // the editor shows pieces you haven't unlocked yet without saving them
+function curSkin(){ return skinPreview||save.skin||{top:0,mid:0,bot:0}; }
+function drawPlayer(x,y,face,t,blink,sk){
+  sk=sk||curSkin(); const M=SKIN.mid[sk.mid]||SKIN.mid[0], c=M.c, k='#1b1328', w='#fff6ea';
+  (SKIN.top[sk.top]||SKIN.top[0]).draw(x,y,t,c);
+  P(x+4,y+4,8,1,c.oc); P(x+3,y+5,10,7,c.oc); P(x+4,y+12,8,1,c.oc);
+  P(x+4,y+5,3,1,c.h); P(x+4,y+6,1,2,c.h);
+  P(x+12,y+6,1,5,c.d); P(x+4,y+12,8,1,c.d); P(x+11,y+11,1,1,c.d);
+  if(M.extra) M.extra(x,y,face);
+  const ex=[0,1,0,-1][face], ey=face===2?1:0;
+  if(blink){P(x+5+ex,y+8+ey,2,1,k);P(x+9+ex,y+8+ey,2,1,k);}
+  else{P(x+5+ex,y+7+ey,2,2,k);P(x+9+ex,y+7+ey,2,2,k);P(x+5+ex,y+7+ey,1,1,w);P(x+9+ex,y+7+ey,1,1,w);}
+  P(x+4,y+10,1,1,c.cheek);P(x+11,y+10,1,1,c.cheek);
+  (SKIN.bot[sk.bot]||SKIN.bot[0]).draw(x,y,c);
+}
+function drawIce(x,y){
+  // a raised, translucent cube: shadow, front face, top face, outline and glints
+  o.globalAlpha=.35; P(x+2,y+13,13,2,'#06121c'); o.globalAlpha=1;
+  P(x+1,y-5,14,19,'#1d5a80');                     // outline
+  P(x+2,y+4,12,9,'#5fb8e6'); P(x+2,y+10,12,3,'#3f93c4'); // front face
+  P(x+2,y-4,12,8,'#d4f5ff'); P(x+3,y-3,10,6,'#b7eafc'); // top face
+  P(x+2,y-4,12,1,'#ffffff'); P(x+2,y-4,1,8,'#ffffff');  // top rim light
+  P(x+2,y+4,12,1,'#eafbff');                      // edge between faces
+  P(x+4,y-2,3,1,'#ffffff'); P(x+4,y-1,1,1,'#ffffff');   // top glint
+  P(x+4,y+6,1,4,'#bfefff'); P(x+5,y+6,1,2,'#bfefff'); P(x+11,y+7,1,3,'#8fd6f5'); // front glints
+  P(x+13,y+5,1,8,'#2f7fae');                      // right side shade
+}
+function drawIceFloor(x,y,t,i){
+  P(x+1,y+1,14,13,'#7fd3f5'); P(x+1,y+1,14,1,'#e6fbff'); P(x+1,y+13,14,1,'#3d97c7'); P(x+1,y+14,14,1,'#2a6f99');
+  P(x+2,y+2,12,10,'#a6e6fb');
+  for(const [ox,oy,l] of [[3,9,4],[8,5,5],[10,10,3]]) for(let k=0;k<l;k++) P(x+ox+k,y+oy-k,1,1,'#ffffff');
+  const f=(Math.floor(t/150)+i*7)%30; if(f<3) P(x+4+((i*5)%8),y+3+((i*3)%6),1,1,'#ffffff');
+}
+// yellow-black bumper on ice that touches the edge of the room: you stop here instead of falling
+function drawRails(x,y,i){
+  // a rail marks the board edge, where a slide stops; doors, fire and water are visible on their own
+  const gx=i%L.W, gy=(i/L.W)|0, st=k=>(k>>1)%2?'#2b2233':'#ffd75e';
+  const stop=(X,Y)=>X<0||Y<0||X>=L.W||Y>=L.H||!!(L.sep&&L.sep.has(Y));
+  if(stop(gx-1,gy)) for(let k=0;k<16;k++) P(x-2,y+k,2,1,st(k));
+  if(stop(gx+1,gy)) for(let k=0;k<16;k++) P(x+16,y+k,2,1,st(k));
+  if(stop(gx,gy-1)) for(let k=0;k<16;k++) P(x+k,y-2,1,2,st(k));
+  if(stop(gx,gy+1)) for(let k=0;k<16;k++) P(x+k,y+16,1,2,st(k));
+}
+// path helpers: a move may jump through a portal (via=[in,out]); positions are in grid units
+function pdist(f,t2,via){ const m=(a,b)=>{const [ax,ay]=cxy(a),[bx,by]=cxy(b);return Math.abs(ax-bx)+Math.abs(ay-by);}; return via?m(f,via[0])+m(via[1],t2):m(f,t2); }
+function ppos(A,e){ const [ax,ay]=cxy(A.from),[bx,by]=cxy(A.to);
+  if(!A.via) return [ax+(bx-ax)*e, ay+(by-ay)*e];
+  const [px,py]=cxy(A.via[0]),[qx,qy]=cxy(A.via[1]), d1=Math.abs(ax-px)+Math.abs(ay-py), d2=Math.abs(qx-bx)+Math.abs(qy-by), k=d1/(d1+d2||1);
+  return e<k? [ax+(px-ax)*(e/k), ay+(py-ay)*(e/k)] : [qx+(bx-qx)*((e-k)/(1-k||1)), qy+(by-qy)*((e-k)/(1-k||1))]; }
+const PORTAL_COL=[['#b06cff','#e2c6ff','#5a2a9a'],['#2fd8a0','#c4ffe9','#137a58']];
+function drawPortal(x,y,t,k){
+  const [c,hi,dk]=PORTAL_COL[k||0];
+  slab(x,y,'#2a2340','#3a3158','#1c1730','#100c1c');
+  const cx=x+8, cy=y+7;
+  P(cx-5,cy-4,10,8,dk); P(cx-4,cy-5,8,10,dk);
+  for(let a=0;a<10;a++){ const ang=t/260+a*Math.PI/5, rr=4+((a%2)?0:1); P(Math.round(cx+Math.cos(ang)*rr)-1,Math.round(cy+Math.sin(ang)*rr*.8),2,1,a%3?c:hi); }
+  const pu=(Math.sin(t/180+k)+1)/2; P(cx-1,cy-1,2,2,pu>.5?hi:c);
+}
+function drawTrap(x,y,open){
+  // a steel hatch with a hazard border, so it never looks like the wooden exit
+  const st=k=>(k>>1)%2?'#2b2233':'#ffd75e';
+  if(open){ slab(x,y,'#4d5563','#5d6675','#2c323c','#181c22'); P(x+2,y+2,12,10,'#000'); }
+  else{ slab(x,y,'#7d8796','#a9b3c2','#4d5563','#2c323c'); P(x+4,y+4,8,6,'#5d6675');
+    P(x+7,y+4,2,3,'#f6f1ff'); P(x+5,y+7,6,1,'#f6f1ff'); P(x+6,y+8,4,1,'#f6f1ff'); P(x+7,y+9,2,1,'#f6f1ff'); }
+  for(let k=0;k<14;k++){ P(x+1+k,y+1,1,1,st(k)); P(x+1+k,y+12,1,1,st(k)); }
+  for(let k=0;k<12;k++){ P(x+1,y+1+k,1,1,st(k)); P(x+14,y+1+k,1,1,st(k)); }
+}
+function drawExit(x,y,t,open){
+  if(open){
+    const c=Math.floor(t/200)%2?'#ffd75e':'#e8764f';
+    P(x+1,y+1,14,14,c); P(x+2,y+2,12,12,'#07050d');
+    spr(x+5,y+6+(Math.floor(t/250)%2),SPR.arrow,{k:'#ffd75e'});
+  }else{
+    slab(x,y,'#7a5536','#9b7049','#4b321d','#2e1f12');
+    P(x+3,y+3,10,1,'#4b321d');P(x+3,y+10,10,1,'#4b321d');
+    for(let k=0;k<7;k++){P(x+4+k,y+4+k,1,1,'#4b321d');P(x+11-k,y+4+k,1,1,'#4b321d');}
+  }
+}
+function drawLever(x,y,ph){
+  P(x+4,y+11,8,3,'#4a4563'); P(x+4,y+11,8,1,'#6c6687');
+  for(let k=0;k<6;k++){const sx=ph===0? x+8-Math.floor(k/2): x+7+Math.floor(k/2); P(sx,y+10-k,1,1,'#c9c3e0');}
+  const kx=ph===0? x+4: x+9; P(kx,y+2,3,3,GROUP[ph]); P(kx,y+2,1,1,'#ffffff');
+}
+function drawEmitter(x,y,d,g,on,t){
+  const c=GROUP[g];
+  P(x+2,y-3,12,16,'#3a3552'); P(x+2,y-3,12,3,'#6f6892'); P(x+2,y-3,12,1,'#9a93bd');
+  P(x+3,y,1,12,'#544d73'); P(x+13,y,1,12,'#221e35'); P(x+2,y+13,12,1,'#15121f');
+  // lens on the side it fires to
+  const lc=on?c:'#2a2640', L2=on?'#ffffff':'#3a3552';
+  const pos=[[6,-3,4,2],[12,3,2,5],[6,10,4,3],[2,3,2,5]][d];
+  P(x+pos[0],y+pos[1],pos[2],pos[3],lc);
+  if(on&&Math.floor(t/140)%2) P(x+pos[0]+(pos[2]>2?1:0),y+pos[1]+(pos[3]>2?1:0),1,1,L2);
+  // group dot on top
+  P(x+7,y+3,2,2,on?c:'#5a5478');
+}
+function drawFan(x,y,d,on,t,rot,wh){
+  P(x+1,y-2,14,15,'#3d4a5c'); P(x+1,y-2,14,3,'#6d7d94'); P(x+1,y-2,14,1,'#9fb0c8'); P(x+1,y+13,14,1,'#1b2230');
+  P(x+3,y+2,10,10,'#1e2633');
+  // blades: 4 frames when running
+  const f=on?Math.floor(t/60)%4:0, c='#d8e6f5', cx=x+8, cy=y+7;
+  const shapes=[[[-3,-1,6,2],[-1,-3,2,6]],[[-3,-3,2,2],[1,1,2,2],[-1,-1,2,2],[1,-3,2,2],[-3,1,2,2]],[[-3,-1,6,2],[-1,-3,2,6]],[[-3,-3,2,2],[1,1,2,2],[-1,-1,2,2],[1,-3,2,2],[-3,1,2,2]]];
+  for(const [ox,oy,w,h] of shapes[f]) P(cx+ox,cy+oy,w,h,c);
+  P(cx-1,cy-1,2,2,on?'#7fe0ff':'#5a6478');
+  // grille on the side it blows to
+  const g=[[4,-2,8,1],[14,3,1,8],[4,12,8,1],[1,3,1,8]][d]; P(x+g[0],y+g[1],g[2],g[3],on?'#7fe0ff':'#556');
+  // turnable: yellow corner badge with a little turning arrow
+  // wheeled: two little wheels peeking out at the bottom
+  if(wh){ for(const wx of [2,10]){ P(x+wx,y+12,4,4,'#1b2230'); P(x+wx+1,y+13,2,2,'#c9c0e6'); } }
+  if(rot){ P(x+10,y-4,6,6,'#ffd75e'); P(x+11,y-3,4,1,'#2b2233'); P(x+14,y-3,1,3,'#2b2233'); P(x+13,y-1,3,1,'#2b2233'); P(x+11,y-3,1,3,'#2b2233'); }
+}
+function drawWind(w,t){
+  const horiz=w.d===1||w.d===3, sgn=(w.d===1||w.d===2)?1:-1;
+  o.globalAlpha=w.on?.85:.25;
+  for(const i of w.cells){ const X=(i%L.W)*CELL, Y=((i/L.W)|0)*CELL;
+    for(let k=0;k<2;k++){ const ph=((Math.floor(t/45)*sgn+k*8+i*5)%16+16)%16, len=w.on?5:3;
+      if(horiz) P(X+ph,Y+4+k*6,len,1,'#ffffff'); else P(X+4+k*6,Y+ph,1,len,'#ffffff'); }
+  }
+  o.globalAlpha=1;
+}
+function drawBeam(b,t){
+  const c=GROUP[b.g], horiz=b.d===1||b.d===3;
+  if(!b.on){ // faint dotted preview
+    o.globalAlpha=.45;
+    for(const i of b.cells){const X=(i%L.W)*CELL, Y=((i/L.W)|0)*CELL;
+      for(let k=1;k<16;k+=4){ if(horiz) P(X+k,Y+7,2,1,c); else P(X+7,Y+k,1,2,c);} }
+    o.globalAlpha=1; return;
+  }
+  for(const i of b.cells){const X=(i%L.W)*CELL, Y=((i/L.W)|0)*CELL;
+    o.globalAlpha=.35; if(horiz) P(X,Y+4,16,7,c); else P(X+4,Y,8,16,c); o.globalAlpha=1;
+    if(horiz){P(X,Y+6,16,3,c); P(X,Y+7,16,1,'#ffffff');} else {P(X+6,Y,3,16,c); P(X+7,Y,1,16,'#ffffff');}
+    // crackle
+    const f=Math.floor(t/70+i*7)%16;
+    if(horiz){P(X+f,Y+5,1,1,'#ffffff');P(X+((f+7)%16),Y+9,1,1,c);} else {P(X+5,Y+f,1,1,'#ffffff');P(X+9,Y+((f+7)%16),1,1,c);}
+  }
+  // sparks where it hits
+  const last=b.cells.length?b.cells[b.cells.length-1]:b.i, X=(last%L.W)*CELL+8+DIRS[b.d][0]*8, Y=((last/L.W)|0)*CELL+7+DIRS[b.d][1]*8;
+  if(b.cells.length) for(let k=0;k<3;k++){const a=(t/60+k*2.1); P(X+Math.round(Math.cos(a)*2),Y+Math.round(Math.sin(a*1.3)*2),1,1,k?c:'#ffffff');}
+}
+function drawWater(x,y,t,i){
+  P(x,y+1,16,14,'#2457c9'); P(x,y+1,16,2,'#3b74e6');
+  const f=Math.floor(t/280);
+  for(let k=0;k<3;k++){P(x+((k*6+f+i*3)%13)+1,y+5+k*3,3,1,'#7fb1ff');}
+}
+function drawPillar(x,y){
+  P(x+2,y-6,12,20,'#4b4468'); P(x+2,y-6,12,4,'#8d86b3'); P(x+2,y-6,12,1,'#b3adda');
+  P(x+3,y-2,2,15,'#6c6590'); P(x+12,y-2,1,15,'#2f2a46'); P(x+2,y+13,12,1,'#221e35');
+}
+function drawSwitch(x,y,pressed){
+  P(x+4,y+6,8,4,'#3a2a2a');
+  if(pressed){P(x+5,y+7,6,2,'#5ef2a0');}
+  else{P(x+5,y+4,6,4,'#ff4d5e');P(x+5,y+4,6,1,'#ff9aa5');}
+}
+function drawGate(x,y){
+  slab(x,y,'#2b2540','#3d3658','#1a1528','#0f0c19');
+  for(const k of [4,7,10]) P(x+k,y+2,2,9,'#8d86ab');
+  P(x+3,y+5,10,1,'#8d86ab');
+}
+function drawSecret(x,y,t,i,revealed){
+  if(!revealed){
+    const f=(Math.floor(t/120)+i*13)%28;
+    if(f<2){P(x+7,y+6,1,1,'#ffffff');if(f===1){P(x+6,y+6,3,1,'#d7fff3');P(x+7,y+5,1,3,'#d7fff3');}}
+    return;
+  }
+  slab(x,y,'#3a3058','#4f4475','#251e3c','#151124');
+  cracks(x,y,'#251e3c',false);
+}
+function drawArrow(x,y,d,col){
+  // 7x7 chevron arrow centred on the tile face, drawn for "up" then rotated by index
+  const pts=[[3,0],[2,1],[3,1],[4,1],[1,2],[2,2],[3,2],[4,2],[5,2],[0,3],[1,3],[2,3],[3,3],[4,3],[5,3],[6,3],[2,4],[3,4],[4,4],[2,5],[3,5],[4,5],[2,6],[3,6],[4,6]];
+  for(const [px,py] of pts){let qx=px,qy=py;
+    if(d===1){qx=6-py;qy=px;} else if(d===2){qx=px;qy=6-py;} else if(d===3){qx=py;qy=px;}
+    P(x+4+qx,y+3+qy,1,1,col);}
+}
+function drawGem(x,y,t){spr(x+5,y+3+(Math.floor(t/300)%2),SPR.gem,{w:'#ffffff',p:'#5ef2c5',P:'#1f9e80'});}
+
+/* =====================================================================
+   Save / daily unlock
+   ===================================================================== */
+const STORE='torre-baldosas-v2';
+const today=()=>{const d=new Date();return Math.floor((d.getTime()-d.getTimezoneOffset()*60000)/864e5);};
+let save={firstDay:today(),done:{},streak:0,lastWinDay:null,creator:false,sound:true,music:true,seen:[]};
+try{const raw=localStorage.getItem(STORE); if(raw) save=Object.assign(save,JSON.parse(raw));}catch(e){}
+// old saves used the floor number as key: move them to the level name
+{const d=save.done,nd={};for(const k in d){ if(/^\d+$/.test(k)){const l=LEVELS[+k]; if(l&&!nd[l.name]) nd[l.name]=d[k];} else nd[k]=d[k]; } save.done=nd;}
+function persist(){try{localStorage.setItem(STORE,JSON.stringify(save));}catch(e){}}
+persist();
+const FREE_START=3;
+const NO_DAY_LIMIT=true; // modo pruebas: sin límite diario
+function openByDay(){return (save.creator||NO_DAY_LIMIT)?LEVELS.length:Math.min(LEVELS.length,today()-save.firstDay+FREE_START);}
+// progress is keyed by level name, so inserting new floors never shifts it
+const lvKey=i=>LEVELS[i].name;
+const doneOf=i=>save.done[lvKey(i)];
+function isOpen(i){return i<openByDay()&&(i===0||!!doneOf(i-1)||save.creator);}
+function msToMidnight(){const d=new Date(),m=new Date(d);m.setHours(24,0,0,0);return m-d;}
+function fmtHMS(ms){const s=Math.max(0,Math.floor(ms/1000));return String(Math.floor(s/3600)).padStart(2,'0')+':'+String(Math.floor(s/60)%60).padStart(2,'0')+':'+String(s%60).padStart(2,'0');}
+function streakNow(){ if(save.lastWinDay==null) return 0; return today()-save.lastWinDay<=1?save.streak:0; }
+const floorLabel=i=>'-'+(i+1);
+const biomeOf=i=>BIOMES[Math.min(BIOMES.length-1,Math.floor(i/10))];
+
+/* =====================================================================
+   Screens
+   ===================================================================== */
+const $=id=>document.getElementById(id);
+function show(id){$('mapScreen').hidden=id!=='map';$('gameScreen').hidden=id!=='game';$('editScreen').hidden=id!=='edit'; if(id==='map'||id==='edit') MUS.start(-1); else if(id!=='game') MUS.stop(true);}
+
+// the player with a colour wash over just the sprite (burnt, electrified)
+const tintC=document.createElement('canvas'); tintC.width=tintC.height=40;
+function tintPlayer(x,y,face,t,blink,col,a){ const old=o; o=tintC.getContext('2d'); o.clearRect(0,0,40,40);
+  drawPlayer(12,12,face,t,blink); o.globalCompositeOperation='source-atop'; o.globalAlpha=a; P(0,0,40,40,col); o.globalAlpha=1; o.globalCompositeOperation='source-over';
+  o=old; o.drawImage(tintC,x-12,y-12); }
+function miniSprite(c,fn){const old=o;o=c.getContext('2d');o.clearRect(0,0,c.width,c.height);fn();o=old;}
+miniSprite($('logoSprite'),()=>drawPlayer(0,0,2,0,false));
+
+// character editor: three rows, arrows or a swipe change each piece
+function openSkin(){
+  const sk=Object.assign({top:0,mid:0,bot:0},save.skin||{}); skinPreview=Object.assign({},sk);
+  const rows=[['top','Arriba'],['mid','Medio'],['bot','Abajo']];
+  modal(`<h2>Tu personaje</h2>
+    <canvas id="skinBig" width="20" height="20" style="width:160px;height:160px;image-rendering:pixelated;display:block;margin:6px auto 10px;background:var(--panel);border:3px solid var(--line);border-radius:10px"></canvas>
+    ${rows.map(([p,l])=>`<div class="skinRow" data-p="${p}" style="display:flex;align-items:center;gap:8px;margin:8px 0;touch-action:pan-y">
+      <button type="button" data-d="-1" style="min-width:44px">‹</button>
+      <div style="flex:1;text-align:center"><div style="font-size:11px;opacity:.7">${l}</div><div class="skinName" style="font-weight:700"></div><div class="skinLock" style="font-size:12px;color:var(--gold)"></div></div>
+      <button type="button" data-d="1" style="min-width:44px">›</button></div>`).join('')}
+    <div class="btnrow"><button type="button" class="primary" data-a="ok">Listo</button></div>`,
+    {ok:()=>{ const keep=save.skin||{top:0,mid:0,bot:0}; const out={};
+      for(const [p] of rows) out[p]=skinOK(p,skinPreview[p])?skinPreview[p]:(keep[p]||0);
+      save.skin=out; skinPreview=null; persist(); miniSprite($('logoSprite'),()=>drawPlayer(0,0,2,0,false)); renderMap(); }});
+  const card=$('card');
+  const paint=()=>{ miniSprite($('skinBig'),()=>drawPlayer(2,3,2,performance.now(),false,skinPreview));
+    card.querySelectorAll('.skinRow').forEach(r=>{ const p=r.dataset.p, it=SKIN[p][skinPreview[p]];
+      r.querySelector('.skinName').textContent=it.name; r.querySelector('.skinLock').textContent=skinOK(p,skinPreview[p])?'':'🔒 '+it.lock.text; }); };
+  const step=(p,d)=>{ const n=SKIN[p].length; skinPreview[p]=(skinPreview[p]+d+n)%n; paint(); };
+  card.querySelectorAll('.skinRow').forEach(r=>{ const p=r.dataset.p;
+    r.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>step(p,+b.dataset.d));
+    let x0=null; r.addEventListener('pointerdown',e=>{x0=e.clientX;}); r.addEventListener('pointerup',e=>{ if(x0==null) return; const dx=e.clientX-x0; x0=null; if(Math.abs(dx)>30) step(p,dx<0?1:-1); }); });
+  paint(); const iv=setInterval(()=>{ if($('modal').hidden||!$('skinBig')){clearInterval(iv);skinPreview=null;return;} paint(); },350);
+}
+$('bSkin').addEventListener('click',openSkin);
+
+let creatorTaps=0;
+$('logoTitle').addEventListener('click',()=>{ if(++creatorTaps>=5){creatorTaps=0;save.creator=!save.creator;persist();renderMap();toast(save.creator?'Modo creador: todas las plantas abiertas':'Modo creador desactivado');}});
+
+function renderMap(){
+  $('bEdit').hidden=!save.creator;
+  let stars=0,gems=0; LEVELS.forEach((_,i)=>{const d=doneOf(i); if(d){stars+=d.stars||0;gems+=d.gems||0;}});
+  $('cStars').textContent=stars; $('cGems').textContent=gems; $('cStreak').textContent=streakNow();
+  const tin=$('towerIn'); [...tin.querySelectorAll('.band')].forEach(n=>n.remove());
+  const X=[50,22,50,78];
+  const openN=openByDay(); let curIdx=-1;
+  for(let i=0;i<LEVELS.length;i++) if(isOpen(i)&&!doneOf(i)){curIdx=i;break;}
+  let band=null;
+  for(let i=0;i<LEVELS.length;i++){
+    if(i%10===0){band=document.createElement('div');band.className='band';
+      const bl=document.createElement('div');bl.className='bandLbl';
+      bl.textContent=biomeOf(i).name+' · '+floorLabel(i)+' A '+floorLabel(Math.min(LEVELS.length,i+10)-1);
+      band.appendChild(bl); tin.appendChild(band);}
+    const row=document.createElement('div'); row.className='row';
+    const b=document.createElement('button'); b.type='button'; b.className='node';
+    b.style.left=X[i%4]+'%';
+    const d=doneOf(i), open=isOpen(i);
+    b.innerHTML='<span>'+floorLabel(i)+'</span>';
+    if(d){b.classList.add('done');const st=document.createElement('span');st.className='st';st.textContent='★'.repeat(d.stars)+'☆'.repeat(3-d.stars);b.appendChild(st);}
+    if(i===curIdx) b.classList.add('cur');
+    if(!open){
+      b.classList.add('locked'); b.disabled=true; b.innerHTML='<span>🔒</span>';
+      if(i>=openN){const w=document.createElement('span'); w.className='when'; const days=i-openN+1; w.textContent=days===1?'mañana':'en '+days+' días'; b.appendChild(w);}
+    }
+    b.setAttribute('aria-label','Planta '+floorLabel(i)+(open?'':' (cerrada)'));
+    if(open) b.onclick=()=>startLevel(i);
+    if(i===curIdx){
+      const c=document.createElement('canvas');c.width=c.height=16;c.className='me';miniSprite(c,()=>drawPlayer(0,0,2,0,false));b.appendChild(c);
+    }
+    row.appendChild(b); band.appendChild(row);
+  }
+  requestAnimationFrame(drawPath);
+  updateFoot();
+  const target=tin.querySelector('.node.cur')||[...tin.querySelectorAll('.node.done')].pop();
+  if(target) setTimeout(()=>{const tw=$('tower'),r=target.getBoundingClientRect(),r0=tw.getBoundingClientRect();tw.scrollTop+=r.top-r0.top-tw.clientHeight/2+33;},30);
+}
+function drawPath(){
+  const tin=$('towerIn'), svg=$('pathSvg'), r0=tin.getBoundingClientRect();
+  const pts=[...tin.querySelectorAll('.node')].map(n=>{const r=n.getBoundingClientRect();return [Math.round(r.left+r.width/2-r0.left),Math.round(r.top+r.height/2-r0.top)];});
+  svg.setAttribute('viewBox','0 0 '+Math.round(r0.width)+' '+Math.round(r0.height));
+  svg.style.height=Math.round(r0.height)+'px';
+  svg.innerHTML='<polyline points="'+pts.map(p=>p.join(',')).join(' ')+'" fill="none" stroke="#3a2f63" stroke-width="6" stroke-dasharray="2 12" stroke-linecap="round"/>';
+}
+function updateFoot(){
+  const n=openByDay();
+  const allDone=LEVELS.every((_,i)=>doneOf(i));
+  let txt;
+  if(save.creator) txt='Modo creador activo · todas las plantas abiertas';
+  else if(n>=LEVELS.length) txt=allDone?'¡Has llegado al fondo de la torre! Pronto, más plantas.':'Todas las plantas están abiertas';
+  else txt='Nueva planta cada día · la siguiente se abre en <b>'+fmtHMS(msToMidnight())+'</b>';
+  $('mapFoot').innerHTML=txt;
+}
+setInterval(()=>{ if(!$('mapScreen').hidden) updateFoot(); const el=document.getElementById('nextCountdown'); if(el) el.textContent=fmtHMS(msToMidnight()); },1000);
+
+/* =====================================================================
+   Game state
+   ===================================================================== */
+const cv=$('cv'), ctx=cv.getContext('2d');
+let L=null, S=null, hist=[], cur=0, moves=0, undos=0, attempts=0, attemptsLevel=-1;
+let started=false, elapsed=0, lastT=0, playing=false, over=false;
+let anim=null, iceAnim={}, fanAnim={}, crumbles=[], parts=[], flashes=[], queue=[], falling=null, shake=0, facing=2, revealed=new Set(), tipTimer=0;
+
+function startLevel(i){
+  closeModal();
+  if(attemptsLevel!==i){attemptsLevel=i;attempts=0;} attempts++;
+  const def=i<0?TEST:LEVELS[i];
+  cur=i; L=parseLevel(def); B=i<0?BIOMES[TEST_BIOME]:biomeOf(i);
+  // on icy floors the normal tiles turn warm, so they don't blend in with the ice
+  if(L.init.type.includes(T.ICEFLOOR)) B=Object.assign({},B,WARM_TILES,{base:B}); MUS.start(BIOMES.indexOf(B.base||B),i<0?0:cur%10);
+  document.documentElement.style.setProperty('--stage',B.stage);
+  S=cloneState(L.init); hist=[]; moves=0; undos=0;
+  started=false; elapsed=0; over=false; anim=null; iceAnim={}; fanAnim={}; crumbles=[]; parts=[]; flashes=[]; queue=[]; falling=null; facing=2;
+  revealed=new Set(); reveal();
+  $('badge').textContent=i<0?'✏️':floorLabel(i);
+  $('biomeLbl').textContent=i<0?'TALLER · PRUEBA':'PLANTA '+floorLabel(i)+' · '+B.name;
+  $('lvName').textContent=def.name||'Mi nivel';
+  setTip(def.tip||'');
+  $('bMap').textContent=i<0?'Editar':'Mapa';
+  show('game'); layout(); hud();
+  playing=true;
+  const intro=i<0?null:newMechanic(i);
+  if(intro) showIntro(intro);
+}
+function reveal(){
+  const x=S.p%L.W,y=(S.p/L.W)|0;
+  for(const [dx,dy] of DIRS){const nx=x+dx,ny=y+dy;if(nx>=0&&ny>=0&&nx<L.W&&ny<L.H)revealed.add(ny*L.W+nx);}
+}
+function hud(){
+  $('left').textContent=remaining(S);
+  $('gems').textContent=S.gems+'/'+L.gemsTotal; $('gemChip').hidden=L.gemsTotal===0;
+  $('keys').textContent=S.keys; $('keyChip').hidden=!(cur<0?TEST:LEVELS[cur]).map.some(r=>r.includes('C'));
+  $('moveCount').textContent='👣 '+moves;
+  $('bUndo').disabled=hist.length===0||over;
+}
+function fmt(sec){sec=Math.floor(sec);return Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0');}
+let baseTip='';
+function setTip(s,warn){
+  if(!warn) baseTip=s;
+  $('tip').textContent=s; $('tip').classList.toggle('warn',!!warn);
+  clearTimeout(tipTimer);
+  if(warn) tipTimer=setTimeout(()=>{$('tip').textContent=baseTip;$('tip').classList.remove('warn');},2600);
+}
+const WHY={trap:'Debajo de esa escotilla no hay sitio para caer.',portal:'Ese portal te dejaría en una palanca o un ventilador.',zap:'El rayo te alcanzaría. Muévete antes de usar la palanca.',beam:'Hay un rayo. Apágalo con la palanca o córtalo con un bloque de hielo.',
+  exit:'La trampilla se abre cuando hayas pisado todas las baldosas.',lock:'Necesitas una llave. Búscala en un cofre.',
+gate:'Compuerta cerrada. Pisa el interruptor rojo.',
+  fire:'Hay fuego. Empuja un bloque de hielo hasta él.',arrowIn:'Las flechas solo se cruzan en su dirección.',arrowOut:'Desde una flecha solo puedes seguir hacia donde apunta.',water:'Agua. Empuja un bloque de hielo dentro para cruzar.',ice:'El hielo no puede resbalar hacia ahí.'};
+
+function act(d){
+  if(over||!playing||falling||!$('modal').hidden) return;
+  if(anim){if(!queue.length)queue.push(d);return;}
+  const res=tryMove(L,S,d);
+  facing=d;
+  if(!res){shake=3;sfx('bump'); if(WHY[tryMove.why]) setTip(WHY[tryMove.why],true); queue=[]; return;}
+  hist.push(S); if(hist.length>500) hist.shift();
+  const prev=S; S=res.s; moves++;
+  started=true;
+  playEvents(prev,res.ev);
+  reveal(); hud();
+}
+function undo(){
+  if(!hist.length||over||falling) return;
+  S=hist.pop(); moves=Math.max(0,moves-1); undos++; anim=null; iceAnim={}; fanAnim={}; crumbles=[]; queue=[];
+  sfx('undo'); hud();
+}
+function restart(){ startLevel(cur); sfx('undo'); }
+
+/* input */
+let p0=null;
+window.addEventListener('pointerdown',e=>{
+  audioInit();
+  if($('gameScreen').hidden||!$('modal').hidden) return;
+  if(e.target.closest&&e.target.closest('button')) return;
+  p0={x:e.clientX,y:e.clientY,id:e.pointerId,used:false};
+});
+// one swipe = one step. The step fires once the finger has travelled far enough;
+// the rest of that gesture is ignored until the finger is lifted.
+function swipe(e,final){
+  if(!p0||p0.id!==e.pointerId||p0.used) return;
+  const dx=e.clientX-p0.x, dy=e.clientY-p0.y, adx=Math.abs(dx), ady=Math.abs(dy), ad=Math.max(adx,ady);
+  if(ad<(final?22:30)) return;
+  if(Math.min(adx,ady)>ad*0.8) return; // too diagonal to tell
+  p0.used=true;
+  act(adx>ady?(dx>0?1:3):(dy>0?2:0));
+}
+window.addEventListener('pointermove',e=>swipe(e,false));
+window.addEventListener('pointerup',e=>{swipe(e,true);p0=null;});
+window.addEventListener('pointercancel',()=>{p0=null;});
+window.addEventListener('keydown',e=>{
+  if($('gameScreen').hidden||!$('modal').hidden) return;
+  const m={ArrowUp:0,KeyW:0,ArrowRight:1,KeyD:1,ArrowDown:2,KeyS:2,ArrowLeft:3,KeyA:3};
+  if(e.code in m){e.preventDefault();audioInit();act(m[e.code]);}
+  else if(e.code==='KeyZ'||e.code==='Backspace'){e.preventDefault();undo();}
+  else if(e.code==='KeyR') restart();
+});
+$('bUndo').onclick=undo;
+// two toggles: music and sound effects, each on its own
+function sndLabel(){
+  $('bMusic').classList.toggle('off',!save.music); $('bMusic').setAttribute('aria-pressed',save.music);
+  $('bSfx').classList.toggle('off',!save.sound); $('bSfx').textContent=save.sound?'🔊':'🔇'; $('bSfx').setAttribute('aria-pressed',save.sound);
+}
+$('bMusic').onclick=()=>{ audioInit(); save.music=!save.music;
+  if(save.music) musicHere(); else MUS.stop();
+  toast(save.music?'Música activada':'Música desactivada'); persist(); sndLabel(); };
+$('bSfx').onclick=()=>{ audioInit(); save.sound=!save.sound; toast(save.sound?'Efectos activados':'Efectos desactivados'); persist(); sndLabel(); };
+sndLabel();
+$('bRestart').onclick=restart;
+$('bMap').onclick=()=>{playing=false; if(cur<0){openEditor();return;} show('map');renderMap();};
+
+/* events → effects */
+const now=()=>performance.now();
+const cxy=i=>[i%L.W,(i/L.W)|0];
+function playEvents(prev,ev){
+  const t=now();
+  for(const e of ev){
+    if(e.k==='step'){
+      const dist=pdist(e.from,e.to,e.via), slid=dist>1&&!(e.via&&dist===2);
+      anim={from:e.from,to:e.to,via:e.via,t0:t,dur:slid?120+dist*85:(e.via?260:115),slide:slid};
+      if(e.via) portalFx(e.via,t,anim.dur*pdist(e.from,e.via[0])/dist);
+      if(S.r[e.from]===0&&S.type[e.from]!==T.ICEFLOOR) crumbles.push({i:e.from,t0:t+50});
+      if(slid){ sfx('ice'); if(S.type[e.to]===T.ICEFLOOR&&!S.dead) setTimeout(()=>{sfx('bump');shake=2;},anim.dur); }
+      sfx('step');
+    }
+    if(e.k==='carry'){ const dist=pdist(e.from,e.to,e.via);
+      const t0=anim?anim.t0+anim.dur:t; anim={from:e.from,to:e.to,via:e.via,t0:t0,dur:110+dist*80,slide:true,from0:anim?anim.from:null,pre:anim};
+      if(e.via) portalFx(e.via,t,(t0-t)+anim.dur*pdist(e.from,e.via[0])/dist);
+      if(S.r[e.from]===0&&S.type[e.from]!==T.ICEFLOOR) crumbles.push({i:e.from,t0:t0+50}); setTimeout(()=>sfx('wind'),Math.max(0,t0-t)); }
+    if(e.k==='rotate'){ sfx('lever'); shake=2; burst(e.i,['#ffd75e','#ffffff'],10); }
+    if(e.k==='gust'){ burst(e.i,['#ffffff','#9aa7b8'],14,true); sfx('fizz'); }
+    if(e.k==='slide'||e.k==='melt'||e.k==='sink'){
+      const dist=pdist(e.from,e.to,e.via), dur=70+dist*55;
+      iceAnim[e.ice]={from:e.from,to:e.to,via:e.via,t0:t,dur,end:e.k};
+      if(e.via) portalFx(e.via,t,dur*pdist(e.from,e.via[0])/dist);
+      sfx('ice');
+      if(e.k==='melt') setTimeout(()=>{burst(e.to,['#ffffff','#d9f6ff'],16,true);sfx('fizz');},dur);
+      if(e.k==='sink') setTimeout(()=>{burst(e.to,['#7fb1ff','#ffffff'],14,false);sfx('splash');},dur);
+    }
+    if(e.k==='fanmove'){ const dist=pdist(e.from,e.to,e.via), dur=80+dist*60;
+      fanAnim[e.f]={from:e.from,to:e.to,via:e.via,t0:t,dur}; if(e.via) portalFx(e.via,t,dur*pdist(e.from,e.via[0])/dist);
+      sfx('ice'); setTimeout(()=>{sfx('bump');shake=2;},dur); }
+    if(e.k==='key'){burst(e.i,['#ffd75e','#fff3b0'],14);sfx('key');}
+    if(e.k==='unlock'){burst(e.i,['#ffd75e','#c9c3e0'],10);sfx('unlock');}
+    if(e.k==='gem'){burst(e.i,['#5ef2c5','#ffffff'],22);sfx('gem');shake=2;}
+    if(e.k==='gate') flashes.push({i:e.i,t0:t});
+    if(e.k==='switch'){sfx('switch');shake=5;}
+    if(e.k==='lever'){sfx('lever');shake=3;burst(e.i,[GROUP[S.ph],'#ffffff'],10);}
+    if(e.k==='win'){const w=anim?Math.max(120,anim.t0+anim.dur-t):120; falling={t0:t+w};sfx('fall');}
+    if(e.k==='fall'){const w=anim?anim.t0+anim.dur-t:0; falling={t0:t+w,dead:true,why:(e.via||(ev.find(x=>x.k==='step')||{}).via)?'portal':'fall'};setTimeout(()=>sfx('fall'),w);}
+    if(e.k==='burn'){const w=anim?Math.max(0,anim.t0+anim.dur-t):0; falling={t0:t+w,dead:true,burn:true,why:e.slide?'slideburn':'burn'};
+      setTimeout(()=>{sfx('burn');shake=5;burst(e.i,['#ff4d3d','#ff9a3d','#ffe07a'],24);try{navigator.vibrate&&navigator.vibrate([60,30,40]);}catch(_){}},w);}
+    if(e.k==='shock'){const w=anim?Math.max(0,anim.t0+anim.dur-t):0; falling={t0:t+w,dead:true,shock:true,why:e.wind?'windbeam':e.slide?'slidebeam':e.walk?'beam':'zap'};
+      setTimeout(()=>{sfx('zap');shake=6;burst(e.i,['#ffffff','#4be3ff','#ffd75e'],26);try{navigator.vibrate&&navigator.vibrate([40,30,60]);}catch(_){}},w);}
+  }
+  if(!S.win&&remaining(S)===0&&remaining(prev)>0){flashes.push({i:L.exit,t0:t});sfx('open');setTip('¡Trampilla abierta! Ve hacia ella.',true);}
+  if(!S.win&&!S.dead&&!hasMove(L,S)){
+    setTimeout(()=>{ if(over||S.win||hasMove(L,S)||$('gameScreen').hidden) return;
+      sfx('fail'); try{navigator.vibrate&&navigator.vibrate(60);}catch(e){}
+      modal(`<h2>Sin salida</h2><p class="sub">No puedes moverte. Deshaz el último paso o empieza la planta de nuevo.</p>
+        <div class="btnrow"><button type="button" data-a="undo">↶ Atrás</button><button type="button" class="primary" data-a="restart">Reiniciar</button></div>`,
+        {undo:()=>undo(),restart:()=>restart()});
+    },450);
+  }
+}
+function portalFx(via,t,delay){ if(L.ppair[via[0]]===undefined){ setTimeout(()=>{ burst(via[1],['#c08a52','#e8d2a8','#ffffff'],14); sfx('bump'); shake=3; },Math.max(0,delay)+120); return; } setTimeout(()=>{ for(let k=0;k<2;k++){ const i=via[k], c=PORTAL_COL[L.ppair[i]||0]; burst(i,[c[0],c[1],'#ffffff'],12); } sfx('portal'); },Math.max(0,delay)); }
+function burst(i,cols,n,steam){
+  const [x,y]=cxy(i);
+  for(let k=0;k<n;k++){
+    const a=Math.random()*Math.PI*2, sp=.4+Math.random()*1.3;
+    parts.push({x:PADX+x*CELL+8,y:PADT+y*CELL+7,vx:Math.cos(a)*sp,vy:steam?-Math.abs(Math.sin(a))*sp-.3:Math.sin(a)*sp-.6,life:1,c:cols[k%cols.length]});
+  }
+}
+
+/* win / fail */
+const DEATH={
+  zap:['¡Calambrazo!','El rayo te ha alcanzado. Antes de usar la palanca (o de apartar un bloque), mira la línea de puntos: es por donde pasará el rayo.'],
+  beam:['¡Electrocutado!','Caminaste contra un rayo. Apágalo con la palanca o córtalo con un bloque o un ventilador antes de cruzar.'],
+  windbeam:['¡Electrocutado!','El viento te empujó contra un rayo. Apágalo o córtalo antes de ponerte en la corriente.'],
+  slidebeam:['¡Electrocutado!','Resbalaste por el hielo hasta el rayo. Sobre el hielo no puedes frenar: apaga el rayo antes de patinar hacia él.'],
+  slideburn:['¡Chamuscado!','Resbalaste por el hielo hasta el fuego. Apágalo antes de patinar hacia él.'],
+  burn:['¡Chamuscado!','Caminaste contra el fuego. Apágalo con un bloque de hielo o con el viento de un ventilador.'],
+  portal:['¡Al vacío!','Al otro lado del portal había un agujero. Mira bien dónde sale antes de entrar.'],
+  fall:['¡Al vacío!','Resbalaste por el hielo hasta un agujero. Al salir del hielo siempre acabas una baldosa más allá.']};
+function loseFall(why){
+  over=true; playing=false;
+  sfx('fail'); try{navigator.vibrate&&navigator.vibrate(80);}catch(e){}
+  const D=DEATH[why]||DEATH.fall;
+  modal(`<h2>${D[0]}</h2><p class="sub">${D[1]}</p>
+    <div class="btnrow"><button type="button" data-a="undo">↶ Atrás</button><button type="button" class="primary" data-a="restart">Reiniciar</button></div>`,{restart:()=>restart(),undo:()=>{closeModal();over=false;playing=true;falling=null;undo();}});
+}
+function winLevel(){
+  over=true; playing=false; MUS.stop(true);
+  if(cur<0){ sfx('win'); ED.wonKey=edKey(TEST); edSave();
+    modal(`<h2>¡Superado!</h2><p class="sub">Tu nivel se puede pasar: ${moves} pasos${undos?' (usando Atrás '+undos+' '+(undos===1?'vez':'veces')+')':''}.</p>
+      <div class="btnrow"><button type="button" data-a="retry">Repetir</button><button type="button" class="primary" data-a="edit">Volver al taller</button></div>`,
+      {retry:()=>startLevel(-1),edit:()=>openEditor()});
+    return; }
+  const s2=undos===0, s3=L.gemsTotal?S.gems===L.gemsTotal:attempts===1;
+  const stars=1+(s2?1:0)+(s3?1:0);
+  const prev=doneOf(cur), first=!prev;
+  save.done[lvKey(cur)]={stars:Math.max(prev?prev.stars:0,stars),best:prev&&prev.best!=null?Math.min(prev.best,moves):moves,gems:Math.max(prev?prev.gems||0:0,S.gems)};
+  const d=today();
+  if(save.lastWinDay!==d){save.streak=(save.lastWinDay===d-1?save.streak:0)+1;save.lastWinDay=d;}
+  persist();
+  sfx('win');
+  const next=cur+1, hasNext=next<LEVELS.length, nextOpen=hasNext&&isOpen(next);
+  const share=shareText(stars);
+  const rows=[
+    ['Superar la planta',true],
+    ['Sin usar «Atrás»',s2],
+    [L.gemsTotal?'Todas las gemas ('+S.gems+'/'+L.gemsTotal+')':'A la primera, sin reiniciar',s3],
+  ];
+  let nextBtn='';
+  if(hasNext&&nextOpen) nextBtn=`<button type="button" class="primary" data-a="next">Bajar a la ${floorLabel(next)} ▼</button>`;
+  else if(hasNext) nextBtn=`<button type="button" disabled>Siguiente en <span id="nextCountdown">${fmtHMS(msToMidnight())}</span></button>`;
+  const st=streakNow();
+  modal(`<h2>Planta ${floorLabel(cur)} superada</h2>
+    <div class="stars" id="starRow"><span>⭐</span><span>⭐</span><span>⭐</span></div>
+    <div class="starlist">${rows.map(r=>`<span class="${r[1]?'ok':'no'}">${r[1]?'★':'☆'}</span><span>${r[0]}</span>`).join('')}</div>
+    <p class="sub">${moves} pasos · 🔥 racha de ${st} ${st===1?'día':'días'}${first?'':' · mejor: '+doneOf(cur).best+' pasos'}</p>
+    <div class="btnrow"><button type="button" class="gold" data-a="share">Compartir</button>${nextBtn}</div>
+    <div class="btnrow"><button type="button" data-a="retry">Repetir</button><button type="button" data-a="map">Mapa</button></div>
+    ${!hasNext?'<p class="sub">Has llegado al fondo de la torre. Vuelve pronto: habrá más plantas.</p>':''}`,
+    {share:()=>doShare(share),next:()=>startLevel(next),retry:()=>startLevel(cur),map:()=>{show('map');renderMap();}});
+  [...document.querySelectorAll('#starRow span')].forEach((el,k)=>{ if(k<stars) setTimeout(()=>{el.classList.add('on');sfx('star'+k);},250+k*280); });
+}
+function timeOut(){
+  over=true; playing=false; sfx('fail'); try{navigator.vibrate&&navigator.vibrate([60,40,60]);}catch(e){}
+  modal(`<h2>Se acabó el tiempo</h2><p class="sub">Las baldosas vuelven a su sitio. Busca una ruta más rápida.</p>
+    <div class="btnrow"><button type="button" data-a="map">Mapa</button><button type="button" class="primary" data-a="retry">Reintentar</button></div>`,
+    {map:()=>{show('map');renderMap();},retry:()=>restart()});
+}
+
+/* share */
+function shareText(stars){
+  const g=[];
+  for(let y=0;y<L.H;y++){let row='';for(let x=0;x<L.W;x++){const i=y*L.W+x,ty=L.init.type[i];
+    row+= i===L.exit?'🚪': ty===T.SECRET?(S.r[i]===0?'💎':'⬛'): ty===T.VOID?'⬛': ty===T.PILLAR?'⬜': ty===T.LEVER?'🕹': ty===T.WATER?'🟦': ty===T.FIRE?'🔥': ty===T.EMIT?'⚡': ty===T.FAN?'🌀': ty===T.TRAP?'🕳️':ty===T.PORTAL?'🌌': ty===T.ICEFLOOR?'🧊': ty===T.ARROW?['⬆️','➡️','⬇️','⬅️'][L.adir[i]]:'🟧';}
+    g.push(row);}
+  const st=streakNow();
+  return `Torre de Baldosas · Planta ${floorLabel(cur)}\n${'⭐'.repeat(stars)}${'☆'.repeat(3-stars)}  👣 ${moves}${L.gemsTotal?'  💎 '+S.gems+'/'+L.gemsTotal:''}\n${g.join('\n')}\n🔥 Racha: ${st} ${st===1?'día':'días'}`;
+}
+function doShare(text){
+  const fallback=()=>{
+    const card=$('card'); if(card.querySelector('textarea')) return;
+    const ta=document.createElement('textarea'); ta.className='share'; ta.readOnly=true; ta.value=text;
+    card.appendChild(ta); ta.focus(); ta.select();
+    toast('Selecciona el texto y cópialo');
+  };
+  try{ navigator.clipboard.writeText(text).then(()=>toast('Resultado copiado. ¡Pégalo en tu chat!'),fallback); }catch(e){fallback();}
+}
+
+/* modal + toast */
+function modal(html,actions){
+  $('card').innerHTML=html; $('modal').hidden=false;
+  $('card').querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{ const a=b.dataset.a; if(a!=='share') closeModal(); actions[a]&&actions[a](); });
+}
+function closeModal(){$('modal').hidden=true;}
+let toastT=0;
+function toast(s){const t=$('toast');t.textContent=s;t.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>t.hidden=true,2400);}
+
+/* =====================================================================
+   Taller: a simple level editor. Paint a grid with pieces, try it with
+   the real engine, ask the solver, and copy it as text to add to the tower.
+   ===================================================================== */
+let TEST=null, TEST_BIOME=0;
+const ED_STORE='torre-taller-v1';
+const ED_TOOLS=[
+  {c:'.',n:'Suelo',e:''},{c:'2',n:'Doble',e:'2'},{c:'#',n:'Agujero',e:''},{c:'S',n:'Inicio',e:'🙂'},{c:'E',n:'Meta',e:'🚪'},
+  {c:'X',n:'Pilar',e:'🗿'},{c:'$',n:'Gema',e:'💎'},{c:'I',n:'Hielo',e:'🧊'},{c:'=',n:'Pista',e:'❄️'},{c:'F',n:'Fuego',e:'🔥'},
+  {c:'~',n:'Agua',e:'🌊'},{c:'C',n:'Cofre',e:'🗝️'},{c:'L',n:'Candado',e:'🔒'},{c:'o',n:'Botón',e:'🔴'},{c:'G',n:'Compuerta',e:'🚧'},
+  {c:'K',n:'Palanca',e:'🕹️'},{c:'Z',n:'Rayo',e:'⚡',dir:1,grp:[['0','A'],['1','B'],['2','Siempre']]},
+  {c:'V',n:'Ventilador',e:'🌀',dir:1,grp:[['0','A'],['1','B'],['2','Siempre'],['B','Con rayo']],rot:1},
+  {c:'W',n:'Con ruedas',e:'🛞',dir:1,grp:[['0','A'],['1','B'],['2','Siempre'],['B','Con rayo']]},
+  {c:'A',n:'Flecha',e:'',dir:1},{c:'P',n:'Portal 1',e:'🟣'},{c:'Q',n:'Portal 2',e:'🟠'},{c:'T',n:'Escotilla',e:'🕳️'},
+];
+const ED_BG={'.':'#d9c3a0','2':'#ffb84d','#':'#0b0817','$':'#2a2148','=':'#bfe9ff','~':'#4f8fe0','X':'#6c6687','T':'#8a8f99','-':'#231b40'};
+const ARW='↑→↓←', ARCH='^>v<', GRPL={'0':'A','1':'B','2':'∞','B':'⚡'};
+let ED={w:5,h:5,cells:null,tool:'.',grp:'2',rot:false,name:'',tip:'',biome:0};
+const edCell=c=>({c,d:1,g:'2',rot:false});
+function edBlank(w,h){ const a=[]; for(let y=0;y<h;y++){a.push([]);for(let x=0;x<w;x++)a[y].push(edCell('.'));} return a; }
+try{ const raw=localStorage.getItem(ED_STORE); if(raw) Object.assign(ED,JSON.parse(raw)); }catch(e){}
+if(!ED.cells) ED.cells=edBlank(ED.w,ED.h);
+if(!ED_TOOLS.some(t=>t.c===ED.tool)) ED.tool='.';
+function edSave(){ try{localStorage.setItem(ED_STORE,JSON.stringify(ED));}catch(e){} }
+function edMsg(t,cls){ const m=$('edMsg'); m.textContent=t; m.className='edMsg'+(cls?' '+cls:''); }
+
+function edResize(w,h){
+  w=Math.max(2,Math.min(9,w)); h=Math.max(2,Math.min(26,h));
+  const a=edBlank(w,h);
+  for(let y=0;y<Math.min(h,ED.h);y++)for(let x=0;x<Math.min(w,ED.w);x++) a[y][x]=ED.cells[y][x];
+  for(let y=0;y<h;y++) if(a[y].some(c=>c.c==='-')&&a[y].some(c=>c.c!=='-')) a[y]=a[y].map(()=>edCell('-'));
+  ED.w=w; ED.h=h; ED.cells=a; edSave(); edDraw();
+}
+function edToDef(){
+  const map=[], em=[], fan=[];
+  for(let y=0;y<ED.h;y++){ let r='';
+    for(let x=0;x<ED.w;x++){ const k=ED.cells[y][x];
+      if(k.c==='A') r+=ARCH[k.d];
+      else{ r+=k.c; if(k.c==='Z') em.push('URDL'[k.d]+k.g); if(k.c==='V') fan.push('URDL'[k.d]+k.g+(k.rot?'*':''));
+        if(k.c==='W'){ r=r.slice(0,-1)+'V'; fan.push('URDL'[k.d]+k.g+'w'); } } }
+    map.push(r); }
+  const def={name:(ED.name||'').trim()||'Mi nivel',tip:(ED.tip||'').trim(),map};
+  if(em.length) def.em=em; if(fan.length) def.fan=fan; def.par=30;
+  return def;
+}
+function edFromDef(def){
+  const map=def.map, h=map.length, w=Math.max(...map.map(r=>r.length)); let ei=0, fi=0;
+  ED.w=w; ED.h=h; ED.cells=edBlank(w,h); ED.name=def.name||''; ED.tip=def.tip||'';
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++){ let ch=map[y][x]||'#'; const k=edCell(ch);
+    const ai=ARCH.indexOf(ch); if(ai>=0){k.c='A';k.d=ai;}
+    if(ch==='Z'){ const s=(def.em||[])[ei++]||'R2'; k.d='URDL'.indexOf(s[0]); k.g=s[1]||'2'; }
+    if(ch==='V'){ const s=(def.fan||[])[fi++]||'R2'; k.d='URDL'.indexOf(s[0]); k.g=s[1]||'2'; k.rot=s[2]==='*'; if(s[2]==='w') k.c='W'; }
+    ED.cells[y][x]=k; }
+  edSave(); edDraw();
+}
+function edCheck(){
+  const def=edToDef(), all=def.map.join('');
+  const n=ch=>all.split(ch).length-1;
+  if(n('S')!==1) return 'Pon exactamente un 🙂 inicio.';
+  if(n('E')!==1) return 'Pon exactamente una 🚪 meta.';
+  if(n('P')&&n('P')!==2) return 'Los portales van de dos en dos (🟣 tiene '+n('P')+').';
+  if(n('Q')&&n('Q')!==2) return 'Los portales van de dos en dos (🟠 tiene '+n('Q')+').';
+  if(n('T')&&!n('-')) return 'Las escotillas necesitan un piso debajo: sube «Pisos» a 2.';
+  try{ const L=parseLevel(def); if(zapped(L,L.init,L.start)) return 'El 🙂 inicio está dentro de un rayo: muévelo o tapa el rayo.'; }catch(e){}
+  return null;
+}
+function edPaint(x,y,tap){
+  const k=ED.cells[y][x], t=ED_TOOLS.find(t=>t.c===ED.tool);
+  if(k.c==='-'||!t) return;
+  const c=ED.cells[y][x];
+  if(c.c===ED.tool&&t.dir){ if(!tap) return;
+    const same=(!t.grp||c.g===ED.grp)&&(!t.rot||c.rot===ED.rot);
+    if(same) c.d=(c.d+1)%4; else{ c.g=ED.grp; c.rot=ED.rot; } }
+  else{ if(c.c===ED.tool) return;
+    // only one start and one exit: moving it is easier than hunting the old one
+    if(ED.tool==='S'||ED.tool==='E') for(const row of ED.cells) for(const o of row) if(o.c===ED.tool) o.c='.';
+    c.c=ED.tool; c.d=1; c.g=t.grp?(t.grp.some(g=>g[0]===ED.grp)?ED.grp:'2'):'2'; c.rot=!!(t.rot&&ED.rot); }
+  edSave(); edDraw();
+}
+function edDraw(){
+  $('edW').textContent=ED.w; $('edH').textContent=ED.h; $('edP').textContent=1+ED.cells.filter(r=>r.every(c=>c.c==='-')).length;
+  const g=$('edGrid'), avail=Math.min(520,(g.parentElement.clientWidth||340)-6);
+  // fit the whole level on screen: the grid captures touch to paint, so a grid
+  // taller than the screen would leave no place to scroll from
+  const sepRow=ED.cells.map(r=>r.every(c=>c.c==='-')), nSep=sepRow.filter(Boolean).length, nRow=ED.h-nSep;
+  const availH=Math.max(200,(Math.min(window.innerHeight||700,$('editScreen').clientHeight||9999))-250-nSep*12);
+  const sz=Math.max(18,Math.min(48,Math.floor((avail-ED.w*2)/ED.w),Math.floor((availH-nRow*2)/nRow)));
+  g.style.gridTemplateColumns=`repeat(${ED.w},${sz}px)`; g.style.width='max-content';
+  g.style.gridTemplateRows=sepRow.map(v=>v?'10px':sz+'px').join(' ');
+  g.innerHTML='';
+  for(let y=0;y<ED.h;y++)for(let x=0;x<ED.w;x++){ const k=ED.cells[y][x], t=ED_TOOLS.find(t=>t.c===k.c)||ED_TOOLS[0];
+    const d=document.createElement('div'); d.className='edCell'+(k.c==='-'?' sep':''); d.style.width=sz+'px'; d.style.height=(k.c==='-'?10:sz)+'px';
+    d.style.fontSize=Math.round(sz*.5)+'px'; d.dataset.x=x; d.dataset.y=y;
+    d.style.background=k.c==='-'?'':(ED_BG[k.c]||'#d9c3a0');
+    if(k.c==='A'){ d.textContent=ARW[k.d]; d.style.fontWeight='700'; d.style.color='#a84a2e'; }
+    else d.textContent=t.e;
+    if(k.c==='Z'||k.c==='V'){ const a=document.createElement('span'); a.className='dir'; a.textContent=ARW[k.d]; d.appendChild(a);
+      const b=document.createElement('span'); b.className='grp'; b.textContent=(GRPL[k.g]||'')+(k.rot?'⟳':''); d.appendChild(b); }
+    g.appendChild(d); }
+  const pal=$('edPal'); if(!pal.childElementCount){
+    for(const t of ED_TOOLS){ const b=document.createElement('button'); b.type='button'; b.dataset.c=t.c;
+      b.innerHTML=`<span>${t.c==='A'?'→':t.c==='.'?'⬜':t.c==='#'?'⬛':t.e}</span><small>${t.n}</small>`;
+      b.onclick=()=>{ED.tool=t.c; edSave(); edDraw();}; pal.appendChild(b); } }
+  pal.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.c===ED.tool));
+  const t=ED_TOOLS.find(t=>t.c===ED.tool), o=$('edOpts'); o.innerHTML='';
+  if(t&&t.grp){ o.append('Se enciende:');
+    for(const [v,l] of t.grp){ const b=document.createElement('button'); b.type='button'; b.textContent=l; b.classList.toggle('on',ED.grp===v);
+      b.onclick=()=>{ED.grp=v; edSave(); edDraw();}; o.appendChild(b); }
+    if(t.rot){ const b=document.createElement('button'); b.type='button'; b.textContent='⟳ Giratorio'; b.classList.toggle('on',ED.rot);
+      b.onclick=()=>{ED.rot=!ED.rot; edSave(); edDraw();}; o.appendChild(b); } }
+  if(t&&t.dir&&!t.grp) o.append('Toca otra vez la flecha para girarla.');
+  $('edName').value=ED.name||''; $('edTip').value=ED.tip||'';
+}
+function openEditor(){ closeModal(); playing=false; show('edit'); requestAnimationFrame(edDraw); }
+
+// painting: tap paints, dragging keeps painting (direction pieces only on tap)
+let edDown=null;
+$('edGrid').addEventListener('pointerdown',e=>{ const c=e.target.closest('.edCell'); if(!c) return; e.preventDefault();
+  edDown={id:e.pointerId,last:c.dataset.x+','+c.dataset.y}; edPaint(+c.dataset.x,+c.dataset.y,true); });
+$('edGrid').addEventListener('pointermove',e=>{ if(!edDown||edDown.id!==e.pointerId) return;
+  const el=document.elementFromPoint(e.clientX,e.clientY), c=el&&el.closest&&el.closest('.edCell'); if(!c) return;
+  const k=c.dataset.x+','+c.dataset.y; if(k===edDown.last) return; edDown.last=k;
+  const t=ED_TOOLS.find(t=>t.c===ED.tool); if(t.dir||'SE-PQ'.includes(ED.tool)) return; edPaint(+c.dataset.x,+c.dataset.y,false); });
+window.addEventListener('pointerup',()=>{edDown=null;});
+let edFloorWarn=0;
+function edFloors(dir){
+  const seps=[]; ED.cells.forEach((r,y)=>{ if(r.every(c=>c.c==='-')) seps.push(y); });
+  if(dir>0){ const top=seps.length?seps[0]:ED.h, rows=Math.max(2,top);
+    if(seps.length>=2||ED.h+1+rows>26){ edMsg('Máximo 3 pisos.'); return; }
+    ED.cells.push(ED.cells[0].map(()=>edCell('-'))); for(let i=0;i<rows;i++) ED.cells.push(edBlank(ED.w,1)[0]);
+    ED.h=ED.cells.length; edSave(); edDraw(); edMsg('Piso nuevo añadido abajo. Pon 🕳️ escotillas arriba para bajar a él.'); return; }
+  if(!seps.length){ edMsg('Solo hay un piso.'); return; }
+  const cut=seps[seps.length-1], lost=ED.cells.slice(cut+1).some(r=>r.some(c=>c.c!=='.'));
+  if(lost&&Date.now()-edFloorWarn>4000){ edFloorWarn=Date.now(); edMsg('El piso de abajo tiene piezas. Pulsa − otra vez para borrarlo.'); return; }
+  edFloorWarn=0; ED.cells=ED.cells.slice(0,cut); ED.h=ED.cells.length; edSave(); edDraw(); edMsg('Piso de abajo quitado.');
+}
+document.querySelectorAll('.edSize [data-s]').forEach(b=>b.onclick=()=>{ const s=b.dataset.s;
+  if(s==='p+'||s==='p-') return edFloors(s==='p+'?1:-1);
+  edResize(ED.w+(s==='w+'?1:s==='w-'?-1:0),ED.h+(s==='h+'?1:s==='h-'?-1:0)); });
+$('edName').oninput=e=>{ED.name=e.target.value;edSave();};
+$('edTip').oninput=e=>{ED.tip=e.target.value;edSave();};
+$('edBack').onclick=()=>{show('map');renderMap();};
+$('bEdit').onclick=openEditor;
+
+$('edPlay').onclick=()=>{ const err=edCheck(); if(err){edMsg(err,'bad');return;}
+  TEST=edToDef(); TEST_BIOME=ED.biome||0; startLevel(-1); };
+
+// solver: counts every way to win (up to a limit) and finds the shortest one
+function edAnalyze(def,cap){
+  const L=parseLevel(def); const key=s=>s.p+'|'+s.keys+'|'+s.ph+'|'+s.gems+'|'+s.ice.join(',')+'|'+s.sw+'|'+(s.fp?s.fp.join(',')+JSON.stringify(s.fu):'')+'|'+String.fromCharCode.apply(null,s.r)+String.fromCharCode.apply(null,s.type);
+  const memo=new Map(), on=new Set(); let aborted=false;
+  function rec(s){ const k=key(s); if(memo.has(k)) return memo.get(k); if(on.has(k)) return 0; if(memo.size>cap){aborted=true;return 0;}
+    on.add(k); let a=0; for(let d=0;d<4&&!aborted;d++){ const r=tryMove(L,s,d); if(!r) continue; if(r.s.win){a++;continue;} if(!r.s.dead) a+=rec(r.s); }
+    on.delete(k); memo.set(k,a); return a; }
+  const sols=rec(L.init); if(aborted) return {aborted:true};
+  let path=null; const prev=new Map([[key(L.init),null]]); let fr=[[L.init,'']];
+  while(fr.length&&!path){ const nx=[]; for(const [s,p] of fr) for(let d=0;d<4;d++){ const r=tryMove(L,s,d); if(!r) continue;
+      if(r.s.win){path=p+ARW[d];break;} if(r.s.dead) continue; const k=key(r.s); if(prev.has(k)) continue; prev.set(k,1); nx.push([r.s,p+ARW[d]]); } fr=nx; }
+  // on ice you can slide back and forth, and the counter skips those loops: trust the search for whether it can be solved
+  return {sols:path?Math.max(1,sols):0,path,states:memo.size};
+}
+$('edSolve').onclick=()=>{ const err=edCheck(); if(err){edMsg(err,'bad');return;}
+  edMsg('Pensando…'); setTimeout(()=>{ let r;
+    try{ r=edAnalyze(edToDef(),250000); }catch(e){ edMsg('Error al comprobar: '+e.message,'bad'); return; }
+    if(r.aborted){ edMsg('Es demasiado grande para comprobarlo en el móvil. Pásamelo y lo compruebo yo.'); return; }
+    if(!r.sols){ edMsg('No tiene solución. Prueba a cambiar algo.','bad'); return; }
+    edMsg((r.sols===1?'¡Tiene una única solución!':'Tiene '+(r.sols>=1000?'más de mil':r.sols)+' soluciones.')+' La más corta: '+r.path.length+' pasos.','ok');
+    ED.lastPath=r.path; ED.solve={key:edKey(edToDef()),sols:r.sols,steps:r.path.length}; edSave(); },30); };
+
+$('edDup').onclick=()=>{ ED.bankId=null; ED.name=(ED.name||'Nivel').replace(/ \(variante( \d+)?\)$/,'')+' (variante)'; $('edName').value=ED.name; edSave(); edMsg('Copia lista: al guardar se creará un nivel nuevo en el banco y el original no se toca. Cámbiale el nombre si quieres.'); };
+$('edCopy').onclick=()=>{ const err=edCheck(); const txt=JSON.stringify(edToDef());
+  const done=()=>toast(err?'Copiado (ojo: '+err+')':'Nivel copiado. ¡Pégamelo en el chat!');
+  const fb=()=>modal(`<h2>Copia este texto</h2><textarea class="share" readonly>${txt.replace(/</g,'&lt;')}</textarea>
+      <div class="btnrow"><button type="button" class="primary" data-a="ok">Listo</button></div>`,{ok:()=>{}});
+  try{ navigator.clipboard.writeText(txt).then(done,fb); }catch(e){fb();} };
+
+
+// ---- level bank: shared database the creator saves to and Claude reads ----
+const edKey=d=>JSON.stringify([d.map,d.em||[],d.fan||[]]);
+let BANK=null;
+(async()=>{ try{ if(window.claude&&typeof window.claude.use==='function') BANK=await window.claude.use('db'); }catch(e){ BANK=null; } })();
+const escH=t=>String(t==null?'':t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const BANK_STATE={nuevo:'📨 Enviado a Claude','en juego':'✅ En la torre',descartado:'🗂 Archivado',revisar:'✏️ Claude propone cambios'};
+function bankOff(){ edMsg('El banco solo funciona con el juego abierto en claude.ai y tu cuenta iniciada.','bad'); }
+$('edBankSave').onclick=async()=>{
+  const err=edCheck(); if(err){edMsg(err,'bad');return;}
+  if(!BANK){bankOff();return;}
+  const def=edToDef(), k=edKey(def), now=new Date().toISOString();
+  const row={name:def.name,tip:def.tip||'',map:def.map,em:def.em||[],fan:def.fan||[],updatedAt:now,
+    probado:ED.wonKey===k, soluciones:ED.solve&&ED.solve.key===k?ED.solve.sols:null, pasos:ED.solve&&ED.solve.key===k?ED.solve.steps:null};
+  edMsg('Guardando…');
+  try{
+    if(ED.bankId){ const ref=BANK.doc('banco/'+ED.bankId); const snap=await ref.get();
+      if(snap.exists){ await ref.update(row); } else { ED.bankId=null; } }
+    if(!ED.bankId){ row.createdAt=now; row.estado='nuevo'; const ref=await BANK.collection('banco').add(row); ED.bankId=ref.id; }
+    edSave(); edMsg('Guardado en el banco'+(row.probado?'':' (aún no lo has superado en «Probar»)')+'.','ok');
+  }catch(e){ edMsg('No se ha podido guardar: '+(e&&e.message||e),'bad'); }
+};
+$('edBank').onclick=async()=>{
+  if(!BANK){bankOff();return;}
+  modal(`<h2>Banco de niveles</h2><p class="sub" id="bankInfo">Cargando…</p><div id="bankList" style="display:flex;flex-direction:column;gap:8px;text-align:left"></div>
+    <div class="btnrow"><button type="button" data-a="close">Cerrar</button></div>`,{close:()=>{}});
+  const t=setTimeout(()=>{ const i=$('bankInfo'); if(i&&i.textContent==='Cargando…') i.textContent='El banco tarda en responder. Vuelve a intentarlo en un momento.'; },10000);
+  let snap; try{ snap=await BANK.collection('banco').orderBy('updatedAt','desc').limit(200).get(); }catch(e){ clearTimeout(t); const i=$('bankInfo'); if(i) i.textContent='No se ha podido abrir: '+(e&&e.message||e); return; }
+  clearTimeout(t); const list=$('bankList'), info=$('bankInfo'); if(!list) return;
+  info.textContent=snap.empty?'Todavía no hay niveles. Crea uno y pulsa «Guardar en el banco».':snap.size+(snap.size===1?' nivel':' niveles')+'. Los que guardes aquí los puedo ver yo.';
+  for(const d of snap.docs){ const v=d.data()||{}; const m=v.map||[];
+    const row=document.createElement('div'); row.style.cssText='background:#120d24;border:3px solid var(--line);border-radius:8px;padding:8px 10px;display:flex;flex-direction:column;gap:6px';
+    row.innerHTML=`<div style="display:flex;justify-content:space-between;gap:8px;align-items:baseline"><b>${escH(v.name||'Sin nombre')}</b><small style="color:var(--muted);white-space:nowrap">${(m[0]||'').length}×${m.length}</small></div>
+      <small style="color:var(--muted)">${escH(BANK_STATE[v.estado]||v.estado||'')}${v.planta?' · planta '+escH(v.planta):''}${v.probado?' · superado':''}${v.pasos?' · '+escH(v.pasos)+' pasos':''}</small>
+      ${v.notaClaude?`<small style="color:var(--gold)">Claude: ${escH(v.notaClaude)}</small>`:''}
+      <div class="btnrow"><button type="button" data-o="1" style="padding:6px;font-size:13px">Abrir</button><button type="button" data-x="1" style="padding:6px;font-size:13px">Borrar</button></div>`;
+    row.querySelector('[data-o]').onclick=()=>{ closeModal(); edFromDef({name:v.name,tip:v.tip,map:m,em:v.em,fan:v.fan}); ED.bankId=d.id; ED.biome=0; edSave(); edMsg('Abierto del banco. Al guardar se actualiza el mismo nivel.'); };
+    row.querySelector('[data-x]').onclick=async e=>{ const b=e.currentTarget; if(b.dataset.sure!=='1'){ b.dataset.sure='1'; b.textContent='¿Seguro?'; return; }
+      try{ await BANK.doc('banco/'+d.id).delete(); row.remove(); if(ED.bankId===d.id){ED.bankId=null;edSave();} }catch(err){ b.textContent='Error'; } };
+    list.appendChild(row); }
+};
+$('edLoad').onclick=()=>{
+  modal(`<h2>Abrir</h2>
+    <p class="sub">Escribe el número de una planta para editarla, o pega el texto de un nivel.</p>
+    <input id="edLoadIn" style="font:inherit;font-size:15px;color:var(--fg);background:#120d24;border:3px solid var(--line);border-radius:8px;padding:10px;user-select:text;-webkit-user-select:text" placeholder="Ej.: 23  o  {&quot;map&quot;: …}">
+    <div class="btnrow"><button type="button" data-a="new">Nivel vacío</button><button type="button" class="primary" data-a="open">Abrir</button></div>`,
+    {new:()=>{ ED.cells=edBlank(ED.w,ED.h); ED.name=''; ED.tip=''; ED.bankId=null; edSave(); edDraw(); edMsg('Nivel vacío.'); },
+     open:()=>{ const v=(window._edLoadVal||'').trim();
+       try{ if(/^-?\d+$/.test(v)){ const i=Math.abs(+v)-1; if(!LEVELS[i]) throw new Error('No existe esa planta'); edFromDef(LEVELS[i]); ED.bankId=null; ED.biome=Math.min(BIOMES.length-1,Math.floor(i/10)); edMsg('Planta -'+(i+1)+' abierta. Los cambios no tocan el juego.'); }
+         else{ let d=JSON.parse(v.replace(/,\s*$/,'')); if(Array.isArray(d)) d={map:d}; if(!d.map) throw new Error('Falta el mapa'); edFromDef(d); ED.bankId=null; edMsg('Nivel abierto.'); } }
+       catch(e){ edMsg('No he podido abrirlo: '+e.message,'bad'); } }});
+  const inp=$('edLoadIn'); window._edLoadVal=''; inp.oninput=()=>{window._edLoadVal=inp.value;}; setTimeout(()=>inp.focus(),50);
+};
+
+/* mechanic intros: shown the first time a level contains something new */
+const MECH=[
+  {k:'move',test:()=>true,title:'Pisa todas las baldosas',text:'Desliza el dedo para moverte. Cada baldosa se hunde cuando sales de ella. Cuando las hayas pisado todas, se abre la trampilla.',icon:()=>{slab(0,0,B.top,B.hi,B.side,B.sideD);drawPlayer(0,-2,2,0,false);}},
+  {k:'$',test:m=>m.includes('$'),title:'Gemas escondidas',text:'Algunos huecos oscuros esconden una gema: fíjate en los destellos. No es obligatorio cogerlas, pero dan la tercera estrella.',icon:()=>{drawSecret(0,0,0,0,true);drawGem(0,0,0);}},
+  {k:'2',test:m=>m.includes('2'),title:'Baldosa doble',text:'Aguanta dos pisadas. Tienes que pasar por ella dos veces.',icon:()=>{slab(0,0,B.dbl,B.hi,B.side,B.sideD);P(5,6,2,2,B.sideD);P(9,6,2,2,B.sideD);}},
+  {k:'arrow',test:m=>/[\^<>v]/.test(m),title:'Flechas',text:'Una baldosa con flecha solo se cruza en esa dirección: entras y sales hacia donde apunta.',icon:()=>{slab(0,0,B.top,B.hi,B.side,B.sideD);drawArrow(0,0,1,'#e8764f');}},
+  {k:'X',test:m=>m.includes('X'),title:'Pilares',text:'No se pueden pisar ni atravesar. El hielo también choca contra ellos.',icon:()=>drawPillar(0,4)},
+  {k:'C',test:m=>m.includes('C'),title:'Cofres y candados',text:'Pisa el cofre para coger una llave. Con ella abres una baldosa con candado.',icon:()=>{slab(0,0,'#a9a3bf','#d6d1e6','#6c6687','#4a4563');spr(4,2,SPR.lock,{k:'#2b2540',g:'#ffd75e'});}},
+  {k:'=',test:m=>m.includes('='),title:'Suelo de hielo',text:'Al pisarlo resbalas hasta la primera baldosa que no es hielo. El hielo no se rompe ni hace falta pisarlo, y puedes cruzarlo las veces que quieras. Cuidado: si al final hay un agujero, te caes.',icon:()=>drawIceFloor(0,0,0,0)},
+  {k:'I2',test:m=>(m.match(/I/g)||[]).length>=2,title:'Choque de bloques',text:'Si un bloque que va resbalando choca con otro, se para en seco y el otro sale disparado en la misma dirección. Dos bloques pegados no se pueden empujar: hace falta espacio para coger impulso.',icon:()=>drawIce(0,2)},
+  {k:'P',test:m=>/[PQ]/.test(m),title:'Portales',text:'Al pisar un portal sales por su gemelo del mismo color y sigues un paso más en la misma dirección. No se rompen y puedes usarlos cuantas veces quieras. Los bloques de hielo, los rayos y el viento también los atraviesan.',icon:()=>drawPortal(0,0,0,0)},
+  {k:'T',test:m=>/T/.test(m),title:'Escotillas',text:'Esta planta tiene dos pisos. Al pisar una escotilla caes a la misma casilla del piso de abajo, y ya no puedes volver a subir. Si debajo no hay suelo, caes al vacío. Los bloques de hielo también caen. Hay que pisar todas las baldosas de los dos pisos.',icon:()=>drawTrap(0,0,false)},
+  {k:'V*',test:(m,l)=>!!(l&&l.fan&&l.fan.some(c=>c[2]==='*')),title:'Ventiladores giratorios',text:'Los ventiladores con la esquina amarilla se pueden girar: camina contra ellos y giran un cuarto de vuelta en el sentido de las agujas del reloj. Tú no te mueves.',icon:()=>drawFan(0,2,1,true,0,true)},
+  {k:'V',test:m=>m.includes('V'),title:'Ventiladores',text:'Soplan en línea recta. Si pisas la corriente, te lleva volando hasta el final (¡cuidado con los agujeros!). También empujan bloques de hielo y apagan el fuego para siempre. Algunos solo funcionan con la palanca o si les llega un rayo.',icon:()=>drawFan(0,2,1,true,0)},
+  {k:'Vw',test:(m,l)=>!!(l&&l.fan&&l.fan.some(c=>c[2]==='w')),title:'Ventiladores con ruedas',text:'Este ventilador tiene ruedas: camina contra él y lo empujas. Rueda como un bloque de hielo hasta que algo lo para, y sigue soplando hacia donde apuntaba. La baldosa donde estaba hay que pisarla.',icon:()=>drawFan(0,2,1,true,0,false,true)},
+  {k:'F',test:m=>m.includes('F'),title:'Hielo y fuego',text:'Empuja el hielo caminando contra él: resbala hasta chocar. Si llega al fuego, lo apaga y esa baldosa se puede pisar.',icon:()=>drawIce(0,0)},
+  {k:'~',test:m=>m.includes('~'),title:'Agua',text:'No se puede pisar. Empuja un bloque de hielo dentro y se convierte en una baldosa más.',icon:()=>drawWater(0,0,0,0)},
+  {k:'o',test:m=>m.includes('o'),title:'Interruptor',text:'Písalo para abrir todas las compuertas enrejadas.',icon:()=>{slab(0,0,B.top,B.hi,B.side,B.sideD);drawSwitch(0,0,false);}},
+  {k:'Z',test:m=>m.includes('Z'),title:'Rayos',text:'Los emisores lanzan un rayo que no se puede cruzar. Las baldosas de debajo también hay que pisarlas: apaga el rayo con la palanca o córtalo con un bloque de hielo. La línea de puntos te enseña dónde aparecerá.',icon:()=>{slab(0,0,B.top,B.hi,B.side,B.sideD);P(0,6,16,3,GROUP[0]);P(0,7,16,1,'#ffffff');}},
+  {k:'K',test:m=>m.includes('K'),title:'Palanca',text:'Camina contra ella para cambiar qué rayos están encendidos: los azules o los naranjas. Nunca la uses si el rayo que se enciende te va a alcanzar.',icon:()=>drawLever(0,0,0)},
+];
+function newMechanic(i){
+  const m=LEVELS[i].map.join('');
+  for(const mc of MECH) if(!save.seen.includes(mc.k)&&mc.test(m,LEVELS[i])) return mc;
+  return null;
+}
+function showIntro(mc){
+  save.seen.push(mc.k); persist();
+  playing=false;
+  modal(`<canvas class="icon" id="introIcon" width="16" height="16"></canvas><h2>${mc.title}</h2><p>${mc.text}</p>
+    <button type="button" class="primary" data-a="ok">¡Entendido!</button>`,{ok:()=>{playing=true;const nx=newMechanic(cur);if(nx)showIntro(nx);}});
+  miniSprite($('introIcon'),mc.icon);
+}
+
+/* =====================================================================
+   Render loop
+   ===================================================================== */
+let scale=1, bx=0, by=0, dpr=1;
+function layout(){
+  const r=$('stage').getBoundingClientRect();
+  dpr=Math.min(window.devicePixelRatio||1,3);
+  cv.width=Math.max(1,Math.round(r.width*dpr)); cv.height=Math.max(1,Math.round(r.height*dpr));
+  if(!L) return;
+  off.width=L.W*CELL+PADX*2; off.height=L.H*CELL+PADT+PADB;
+  const pad=8*dpr;
+  const s=Math.min((cv.width-pad*2)/off.width,(cv.height-pad*2)/off.height);
+  scale=s>=2?Math.floor(s):s;
+  bx=Math.round((cv.width-off.width*scale)/2); by=Math.round((cv.height-off.height*scale)/2);
+}
+window.addEventListener('resize',()=>{layout(); if(!$('mapScreen').hidden) drawPath(); if(!$('editScreen').hidden) edDraw();});
+const ease=u=>u<0?0:u>1?1:1-Math.pow(1-u,3);
+function frame(t){
+  const dt=lastT?Math.min(.1,(t-lastT)/1000):0; lastT=t;
+  if(!$('gameScreen').hidden&&L) draw(t);
+  requestAnimationFrame(frame);
+}
+function draw(t){
+  o.clearRect(0,0,off.width,off.height);
+  o.save(); o.translate(PADX,PADT);
+  const blink=(t%3800)<130;
+  // floors: the one you stand on is lit; floors above are gone once finished (dimmed if tiles are left); floors below sit in shadow
+  const flo=y=>{ let k=0; if(L.sep) for(const q of L.sep) if(q<y) k++; return k; }, cur=flo((S.p/L.W)|0);
+  const pend=f=>{ for(let i=0;i<L.W*L.H;i++) if(flo((i/L.W)|0)===f&&S.r[i]>0&&REQ.has(S.type[i])&&S.ice.indexOf(i)<0) return true; return false; };
+  const hide=new Set(), dim=new Set(); if(L.sep) for(let f=0;f<cur;f++) (pend(f)?dim:hide).add(f);
+  for(let y=0;y<L.H;y++){
+    if(hide.has(flo(y))) continue;
+    for(let x=0;x<L.W;x++){
+      const i=y*L.W+x, X=x*CELL, Y=y*CELL, ty=S.type[i], r=S.r[i], here=S.p===i;
+      if(ty===T.EXIT){drawExit(X,Y,t,remaining(S)===0);continue;}
+      if(ty===T.PILLAR){drawPillar(X,Y);continue;}
+      if(ty===T.WATER){drawWater(X,Y,t,i);continue;}
+      if(ty===T.LEVER){drawLever(X,Y,S.ph);continue;}
+      if(ty===T.FAN){ // a wheeled fan stands on a tile: draw it first
+        const k=S.fp?S.fp.indexOf(i):-1, u=k>=0?S.fu[k]:null;
+        if(u){ if(u[0]===T.ICEFLOOR) drawIceFloor(X,Y,t,i); else if(u[1]>0) slab(X,Y,B.top,B.hi,B.side,B.sideD); }
+        continue; }
+      if(ty===T.EMIT) continue;
+      if(ty===T.PORTAL){drawPortal(X,Y,t,L.ppair[i]);continue;}
+      if(ty===T.TRAP){drawTrap(X,Y,S.r[i]>0);continue;}
+      if(ty===T.SECRET){ if(r>0){drawSecret(X,Y,t,i,revealed.has(i)); if(revealed.has(i)) drawGem(X,Y,t);} else if(here){slab(X,Y,'#2e2648','#3a3058','#1f1934','#110d1d');} continue;}
+      if(ty===T.VOID) continue;
+      if(ty===T.ICEFLOOR){drawIceFloor(X,Y,t,i);continue;}
+      if(r===0&&!here) continue;
+      if(ty===T.FIRE){slab(X,Y,'#5c1f2e','#7a2b3d','#341020','#1c0810');spr(X+4,Y+2,SPR.flame,{r:'#ff4d3d',o:'#ff9a3d',y:'#ffe07a'},Math.floor(t/160)%2===1);continue;}
+      if(ty===T.GATE){drawGate(X,Y);continue;}
+      if(ty===T.ARROW){ if(r===0){slab(X,Y,B.pressed,B.top,B.side,B.sideD);cracks(X,Y,B.crack,true);} else {slab(X,Y,B.top,B.hi,B.side,B.sideD);} drawArrow(X,Y,L.adir[i],r===0?B.crack:'#e8764f'); continue;}
+      if(ty===T.LOCK){slab(X,Y,'#a9a3bf','#d6d1e6','#6c6687','#4a4563');spr(X+4,Y+2,SPR.lock,{k:'#2b2540',g:'#ffd75e'});continue;}
+      if(r===0){slab(X,Y,B.pressed,B.top,B.side,B.sideD);cracks(X,Y,B.crack,true);if(ty===T.SWITCH)drawSwitch(X,Y,true);continue;}
+      if(r===2){slab(X,Y,B.dbl,B.hi,B.side,B.sideD);P(X+5,Y+6,2,2,B.sideD);P(X+9,Y+6,2,2,B.sideD);}
+      else{slab(X,Y,B.top,B.hi,B.side,B.sideD); if(L.init.r[i]===2) cracks(X,Y,B.crack,false);}
+      if(ty===T.CHEST) spr(X+3,Y+3,SPR.chest,{d:'#5a2e14',b:'#9a5a2c',g:'#ffd75e'});
+      if(ty===T.SWITCH) drawSwitch(X,Y,false);
+    }
+  }
+  if(L.sep){
+    // the floor below sits deeper, in shadow
+    const seps=[...L.sep].sort((a,b)=>a-b);
+    const rowsOf=f=>{ const a=f===0?0:seps[f-1]+1, b=f<seps.length?seps[f]:L.H; return [a,b]; };
+    for(let f=0;f<=seps.length;f++){ const [a,b]=rowsOf(f);
+      if(f>cur||dim.has(f)){ o.globalAlpha=f>cur?.2:.55; P(0,a*CELL,L.W*CELL,(b-a)*CELL+4,'#000'); o.globalAlpha=1; } }
+    seps.forEach(y=>{ if(hide.has(flo(y))) return; const Y=y*CELL+7; for(let x=0;x<L.W*CELL;x+=4) P(x,Y,2,1,'#ffd75e'); });
+    const pulse=.55+.45*Math.sin(t/220), [qx,qy]=cxy(S.p);
+    for(const k in L.below){ const i=+k, dst=L.below[k], [tx,ty]=cxy(i), [dx,dy]=cxy(dst);
+      // an arrow on the floor line under each hatch's column
+      if(hide.has(flo(ty))) continue;
+      const sy=seps.find(y=>y>ty), Y=sy*CELL+7, X=tx*CELL+7;
+      P(X,Y+2,2,3,'#ffd75e'); P(X-2,Y+4,6,1,'#ffd75e'); P(X-1,Y+5,4,1,'#ffd75e'); P(X,Y+6,2,1,'#ffd75e');
+      if(S.r[i]>0) continue;
+      // where you would land: blinking corners on the tile below
+      const LX=dx*CELL, LY=dy*CELL; o.globalAlpha=pulse;
+      // yellow if you can land there now, red if the tile below is blocked or gone
+      const ok=S.ice.indexOf(dst)<0&&canEnter(L,S,dst)&&S.type[dst]!==T.TRAP&&!zapped(L,S,dst), mc=ok?'#ffd75e':'#ff4d6a';
+      for(const [cx,cy,sx,sy2] of [[0,0,1,1],[15,0,-1,1],[0,15,1,-1],[15,15,-1,-1]]){ P(LX+cx+(sx<0?-3:0),LY+cy,4,1,mc); P(LX+cx,LY+cy+(sy2<0?-3:0),1,4,mc); }
+      // standing next to a hatch shows a ghost of you where you'd land
+      if(ok&&!anim&&!S.dead&&!S.win&&Math.abs(qx-tx)+Math.abs(qy-ty)===1){ o.globalAlpha=.35+.15*Math.sin(t/220); drawPlayer(LX,LY-4,facing,t,false); }
+      o.globalAlpha=1; }
+  }
+  // rails go on top of the neighbouring tiles, which are drawn later in the loop
+  for(let i=0;i<L.W*L.H;i++) if(S.type[i]===T.ICEFLOOR&&!hide.has(flo((i/L.W)|0))) drawRails((i%L.W)*CELL,((i/L.W)|0)*CELL,i);
+  // crumbling pieces
+  crumbles=crumbles.filter(c=>t-c.t0<380);
+  for(const c of crumbles){
+    const u=Math.max(0,(t-c.t0)/380), [x,y]=cxy(c.i), X=x*CELL, Y=y*CELL;
+    o.globalAlpha=1-u;
+    for(const [qx,qy,sx] of [[1,1,-1],[8,1,1],[1,7,-1],[8,7,1]]){
+      const dy=Math.round(u*u*14+(qy>4?2:0)*u), dx=Math.round(sx*u*3);
+      P(X+qx+dx,Y+qy+dy,7,6,B.pressed); P(X+qx+dx,Y+qy+dy+5,7,1,B.side);
+    }
+    o.globalAlpha=1;
+  }
+  // beams and emitters
+  if(L.ems.length){ const bs=beams(L,S,true); bs.filter(b=>!b.on).forEach(b=>drawBeam(b,t)); bs.filter(b=>b.on).forEach(b=>drawBeam(b,t));
+    for(const b of bs){const X=(b.i%L.W)*CELL, Y=((b.i/L.W)|0)*CELL; drawEmitter(X,Y,b.d,b.g,b.on,t);} }
+  if(L.fans.length){ const ws=winds(L,S,true); ws.forEach(w=>drawWind(w,t)); for(const w of ws){ let X=(w.i%L.W)*CELL,Y=((w.i/L.W)|0)*CELL; const a=fanAnim[w.k];
+      if(a){ if(t-a.t0<a.dur){ const [qx,qy]=ppos(a,ease((t-a.t0)/a.dur)); X=Math.round(qx*CELL); Y=Math.round(qy*CELL);} else delete fanAnim[w.k]; }
+      drawFan(X,Y,w.d,w.on,t,w.rot,w.wh);} }
+  // ice
+  S.ice.forEach((i,k)=>{
+    const a=iceAnim[k];
+    if(a){
+      const u=ease((t-a.t0)/a.dur), [bx2,by2]=cxy(a.to);
+      if(t-a.t0<a.dur){const [qx,qy]=ppos(a,u); drawIce(Math.round(qx*CELL),Math.round(qy*CELL));return;}
+      if(a.end!=='slide'){const m=(t-a.t0-a.dur)/220; if(m<1){o.globalAlpha=1-m;drawIce(bx2*CELL,by2*CELL+Math.round(m*4));o.globalAlpha=1;} else delete iceAnim[k]; return;}
+      delete iceAnim[k];
+    }
+    if(i>=0){const [x,y]=cxy(i);drawIce(x*CELL,y*CELL);}
+  });
+  // flashes
+  flashes=flashes.filter(f=>t-f.t0<600);
+  for(const f of flashes){const [x,y]=cxy(f.i);if(Math.floor((t-f.t0)/100)%2===0){o.strokeStyle='#ffd75e';o.lineWidth=1;o.strokeRect(x*CELL+.5,y*CELL+.5,15,15);}}
+  // player
+  let px,py,hop=0;
+  if(anim){
+    const A=(anim.pre&&t<anim.t0)?anim.pre:anim; // a wind carry waits for the step that led into the current
+    const u=Math.min(1,Math.max(0,(t-A.t0)/A.dur)), [ax,ay]=cxy(A.from),[bx2,by2]=cxy(A.to);
+    if(A.slide){
+      // glide: no hop, steady speed with a soft stop, ice spray and speed lines behind the feet
+      const e=u<.85?u/.85*.9:.9+.1*(1-Math.pow(1-(u-.85)/.15,2));
+      {const [qx,qy]=ppos(A,e); px=qx*CELL; py=qy*CELL;} hop=0;
+      const dx=Math.sign(bx2-ax), dy=Math.sign(by2-ay);
+      if(u<.95&&Math.random()<.9) parts.push({x:px+8-dx*6+(Math.random()-.5)*6,y:py+12-dy*4,vx:-dx*(.3+Math.random()*.5)+(Math.random()-.5)*.3,vy:-dy*(.3+Math.random()*.4)-Math.random()*.4,life:.7,c:Math.random()<.5?'#ffffff':'#bfefff'});
+      if(u<.9){ o.globalAlpha=.5;
+        for(let k=1;k<=3;k++){ const lx=Math.round(px+8-dx*(6+k*4)), ly=Math.round(py+4-dy*(6+k*4));
+          if(dx) P(lx,ly+2*k,3,1,'#e6fbff'); else P(lx-4+3*k,ly,1,3,'#e6fbff'); }
+        o.globalAlpha=1; }
+    }else{
+      const e=ease(u); {const [qx,qy]=ppos(A,e); px=qx*CELL; py=qy*CELL;} hop=Math.round(Math.sin(u*Math.PI)*3);
+    }
+    if(A===anim&&u>=1){anim=null; if(queue.length) act(queue.shift());}
+  }else{const [x,y]=cxy(S.p);px=x*CELL;py=y*CELL;}
+  const bob=anim?0:(Math.floor(t/420)%2);
+  if(falling){
+    const u=Math.max(0,(t-falling.t0)/650);
+    if(falling.shock){
+      const jx=u<1?Math.round((Math.random()-.5)*3):0;
+      if(t<falling.t0) drawPlayer(Math.round(px),Math.round(py)-4,facing,t,false);
+      else if(u<1){ const fl=Math.floor(t/60)%3; if(fl===0) drawPlayer(Math.round(px)+jx,Math.round(py)-4,facing,t,true);
+        else tintPlayer(Math.round(px)+jx,Math.round(py)-4,facing,t,true,fl===1?'#ffffff':'#4be3ff',.85);
+        if(Math.random()<.5) parts.push({x:px+8+(Math.random()-.5)*12,y:py+4+(Math.random()-.5)*10,vx:(Math.random()-.5)*1.4,vy:-Math.random()*1.2,life:.6,c:Math.random()<.5?'#4be3ff':'#ffffff'}); }
+      else{ o.globalAlpha=Math.max(0,1-(u-1)*4); drawPlayer(Math.round(px),Math.round(py)-4,facing,t,true); o.globalAlpha=1; }
+    }else if(falling.burn){
+      if(t<falling.t0) drawPlayer(Math.round(px),Math.round(py)-4,facing,t,false);
+      else if(u<1){ const hop=Math.round(Math.sin(Math.min(1,u*2.5)*Math.PI)*5);
+        // tint orange, then char to black
+        tintPlayer(Math.round(px),Math.round(py)-4-hop,facing,t,true,u<.45?'#ff7a2e':'#2a1410',Math.min(.9,.3+u*1.4));
+        if(Math.random()<.7) parts.push({x:px+4+Math.random()*8,y:py+2-hop+Math.random()*6,vx:(Math.random()-.5)*.6,vy:-.6-Math.random()*1.2,life:.7,c:['#ff4d3d','#ff9a3d','#ffe07a','#6b5a5a'][(Math.random()*4)|0]}); }
+      else{ o.globalAlpha=Math.max(0,1-(u-1)*4); tintPlayer(Math.round(px),Math.round(py)-4,facing,t,true,'#2a1410',.9); o.globalAlpha=1; }
+    }else if(u<1){o.save();o.translate(Math.round(px)+8,Math.round(py)+6);o.rotate(u*5);o.scale(1-u,1-u);drawPlayer(-8,-8,facing,t,false);o.restore();}
+    if(u>=1.2&&!over){ if(falling.dead) loseFall(falling.why); else winLevel(); }
+  }else drawPlayer(Math.round(px),Math.round(py)-4-hop+bob,facing,t,blink);
+  // particles
+  parts=parts.filter(p=>p.life>0);
+  for(const p of parts){p.x+=p.vx;p.y+=p.vy;p.vy+=.06;p.life-=.03;o.globalAlpha=Math.max(0,p.life);P(Math.round(p.x),Math.round(p.y),1,1,p.c);}
+  o.globalAlpha=1;
+  o.restore();
+  // blit, scaled with hard pixels
+  ctx.setTransform(1,0,0,1,0,0);
+  ctx.clearRect(0,0,cv.width,cv.height);
+  ctx.imageSmoothingEnabled=false;
+  let sx=0,sy=0; if(shake>0){sx=Math.round((Math.random()-.5)*shake*scale*.6);sy=Math.round((Math.random()-.5)*shake*scale*.6);shake*=.82;if(shake<.3)shake=0;}
+  ctx.drawImage(off,bx+sx,by+sy,off.width*scale,off.height*scale);
+}
+
+/* =====================================================================
+   Sound (tiny chiptune blips)
+   ===================================================================== */
+let AC=null;
+function musicHere(){ if(!$('gameScreen').hidden){ if(L&&!over) MUS.start(BIOMES.indexOf(B.base||B),cur%10); } else if(!$('mapScreen').hidden||!$('editScreen').hidden) MUS.start(-1); }
+function audioInit(){ if(AC){ if(AC.state==='suspended') AC.resume(); return; } try{AC=new (window.AudioContext||window.webkitAudioContext)();}catch(e){AC=null;} if(AC) musicHere(); }
+document.addEventListener('pointerdown',()=>audioInit(),{passive:true});
+function tone(f,dur,type='square',vol=.05,f2=null,delay=0){
+  if(!AC||!save.sound) return;
+  const t=AC.currentTime+delay, os=AC.createOscillator(), g=AC.createGain();
+  os.type=type; os.frequency.setValueAtTime(f,t); if(f2) os.frequency.exponentialRampToValueAtTime(f2,t+dur);
+  g.gain.setValueAtTime(vol,t); g.gain.exponentialRampToValueAtTime(.0001,t+dur);
+  os.connect(g).connect(AC.destination); os.start(t); os.stop(t+dur+.02);
+}
+/* =====================================================================
+   Music: original 16-bit style songs, sequenced live with WebAudio.
+   Each zone has its own song (modal, Celtic-flavoured: flute leads with
+   vibrato and grace notes, harp arpeggios, 6/8 jigs, ostinato basses)
+   plus an arrangement of the tower's main theme for its second half.
+   Melodies are written in scale degrees (0 = tonic, 7 = octave up, negative = below),
+   one token per 8th note; '-' holds the previous note, '_' is a rest, 'a.b' is a grace note a into b.
+   ===================================================================== */
+const MUS=(()=>{
+  const MAJ=[0,2,4,5,7,9,11], MIN=[0,2,3,5,7,8,10], DOR=[0,2,3,5,7,9,10], MIX=[0,2,4,5,7,9,10], LYD=[0,2,4,6,7,9,11];
+  const T=s=>s.trim().split(/\s+/);
+  const D1=['kh','h','h','h','h','h','h','h'], D2=['kh','h','sh','h','kh','h','sh','h'], D3=['kH','H','sH','H','kH','H','sH','H'];
+  const MAIN=T('4 4 7 4 5 4 2 - 3 3 2 3 4 - - - 4 4 7 4 5 4 2 0 1 2 3 1 0 - - - '+
+               '5 5 4 5 7 - 5 - 4 4 2 4 5 - - - 3 3 2 3 4 2 0 2 1 1 2 3 4 - - -');
+  const MAINCH=[0,0,3,4,0,5,4,0,3,3,0,0,3,0,4,4];
+  const SONGS={
+    // the tower's main theme, one arrangement per zone
+    mainOfi:{tonic:60,scale:MAJ,bpm:132,meter:8,lead:MAIN,chords:MAINCH,chordLen:4,inst:{w:.25,v:.045},bass:'bounce',arp:'16',drums:D2},
+    mainFri:{tonic:57,scale:MIN,bpm:112,meter:8,lead:MAIN,chords:MAINCH,chordLen:4,inst:{w:'tri',v:.09,echo:1,vib:1},bass:'bounce',arp:'harp',arpOct:24,drums:D1},
+    mainAlm:{tonic:53,scale:MAJ,bpm:124,meter:8,lead:MAIN,chords:MAINCH,chordLen:4,inst:{w:.5,v:.035},bass:'bounce',arp:'16',drums:D2,swing:1},
+    mainNuc:{tonic:62,scale:MIN,bpm:144,meter:8,lead:MAIN,chords:MAINCH,chordLen:4,inst:{w:.125,v:.04},bass:'bounce',arp:'16',drums:D3},
+    mainCon:{tonic:57,scale:DOR,bpm:128,meter:8,lead:MAIN,chords:MAINCH,chordLen:4,inst:{w:.25,v:.04,echo:1},bass:'bounce',arp:'harp',arpOct:24,drums:D2},
+    mainObs:{tonic:60,scale:LYD,bpm:108,meter:8,lead:MAIN,chords:MAINCH,chordLen:4,inst:{w:'tri',v:.09,vib:1,echo:1},bass:'bounce',arp:'harp',arpOct:24,drums:D1},
+    mainLab:{tonic:57,scale:DOR,bpm:120,meter:8,lead:MAIN,chords:MAINCH,chordLen:4,inst:{w:'tri',v:.09,vib:1,echo:1},bass:'bounce',arp:'harp',arpOct:24,drums:D2},
+    mainCen:{tonic:60,scale:MIN,bpm:136,meter:8,lead:MAIN,chords:MAINCH,chordLen:4,inst:{w:.125,v:.04,echo:1},bass:'bounce',arp:'16',drums:D3},
+    mainMaq:{tonic:55,scale:MIX,bpm:138,meter:8,lead:MAIN,chords:MAINCH,chordLen:4,inst:{w:.25,v:.04},bass:'bounce',arp:'16',drums:D3},
+    mainGla:{tonic:64,scale:LYD,bpm:126,meter:8,lead:MAIN,chords:MAINCH,chordLen:4,inst:{w:'tri',v:.09,vib:1,echo:1},bass:'bounce',arp:'harp',arpOct:24,drums:D2},
+    mainCis:{tonic:59,scale:DOR,bpm:116,meter:8,lead:MAIN,chords:MAINCH,chordLen:4,inst:{w:.25,v:.04,echo:1},bass:'bounce',arp:'harp',arpOct:24,drums:D2},
+    mainSot:{tonic:52,scale:MIN,bpm:120,meter:8,lead:MAIN,chords:MAINCH,chordLen:4,inst:{w:.5,v:.035},bass:'bounce',arp:'16',drums:D3,swing:1},
+    // the map · «Escalera de caracol»: G major, calm, waits while you choose
+    mapa:{tonic:55,scale:MAJ,bpm:92,meter:8,
+      lead:T('0 - 2 4 7 - 4 2  3 - 2 1 2 - - _  1 - 3 5 8 - 5 3  4 - 3 2 4 - - _  '+
+             '7 - 6 5 4 - 2 4  5 - 4 3 2 - 0 2  1 - 2 3 4 - 2 1  0 - - - - - - _'),
+      chords:[0,3,4,0,5,3,4,0],chordLen:8,inst:{w:'tri',v:.08,vib:1},bass:'drone',arp:'harp',arpOct:12,
+      drums:['t','_','h','_','t','_','h','_']},
+    // Conductos · «Corriente»: A dorian jig, the air never stops
+    corriente:{tonic:57,scale:DOR,bpm8:230,meter:6,
+      lead:T('0 2 4 3 2 0  -1 0 2 - - _  4 5 7 5 4 2  3 - 2 1 - -  7 - 6 7 9 7  6 4 2 4 - 3  2 0 -1 0 2 1  0 - - - - _'),
+      chords:[0,3,0,4,2,3,6,0],chordLen:6,inst:{w:.25,v:.04,echo:1},bass:'arp6',arp:'harp',arpOct:12,
+      drums:['kh','h','h','sh','h','h']},
+    // Observatorio · «Constelación»: C lydian, slow, bells and harp
+    constelacion:{tonic:60,scale:LYD,bpm:96,meter:8,
+      lead:T('4 - 7 - 6 4 3 4  2 - - - 0 - - _  3 - 6 - 5 3 2 3  1 - - - -1 - - _  '+
+             '4 - 7 - 9 - 8 7  6 - 7 - 4 - 3 -  2 - 3 4 3 - 1 -  0 - - - - - - _'),
+      chords:[0,1,0,1,0,1,4,0],chordLen:8,inst:{w:'tri',v:.09,vib:1,echo:1},bass:'drone',arp:'harp',arpOct:24,
+      drums:['t','_','h','_','t','_','h','_']},
+    // El Laberinto · «Eco»: A dorian, call and answer, every phrase comes back
+    eco:{tonic:57,scale:DOR,bpm:108,meter:8,
+      lead:T('0 - 2 4 3 - 2 0  4 - - _ 4 - - _  1 - 3 5 4 - 3 1  5 - - _ 5 - - _  '+
+             '7 - 6 4 5 - 4 2  3 - 4 5 4 - 2 -  1 - 2 3 2 - 1 -1  0 - - - - - - _'),
+      chords:[0,3,0,4,2,3,4,0],chordLen:8,inst:{w:'tri',v:.09,vib:1,echo:1},bass:'drone',arp:'harp',arpOct:12,
+      drums:['t','_','h','_','t','h','h','_']},
+    // La Central · «Chispa»: C minor, nervous arpeggios, i–bVI–bIII–bVII
+    chispa:{tonic:60,scale:MIN,bpm:128,meter:8,
+      lead:T('7 - 7 5 4 - 2 4  3 - - _ 0 - 2 -  5 - 5 3 2 - 0 2  -1 - - _ 4 - 5 -  '+
+             '7 - 9 7 10 - 9 7  5 - 4 5 7 - - _  4 - 3 2 0 - 2 -1  0 - - - - - - _'),
+      chords:[0,5,2,6,0,5,4,0],chordLen:8,inst:{w:.25,v:.04,echo:1},bass:[0,0,7,0,0,7,5,7],arp:'16',
+      drums:['kh','h','sh','h','kh','h','sh','sh']},
+    // Sala de máquinas · «Turbina»: G mixolydian, driving, pistons in the bass
+    turbina:{tonic:55,scale:MIX,bpm:132,meter:8,
+      lead:T('0 - 0 4 2 - 0 -1  0 - 2 - 4 - - _  3 - 3 6 5 - 3 2  1 - - _ 4 - 6 -  '+
+             '7 - 6 4 6 - 4 3  4 - 2 0 2 - - _  1 - 2 3 4 - 3 1  0 - - - - - - _'),
+      chords:[0,6,3,0,0,6,4,0],chordLen:8,inst:{w:.125,v:.04},bass:[0,0,4,0,0,4,6,4],arp:'16',
+      drums:['kH','H','sH','H','kH','kH','sH','H']},
+    // El Glaciar · «Escarcha»: E lydian in 6/8, bright and glassy
+    escarcha:{tonic:64,scale:LYD,bpm8:220,meter:6,
+      lead:T('4 - 3 4 - 6  7 - 6 4 - -  3 - 2 3 - 4  2 - - 0 - -  4 - 6 7 - 9  8 - 7 6 - 4  3 - 4 2 - 1  0 - - - - _'),
+      chords:[0,1,0,4,3,1,4,0],chordLen:6,inst:{w:'tri',v:.09,vib:1,echo:1},bass:'drone',arp:'harp',arpOct:24,
+      drums:['t','_','h','t','_','h']},
+    // La Cisterna · «Goteo»: B dorian, drops of water over a harp
+    goteo:{tonic:59,scale:DOR,bpm:100,meter:8,
+      lead:T('4 _ 4 _ 7 - 6 4  3 - 2 3 4 - - _  2 _ 2 _ 5 - 4 2  1 - 0 1 2 - - _  '+
+             '4 - 5 7 9 - 8 7  6 - 4 6 7 - - _  5 - 4 3 2 - 1 2  0 - - - - - - _'),
+      chords:[0,2,0,4,3,0,4,0],chordLen:8,inst:{w:'tri',v:.09,vib:1,echo:1},bass:'drone',arp:'harp',arpOct:12,
+      drums:['t','_','h','_','t','_','h','h']},
+    // Sótanos · «Raíces»: E minor, low and stubborn
+    raices:{tonic:52,scale:MIN,bpm:118,meter:8,
+      lead:T('0 - 2 3 2 - 0 -2  -3 - -2 - 0 - - _  3 - 4 5 4 - 3 2  1 - 2 - -1 - - _  '+
+             '4 - 5 7 5 4 3 4  2 - 3 4 3 2 1 -  0 - 1 2 4 - 3 1  0 - - - - - - _'),
+      chords:[0,5,3,4,0,5,6,0],chordLen:8,inst:{w:.25,v:.04},bass:[0,0,7,0,0,4,0,7],arp:'16',
+      drums:['k','h','s','h','k','k','s','h']},
+    // Oficinas · «Ventanal»: D mixolydian, lyrical, I–bVII–IV
+    ventanal:{tonic:62,scale:MIX,bpm:104,meter:8,
+      lead:T('4 - 5 4 2 - 0 2  1 - 0 -1 0 - - _  3 - 4 5 6 - 5 4  4 - - - - _ 2 4 '+
+             '7 - 6 7 9 - 7 6  5 - 4 3 4 - - _  1 - 3 4 6 - 4 3  2 - 1 - 0 - - _'),
+      chords:[0,6,3,0,0,3,6,0],chordLen:8,inst:{w:.25,v:.042,vib:1},bass:'bounce',arp:'harp',arpOct:12,
+      drums:['k','h','s','h','k','h','s','h']},
+    // Cámaras frías · «Aliento helado»: E dorian in 6/8, flute over harp, i–IV
+    aliento:{tonic:64,scale:DOR,bpm8:200,meter:6,
+      lead:T('0 - 2 4 - 5  5 - 4 3 - -  4 - 2 0 - 2  3 - - 5 - -  6 - 5.6 - 6 8  7 - 6 4 - 2  3 - 5 4 - 3  2 - 1 0 - -'),
+      chords:[0,3,0,3,6,2,3,0],chordLen:6,inst:{w:'tri',v:.1,vib:1,echo:1},bass:'drone',arp:'harp',arpOct:12,
+      drums:['t','_','_','t','_','_']},
+    // Almacén · «Engranajes»: G mixolydian jig, I–bVII
+    engranajes:{tonic:55,scale:MIX,bpm8:270,meter:6,
+      lead:T('4 2 0 2 4 7  6 4 3 1 3 4  4 2 0 2 4 7  8 7 5 3 5 7  9 7 4 7 9 11  10 8 6 8 10 8  7 5 3 5 4 2  0 - 4 0 - _'),
+      chords:[0,6,0,3,0,6,3,0],chordLen:6,inst:{w:.5,v:.034},bass:'arp6',arp:null,
+      drums:['kh','h','h','th','h','h']},
+    // El núcleo · «Pulso»: D minor, ostinato bass, i–bVI–bVII
+    pulso:{tonic:62,scale:MIN,bpm:140,meter:8,
+      lead:T('0 - 0 2 3 - 2 0  2 - 0 -2 0 - - _  1 - 1 3 4 - 3 1  0 - - _ 4 - 7 -  '+
+             '7 - 7 9 10 - 9 7  9 - 7 5 7 - - _  8 - 8 10 11 - 10 8  7 - - - - - - _'),
+      chords:[0,5,6,0,0,5,6,0],chordLen:8,inst:{w:.125,v:.04},bass:[0,0,4,0,0,4,7,4],arp:'16',
+      drums:['kH','H','sH','H','kH','kH','sH','H']},
+  };
+  const ZONE_SONGS=[['ventanal','mainOfi'],['aliento','mainFri'],['engranajes','mainAlm'],['pulso','mainNuc'],['corriente','mainCon'],['constelacion','mainObs'],['raices','mainSot'],['goteo','mainCis'],['escarcha','mainGla'],['turbina','mainMaq'],['chispa','mainCen'],['eco','mainLab']];
+  let ac=null, bus=null, timer=0, z=null, zName='', step=0, nextT=0, on=false, waves={}, noise=null;
+  const midi=(deg,sc,tonic)=>{const o=Math.floor(deg/7),d=((deg%7)+7)%7;return tonic+12*o+sc[d];};
+  const hz=m=>440*Math.pow(2,(m-69)/12);
+  function pulse(p){ if(waves[p]) return waves[p]; const n=32, re=new Float32Array(n), im=new Float32Array(n);
+    for(let k=1;k<n;k++) re[k]=2/(k*Math.PI)*Math.sin(k*Math.PI*p); return waves[p]=ac.createPeriodicWave(re,im); }
+  function note(f,t,dur,vol,w,vib){
+    const o=ac.createOscillator(), g=ac.createGain();
+    if(w==='tri') o.type='triangle'; else o.setPeriodicWave(pulse(w));
+    o.frequency.setValueAtTime(f,t);
+    if(vib&&dur>.3){ const l=ac.createOscillator(), lg=ac.createGain(); l.frequency.value=5.5;
+      lg.gain.setValueAtTime(0,t); lg.gain.linearRampToValueAtTime(f*.008,t+Math.min(.35,dur*.6));
+      l.connect(lg).connect(o.frequency); l.start(t); l.stop(t+dur+.02); }
+    g.gain.setValueAtTime(0,t); g.gain.linearRampToValueAtTime(vol,t+.01);
+    g.gain.setValueAtTime(vol,t+dur*.7); g.gain.linearRampToValueAtTime(0,t+dur);
+    o.connect(g).connect(bus); o.start(t); o.stop(t+dur+.02);
+  }
+  function drum(kind,t,vol){
+    if(kind==='k'||kind==='t'){ const o=ac.createOscillator(), g=ac.createGain(); o.type='sine';
+      const f0=kind==='k'?140:180, f1=kind==='k'?45:80;
+      o.frequency.setValueAtTime(f0,t); o.frequency.exponentialRampToValueAtTime(f1,t+.12);
+      g.gain.setValueAtTime(vol*(kind==='k'?2.2:1.6),t); g.gain.exponentialRampToValueAtTime(.001,t+.16); o.connect(g).connect(bus); o.start(t); o.stop(t+.17); return; }
+    if(!noise){ noise=ac.createBuffer(1,ac.sampleRate*.3,ac.sampleRate); const d=noise.getChannelData(0); for(let i=0;i<d.length;i++) d[i]=Math.random()*2-1; }
+    const s=ac.createBufferSource(), f=ac.createBiquadFilter(), g=ac.createGain(); s.buffer=noise;
+    const hat=kind==='h'; f.type=hat?'highpass':'bandpass'; f.frequency.value=hat?7000:1800;
+    const len=hat?.04:.12; g.gain.setValueAtTime(vol,t); g.gain.exponentialRampToValueAtTime(.001,t+len);
+    s.connect(f).connect(g).connect(bus); s.start(t); s.stop(t+len+.01);
+  }
+  function schedule(){
+    const e=z.bpm8?60/z.bpm8:60/z.bpm/2, N=z.lead.length, M=z.meter;
+    while(nextT<ac.currentTime+.2){
+      const i=step%N, t=nextT, sw=z.swing&&(i%2)?e*.18:0, b=i%M;
+      const root=z.chords[Math.floor(i/z.chordLen)%z.chords.length];
+      // lead
+      const tok=z.lead[i];
+      if(tok!=='-'&&tok!=='_'){ let len=1; while(len<12&&z.lead[(i+len)%N]==='-') len++;
+        const I=z.inst, parts=tok.split('.'), up=z.tonic+12;
+        if(parts.length===2){ note(hz(midi(+parts[0],z.scale,up)),t+sw,e*.25,I.v,I.w,0); note(hz(midi(+parts[1],z.scale,up)),t+sw+e*.25,e*(len-.25)*.92,I.v,I.w,I.vib); }
+        else{ const f=hz(midi(+tok,z.scale,up)); note(f,t+sw,e*len*.92,I.v,I.w,I.vib); if(I.echo) note(f,t+sw+e*1.5,e*len*.8,I.v*.33,I.w,0); } }
+      // bass
+      const bl=z.tonic-24;
+      if(z.bass==='bounce') note(hz(midi(root,z.scale,bl)+((i%2)?12:0)),t+sw,e*.8,.10,'tri');
+      else if(z.bass==='arp6') note(hz(midi(root+[0,4,7,4,0,4][b%6],z.scale,bl)),t,e*.8,.10,'tri');
+      else if(z.bass==='drone'){ if(b===0){ note(hz(midi(root,z.scale,bl)),t,e*M*.95,.09,'tri'); note(hz(midi(root+4,z.scale,bl)),t,e*M*.95,.045,'tri'); } }
+      else if(Array.isArray(z.bass)) note(hz(midi(root+z.bass[b%z.bass.length],z.scale,bl)),t,e*.75,.10,'tri');
+      // harmony
+      if(z.arp==='16'){ const tri=[root,root+2,root+4,root+7];
+        for(let k=0;k<2;k++) note(hz(midi(tri[(i*2+k)%4],z.scale,z.tonic+(z.arpOct||12))),t+sw+k*e/2,e/2*.6,.014,.5,0); }
+      else if(z.arp==='harp'){ const seq=[root,root+2,root+4,root+7,root+9,root+7];
+        note(hz(midi(seq[b%6],z.scale,z.tonic+(z.arpOct||12)-12)),t+sw,e*1.6,.018,'tri',0); }
+      // drums
+      const dp=z.drums&&z.drums[b%z.drums.length];
+      if(dp){ for(const c of dp){ if(c==='k') drum('k',t,.05); else if(c==='t') drum('t',t,.04); else if(c==='s') drum('s',t+sw,.05);
+        else if(c==='h') drum('h',t+sw,.02); else if(c==='H'){ drum('h',t+sw,.025); drum('h',t+e/2,.015); } } }
+      step++; nextT+=e;
+    }
+  }
+  function start(zone,lvlInZone){
+    if(!AC||!save.music) return;
+    ac=AC; if(!bus){ bus=ac.createGain(); bus.gain.value=.55; bus.connect(ac.destination); }
+    const name=zone<0?'mapa':ZONE_SONGS[Math.min(zone,ZONE_SONGS.length-1)][(lvlInZone||0)<5?0:1];
+    if(on&&zName===name) return;
+    stop(); z=SONGS[name]; zName=name; step=0; nextT=ac.currentTime+.08; on=true;
+    bus.gain.cancelScheduledValues(ac.currentTime); bus.gain.setValueAtTime(.55,ac.currentTime);
+    schedule(); timer=setInterval(schedule,40);
+  }
+  function stop(fade){
+    if(!on) return; on=false; clearInterval(timer);
+    if(bus&&ac){ const t=ac.currentTime; bus.gain.cancelScheduledValues(t); bus.gain.setValueAtTime(bus.gain.value,t); bus.gain.linearRampToValueAtTime(0,t+(fade?.6:.05)); }
+  }
+  return {start,stop,get on(){return on;},get song(){return zName;},SONGS};
+})();
+document.addEventListener('visibilitychange',()=>{ if(!AC) return; if(document.hidden) AC.suspend(); else AC.resume(); });
+
+function sfx(k){
+  switch(k){
+    case 'step': tone(260+Math.random()*40,.05,'square',.04); break;
+    case 'bump': tone(90,.08,'square',.05); break;
+    case 'ice': tone(900,.22,'triangle',.05,450); break;
+    case 'wind': tone(300,.35,'sawtooth',.015,900); tone(200,.35,'triangle',.03,600); break;
+    case 'fizz': tone(1600,.3,'sawtooth',.02,300); break;
+    case 'burn': tone(300,.35,'sawtooth',.05,60); tone(1800,.25,'square',.015,400); break;
+    case 'splash': tone(500,.25,'triangle',.06,120); break;
+    case 'key': tone(880,.07,'square',.05); tone(1320,.12,'square',.05,null,.07); break;
+    case 'unlock': tone(330,.06,'square',.05); tone(495,.1,'square',.05,null,.06); break;
+    case 'gem': [988,1319,1976].forEach((f,i)=>tone(f,.09,'square',.045,null,i*.06)); break;
+    case 'switch': tone(160,.12,'square',.07,80); break;
+    case 'lever': tone(220,.05,'square',.06); tone(440,.08,'sawtooth',.03,null,.05); break;
+    case 'open': [523,659,784].forEach((f,i)=>tone(f,.1,'square',.045,null,i*.07)); break;
+    case 'fall': tone(700,.5,'square',.05,90); break;
+    case 'portal': tone(520,.18,'triangle',.05,1400); tone(1040,.12,'sine',.03,null,.06); break;
+    case 'zap': tone(1200,.25,'sawtooth',.05,200); tone(90,.3,'square',.06,40); break;
+    case 'win': [523,659,784,1046].forEach((f,i)=>tone(f,.12,'square',.04,null,i*.08)); break;
+    case 'star0': tone(784,.12,'square',.05); break;
+    case 'star1': tone(988,.12,'square',.05); break;
+    case 'star2': tone(1319,.18,'square',.05); break;
+    case 'fail': tone(300,.35,'sawtooth',.05,90); break;
+    case 'undo': tone(400,.05,'triangle',.05,300); break;
+  }
+}
+
+/* =====================================================================
+   Boot
+   ===================================================================== */
+if(location.hash==='#creador'){save.creator=true;persist();}
+show('map'); renderMap();
+requestAnimationFrame(frame);
+</script>
