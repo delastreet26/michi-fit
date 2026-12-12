@@ -326,7 +326,17 @@ const LEVELS = [
 {"name": "Soplo por el portal", "tip": "El viento cruza portales. Coloca el ventilador para que sople a través de uno.", "map": ["S...#...", ".V..#..P", "...P#..F", "....#..E"], "fan": ["D2w"], "par": 60},
 {"name": "Mudanza por portal", "tip": "Los ventiladores con ruedas también viajan por portales. Llévalo hasta el fuego.", "map": ["S...#...", "....#P..", "..VP#..F", "....#..E"], "fan": ["D2w"], "par": 60},
 {"name": "Entre pisos", "tip": "Los portales unen los dos pisos. Cinco viajes, ningún agujero.", "map": ["SP..", ".Q..", "..P.", "----", ".Q..", "....", "...E"], "par": 48},
-{"name": "Cuatro puertas", "tip": "Jefe de La Central: cinco saltos de portal y un solo camino. ¡Cuidado con lo que pisas!", "map": ["SP.#.P.", ".Q.#...", "...#.Q.", "...#..E"], "par": 48}
+{"name": "Cuatro puertas", "tip": "Jefe de La Central: cinco saltos de portal y un solo camino. ¡Cuidado con lo que pisas!", "map": ["SP.#.P.", ".Q.#...", "...#.Q.", "...#..E"], "par": 48},
+{"name": "Doble ida", "tip": "La baldosa doble te obliga a volver a pasar. El portal es el atajo… si sabes cuándo usarlo.", "map": ["S.P.", "....", "..P.", ".2.E"], "par": 35},
+{"name": "Vuelta obligada", "tip": "Dos salas, un portal y una baldosa doble junto a él. Piensa en qué orden cruzas.", "map": ["S..#..", ".P.#..", "...#2P", "...#.E"], "par": 45},
+{"name": "Paso doble", "tip": "El portal te deja justo al lado de la baldosa doble. Tendrás que volver a ella.", "map": ["S..#..", "...#P.", "P..#2.", "...#.E"], "par": 45},
+{"name": "Atajo entre pilares", "tip": "Un solo viaje por el portal. Elige bien el momento.", "map": ["S....", ".PX..", "....P", "..X..", ".2..E"], "par": 52},
+{"name": "Torbellino", "tip": "Cuatro portales en un cuarto diminuto. Cada viaje te lleva a otro sitio.", "map": ["S.P.", ".Q..", ".P2.", ".Q.E"], "par": 30},
+{"name": "Espiral", "tip": "Pocas baldosas, muchos saltos. La doble marca el ritmo.", "map": ["S2P.", ".QP.", "..Q.", "...E"], "par": 30},
+{"name": "Doble piso", "tip": "Las baldosas dobles están en pisos distintos. El portal es el único ascensor.", "map": ["S...", "2P..", "....", "----", "....", "..P.", "..2E"], "par": 58},
+{"name": "Sube y baja", "tip": "Arriba, abajo y otra vez arriba. No te quedes sin baldosas para volver.", "map": ["S2..", ".P..", "....", "----", "..2.", "..P.", "...E"], "par": 58},
+{"name": "Rodeo entre pilares", "tip": "Un solo viaje por el portal, pero hay que llegar a él habiendo pisado ya lo justo.", "map": ["S....", "..X..", ".2...", "..XP.", "P...E"], "par": 52},
+{"name": "El laberinto", "tip": "Jefe de El Laberinto: cinco viajes por el portal y dos baldosas dobles. Cualquier salto de más acaba en el vacío.", "map": ["S..#...", "2P.#...", "...#2P.", "...#..E"], "par": 58}
 ];
 // LOGIC CORE
 const DIRS=[[0,-1],[1,0],[0,1],[-1,0]];
@@ -617,6 +627,7 @@ const BIOMES=[
   {name:'EL GLACIAR', stage:'#0e1830', top:'#d6ecff',hi:'#f5fbff',side:'#7aa3c8',sideD:'#3f6488',crack:'#86aed0',pressed:'#b5d3ee',dbl:'#ffb86b'},
   {name:'SALA DE MÁQUINAS', stage:'#1a1414', top:'#cfc6b8',hi:'#f2ece2',side:'#7d6f62',sideD:'#4a3f36',crack:'#8f8072',pressed:'#b3a798',dbl:'#ffb03b'},
   {name:'LA CENTRAL', stage:'#0f1226', top:'#c4cde8',hi:'#eef2ff',side:'#5a6698',sideD:'#2f375f',crack:'#6a77aa',pressed:'#9eaad4',dbl:'#ffd23b'},
+  {name:'EL LABERINTO', stage:'#151022', top:'#d9c9e6',hi:'#f6efff',side:'#8a6aa3',sideD:'#4c3763',crack:'#9478ad',pressed:'#bba6cf',dbl:'#ff9f6b'},
 ];
 const WARM_TILES={top:'#f2c27a',hi:'#ffe6b8',side:'#b9783e',sideD:'#6e4220',crack:'#a8703a',pressed:'#d9a35e',dbl:'#ff8f4d'};
 const GROUP=['#4be3ff','#ffb03b','#ff4d6a'];
@@ -1697,6 +1708,7 @@ const MUS=(()=>{
     mainNuc:{tonic:62,scale:MIN,bpm:144,meter:8,lead:MAIN,chords:MAINCH,chordLen:4,inst:{w:.125,v:.04},bass:'bounce',arp:'16',drums:D3},
     mainCon:{tonic:57,scale:DOR,bpm:128,meter:8,lead:MAIN,chords:MAINCH,chordLen:4,inst:{w:.25,v:.04,echo:1},bass:'bounce',arp:'harp',arpOct:24,drums:D2},
     mainObs:{tonic:60,scale:LYD,bpm:108,meter:8,lead:MAIN,chords:MAINCH,chordLen:4,inst:{w:'tri',v:.09,vib:1,echo:1},bass:'bounce',arp:'harp',arpOct:24,drums:D1},
+    mainLab:{tonic:57,scale:DOR,bpm:120,meter:8,lead:MAIN,chords:MAINCH,chordLen:4,inst:{w:'tri',v:.09,vib:1,echo:1},bass:'bounce',arp:'harp',arpOct:24,drums:D2},
     mainCen:{tonic:60,scale:MIN,bpm:136,meter:8,lead:MAIN,chords:MAINCH,chordLen:4,inst:{w:.125,v:.04,echo:1},bass:'bounce',arp:'16',drums:D3},
     mainMaq:{tonic:55,scale:MIX,bpm:138,meter:8,lead:MAIN,chords:MAINCH,chordLen:4,inst:{w:.25,v:.04},bass:'bounce',arp:'16',drums:D3},
     mainGla:{tonic:64,scale:LYD,bpm:126,meter:8,lead:MAIN,chords:MAINCH,chordLen:4,inst:{w:'tri',v:.09,vib:1,echo:1},bass:'bounce',arp:'harp',arpOct:24,drums:D2},
@@ -1719,6 +1731,12 @@ const MUS=(()=>{
              '4 - 7 - 9 - 8 7  6 - 7 - 4 - 3 -  2 - 3 4 3 - 1 -  0 - - - - - - _'),
       chords:[0,1,0,1,0,1,4,0],chordLen:8,inst:{w:'tri',v:.09,vib:1,echo:1},bass:'drone',arp:'harp',arpOct:24,
       drums:['t','_','h','_','t','_','h','_']},
+    // El Laberinto · «Eco»: A dorian, call and answer, every phrase comes back
+    eco:{tonic:57,scale:DOR,bpm:108,meter:8,
+      lead:T('0 - 2 4 3 - 2 0  4 - - _ 4 - - _  1 - 3 5 4 - 3 1  5 - - _ 5 - - _  '+
+             '7 - 6 4 5 - 4 2  3 - 4 5 4 - 2 -  1 - 2 3 2 - 1 -1  0 - - - - - - _'),
+      chords:[0,3,0,4,2,3,4,0],chordLen:8,inst:{w:'tri',v:.09,vib:1,echo:1},bass:'drone',arp:'harp',arpOct:12,
+      drums:['t','_','h','_','t','h','h','_']},
     // La Central · «Chispa»: C minor, nervous arpeggios, i–bVI–bIII–bVII
     chispa:{tonic:60,scale:MIN,bpm:128,meter:8,
       lead:T('7 - 7 5 4 - 2 4  3 - - _ 0 - 2 -  5 - 5 3 2 - 0 2  -1 - - _ 4 - 5 -  '+
@@ -1771,7 +1789,7 @@ const MUS=(()=>{
       chords:[0,5,6,0,0,5,6,0],chordLen:8,inst:{w:.125,v:.04},bass:[0,0,4,0,0,4,7,4],arp:'16',
       drums:['kH','H','sH','H','kH','kH','sH','H']},
   };
-  const ZONE_SONGS=[['ventanal','mainOfi'],['aliento','mainFri'],['engranajes','mainAlm'],['pulso','mainNuc'],['corriente','mainCon'],['constelacion','mainObs'],['raices','mainSot'],['goteo','mainCis'],['escarcha','mainGla'],['turbina','mainMaq'],['chispa','mainCen']];
+  const ZONE_SONGS=[['ventanal','mainOfi'],['aliento','mainFri'],['engranajes','mainAlm'],['pulso','mainNuc'],['corriente','mainCon'],['constelacion','mainObs'],['raices','mainSot'],['goteo','mainCis'],['escarcha','mainGla'],['turbina','mainMaq'],['chispa','mainCen'],['eco','mainLab']];
   let ac=null, bus=null, timer=0, z=null, zName='', step=0, nextT=0, on=false, waves={}, noise=null;
   const midi=(deg,sc,tonic)=>{const o=Math.floor(deg/7),d=((deg%7)+7)%7;return tonic+12*o+sc[d];};
   const hz=m=>440*Math.pow(2,(m-69)/12);
