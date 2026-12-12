@@ -596,7 +596,9 @@ function slideFan(L,n,k,d,ev){
   ev.push({k:'fanmove',f:k,from,to:c,via:via.length?via.slice(0,2):null});
   return true;
 }
-function hasMove(L,s){for(let d=0;d<4;d++){const r=tryMove(L,s,d); if(r&&!r.s.dead) return true;} return false;}
+// "Sin salida" only when every move left is a fall; a move that burns or electrocutes you still counts,
+// so the player gets to see what happens
+function hasMove(L,s){for(let d=0;d<4;d++){const r=tryMove(L,s,d); if(r&&(!r.s.dead||r.ev.some(e=>e.k==='burn'||e.k==='shock'))) return true;} return false;}
 // LOGIC END
 
 /* =====================================================================
