@@ -366,7 +366,17 @@ const LEVELS = [
 {"name": "Doble trayecto", "tip": "Dos baldosas dobles, una a cada lado de la vía. La vagoneta tendrá que cruzar tres veces.", "map": ["S..2#.E..", "###Uru...", "######2.#", "######.##"], "par": 44},
 {"name": "Ráfaga final", "tip": "Aparta el bloque y gira el ventilador para que sople hacia abajo. Su ráfaga te deja junto a la salida.", "map": ["S..V.", "I...2", ".....", ".....", "....E"], "fan": ["R2*"], "par": 58},
 {"name": "Andén helado", "tip": "Tras la vagoneta, la pista de hielo. Elige bien desde qué baldosa empiezas a resbalar.", "map": ["S...#=..#", "..#.#=...", "###Uru=..", "E...#....", "#####===."], "par": 62},
-{"name": "El taller", "tip": "Jefe de El Taller: vagoneta y pistas de hielo. Cada resbalón cuenta, y la vuelta también.", "map": ["S.###=...", "..###=.#.", "...Uru=..", "....#....", ".E..#===."], "par": 72}
+{"name": "El taller", "tip": "Jefe de El Taller: vagoneta y pistas de hielo. Cada resbalón cuenta, y la vuelta también.", "map": ["S.###=...", "..###=.#.", "...Uru=..", "....#....", ".E..#===."], "par": 72},
+{"name": "Llamada", "tip": "La vagoneta está al otro lado. Camina contra el botón rojo y vendrá sola hasta tu estación.", "map": ["S..B#####", "...urrU.#", "....##..#", "#..###..E"], "par": 48},
+{"name": "Otra vez al andén", "tip": "Tienes que cruzar dos veces por la misma vía. Cuando vuelvas al principio, el botón te trae la vagoneta.", "map": ["S...#E.##", "..BUrru##", "#...##.##", "#.#urrU##", "#...#####"], "par": 48},
+{"name": "Equipaje por delante", "tip": "El puente de flechas es solo de ida. Manda antes la vagoneta vacía al otro lado: la necesitarás para volver.", "map": ["S..###...", "...>>>.#.", "..B###...", "E.Urrru##"], "par": 56},
+{"name": "Sacrificio", "tip": "Una vagoneta ocupa la estación a la que quieres ir. Apunta la aguja a la vía rota y despídete de ella.", "map": ["...BU...", ".K.#r#..", "..S#r#.E", "#UrrJrr#"], "jn": ["ULR"], "par": 42},
+{"name": "La aguja manda", "tip": "La aguja también decide a qué estación llega la vagoneta que llamas.", "map": ["S...##K..", "..BurJrU.", "#####r#..", "#####r###", "#####u...", "#####E..."], "jn": ["RLD"], "par": 52},
+{"name": "Tapón", "tip": "Llama a la vagoneta de arriba: aparcada bajo el emisor, tapa el rayo que corta el camino y la vía de abajo.", "map": ["S##Z#####", "..BurrU##", "E...###..", "....###..", "#.Urrrru."], "em": ["D2"], "par": 48},
+{"name": "Cortavientos", "tip": "Una vagoneta aparcada corta el viento. Llámala abajo y el viento soplará hasta el otro lado del hueco.", "map": ["V##.U###.X", "....r#...#", "...#r#....", "S..Bu#..#E"], "fan": ["R2"], "par": 52},
+{"name": "Viento a favor", "tip": "Sube en la vagoneta para frenar el viento y pisar su fila. Luego mándala abajo y deja que el viento te cruce.", "map": ["#.B#######", "V2u...##.X", "#.r##.##..", "#.US#.#E..", "#.....####"], "fan": ["R2"], "par": 56},
+{"name": "Vía libre", "tip": "Si mandas la vagoneta a la otra estación, seguirá cortando el viento. Cambia la aguja y piérdela por la vía rota.", "map": ["##rJrrr###", "###r##r###", "V#.U##u#.X", "S#.B####..", "....###...", "K...###..E"], "jn": ["DRL"], "fan": ["R2"], "par": 48},
+{"name": "Maniobras", "tip": "Jefe de La Estación: tres estaciones, dos vagonetas y una aguja. Haz de guardagujas: cada vagoneta tiene que acabar en su sitio.", "map": ["###...BU...", "###...#rE..", "###.2B#r###", "###K2UrJ###", "###...#r###", "###.###u..#", "S...###...#"], "jn": ["LUD"], "par": 90}
 ];
 // LOGIC CORE
 const DIRS=[[0,-1],[1,0],[0,1],[-1,0]];
@@ -578,8 +588,9 @@ function tryMove0(L,s,d){
     const st=L.bst[ni]; if(st===undefined){tryMove.why='button';return null;}
     let from=-1, run=null;
     if(n.type[st]===T.CART){ run=cartRun(L,n,st,true); if(!run||run.end==='blocked'){tryMove.why='cart';return null;} from=st; }
-    else{ for(let j=0;j<n.type.length&&from<0;j++) if(n.type[j]===T.CART&&j!==n.p){ const q=cartRun(L,n,j,true); if(q&&q.end==='dock'&&q.cells[q.cells.length-1]===st){from=j;run=q;} }
-      if(from<0){tryMove.why='call';return null;} }
+    else{ let cnt=0; for(let j=0;j<n.type.length;j++) if(n.type[j]===T.CART&&j!==n.p){ const q=cartRun(L,n,j,true); if(q&&q.end==='dock'&&q.cells[q.cells.length-1]===st){cnt++;from=j;run=q;} }
+      // a call must be unambiguous: with two carts able to come, nothing moves
+      if(cnt!==1){tryMove.why=cnt?'call2':'call';return null;} }
     const at=run.cells[run.cells.length-1], lost=run.end!=='dock'; n.type[from]=T.DOCK; if(!lost) n.type[at]=T.CART;
     ev.push({k:'cartsend',i:ni,path:[from].concat(run.cells),lost}); settle(L,n,ev); shock(L,n,ev); return {s:n,ev}; }
   if(n.type[ni]===T.CART){ if(via.length){tryMove.why='portal';return null;}
@@ -722,6 +733,7 @@ const BIOMES=[
   {name:'LA FUNDICIÓN', stage:'#1f100c', top:'#e3c4ae',hi:'#fbeadc',side:'#9a5c3e',sideD:'#5a301e',crack:'#a8684a',pressed:'#c9a088',dbl:'#ffcf4d'},
   {name:'LA MINA', stage:'#14110d', top:'#d8c7a3',hi:'#f4ead2',side:'#7f6a45',sideD:'#4a3c24',crack:'#8f7a52',pressed:'#b9a47c',dbl:'#ffb84d'},
   {name:'EL TALLER', stage:'#101a1c', top:'#c9d6cf',hi:'#eef6f1',side:'#5f7d72',sideD:'#344a42',crack:'#6c8a7e',pressed:'#a3b8ae',dbl:'#ffbf5a'},
+  {name:'LA ESTACIÓN', stage:'#170f12', top:'#d9b3a0',hi:'#f5dccf',side:'#8a4f3f',sideD:'#552c22',crack:'#9a6050',pressed:'#bf927f',dbl:'#ffd45a'},
 ];
 const WARM_TILES={top:'#f2c27a',hi:'#ffe6b8',side:'#b9783e',sideD:'#6e4220',crack:'#a8703a',pressed:'#d9a35e',dbl:'#ff8f4d'};
 const GROUP=['#4be3ff','#ffb03b','#ff4d6a'];
@@ -1167,7 +1179,7 @@ function setTip(s,warn){
   clearTimeout(tipTimer);
   if(warn) tipTimer=setTimeout(()=>{$('tip').textContent=baseTip;$('tip').classList.remove('warn');},2600);
 }
-const WHY={dock:'La vagoneta no está en esta estación.',button:'Este botón no está junto a ninguna estación.',call:'Ninguna vagoneta puede llegar ahora a la estación de este botón.',cart:'Hay otra vagoneta en la estación de destino.',shaft:'La cabina del ascensor está en el otro piso.',trap:'Debajo de esa escotilla no hay sitio para caer.',portal:'Ese portal te dejaría en una palanca o un ventilador.',zap:'El rayo te alcanzaría. Muévete antes de usar la palanca.',beam:'Hay un rayo. Apágalo con la palanca o córtalo con un bloque de hielo.',
+const WHY={dock:'La vagoneta no está en esta estación.',button:'Este botón no está junto a ninguna estación.',call:'Ninguna vagoneta puede llegar ahora a la estación de este botón.',call2:'Hay dos vagonetas que podrían venir: el botón no sabe a cuál llamar.',cart:'Hay otra vagoneta en la estación de destino.',shaft:'La cabina del ascensor está en el otro piso.',trap:'Debajo de esa escotilla no hay sitio para caer.',portal:'Ese portal te dejaría en una palanca o un ventilador.',zap:'El rayo te alcanzaría. Muévete antes de usar la palanca.',beam:'Hay un rayo. Apágalo con la palanca o córtalo con un bloque de hielo.',
   exit:'La trampilla se abre cuando hayas pisado todas las baldosas.',lock:'Necesitas una llave. Búscala en un cofre.',
 gate:'Compuerta cerrada. Pisa el interruptor rojo.',
   fire:'Hay fuego. Empuja un bloque de hielo hasta él.',arrowIn:'Las flechas solo se cruzan en su dirección.',arrowOut:'Desde una flecha solo puedes seguir hacia donde apunta.',water:'Agua. Empuja un bloque de hielo dentro para cruzar.',ice:'El hielo no puede resbalar hacia ahí.'};
@@ -1960,6 +1972,13 @@ const MUS=(()=>{
       drums:['t','_','h','_','t','_','h','_']},
     mainMin:{tonic:50,scale:DOR,bpm:144,meter:8,lead:MAIN,chords:MAINCH,chordLen:4,inst:{w:.25,v:.04},bass:'bounce',arp:'16',drums:D3,swing:1},
     mainTal:{tonic:55,scale:MIX,bpm:130,meter:8,lead:MAIN,chords:MAINCH,chordLen:4,inst:{w:.125,v:.04,echo:1},bass:'bounce',arp:'16',drums:D2},
+    mainEst:{tonic:57,scale:DOR,bpm:132,meter:8,lead:MAIN,chords:MAINCH,chordLen:4,inst:{w:.25,v:.04,echo:1},bass:'bounce',arp:'harp',arpOct:12,drums:D2},
+    // La Estación · «Silbato»: A major, the whistle blows and the carts roll out on time
+    anden:{tonic:57,scale:MAJ,bpm:128,meter:8,
+      lead:T('0 - 4 - 7 - 4 2  3 - 2 1 0 - - _  1 - 3 5 4 - 2 1  2 - - _ 4 - 2 -  '+
+             '5 - 4 3 4 - 2 0  1 - 2 3 4 - - _  7 - 6 4 2 - 1 2  0 - - - - - - _'),
+      chords:[0,4,5,3,0,4,3,0],chordLen:8,inst:{w:.25,v:.04,vib:1},bass:[0,4,7,4,0,4,7,4],arp:'harp',arpOct:12,
+      drums:['k','h','s','h','k','h','s','h']},
     // La Mina · «Vagoneta»: D dorian, the wheels clack on every beat
     vagoneta:{tonic:50,scale:DOR,bpm:150,meter:8,
       lead:T('0 - 2 3 4 - 3 2  0 - - _ -1 - 0 -  2 - 3 4 5 - 4 3  2 - - _ 4 - 2 -  '+
@@ -2036,7 +2055,7 @@ const MUS=(()=>{
       chords:[0,5,6,0,0,5,6,0],chordLen:8,inst:{w:.125,v:.04},bass:[0,0,4,0,0,4,7,4],arp:'16',
       drums:['kH','H','sH','H','kH','kH','sH','H']},
   };
-  const ZONE_SONGS=[['ventanal','mainOfi'],['aliento','mainFri'],['engranajes','mainAlm'],['pulso','mainNuc'],['corriente','mainCon'],['constelacion','mainObs'],['raices','mainSot'],['goteo','mainCis'],['escarcha','mainGla'],['turbina','mainMaq'],['chispa','mainCen'],['eco','mainLab'],['forja','mainFun'],['vagoneta','mainMin'],['engrase','mainTal']];
+  const ZONE_SONGS=[['ventanal','mainOfi'],['aliento','mainFri'],['engranajes','mainAlm'],['pulso','mainNuc'],['corriente','mainCon'],['constelacion','mainObs'],['raices','mainSot'],['goteo','mainCis'],['escarcha','mainGla'],['turbina','mainMaq'],['chispa','mainCen'],['eco','mainLab'],['forja','mainFun'],['vagoneta','mainMin'],['engrase','mainTal'],['anden','mainEst']];
   let ac=null, bus=null, timer=0, z=null, zName='', step=0, nextT=0, on=false, waves={}, noise=null;
   const midi=(deg,sc,tonic)=>{const o=Math.floor(deg/7),d=((deg%7)+7)%7;return tonic+12*o+sc[d];};
   const hz=m=>440*Math.pow(2,(m-69)/12);
