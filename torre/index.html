@@ -130,7 +130,11 @@ button.chip.snd.off::after{content:'';position:absolute;left:8px;right:8px;top:5
 #cv{position:absolute;inset:0;width:100%;height:100%;display:block;image-rendering:pixelated}
 .tip{font-size:14px;line-height:1.4;text-align:center;min-height:40px;display:flex;align-items:center;justify-content:center;color:var(--fg);padding:0 6px}
 .tip.warn{color:var(--gold)}
-.ctrls{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.ctrls{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.ctrls button{padding:12px 2px;font-size:13.5px;white-space:nowrap}
+button.hintBtn{background:#3d3466;color:var(--gold)}
+button.nudge{animation:nudge 1.1s ease-in-out infinite;background:var(--gold);color:#2a1a00}
+@keyframes nudge{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px);box-shadow:0 8px 0 var(--line)}}
 
 /* ---------- modal ---------- */
 .overlay{position:fixed;inset:0;background:rgba(8,5,18,.82);display:flex;align-items:flex-start;justify-content:center;z-index:20;overflow:auto;touch-action:pan-y;
@@ -152,7 +156,7 @@ button.chip.snd.off::after{content:'';position:absolute;left:8px;right:8px;top:5
 textarea.share{width:100%;box-sizing:border-box;height:150px;font:13px/1.35 ui-monospace,monospace;background:#120d24;color:var(--fg);border:3px solid var(--line);border-radius:8px;padding:8px;resize:none}
 .toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 24px);transform:translateX(-50%);background:var(--gold);color:#2a1a00;font-weight:700;
   border:3px solid var(--line);border-radius:8px;padding:10px 14px;z-index:40;box-shadow:0 4px 0 var(--line);max-width:calc(100% - 40px);text-align:center}
-@media (prefers-reduced-motion:reduce){.node.cur,.timer.low,button.cta,button.cta::after,button.cta .arr,.newDot,.logo .skinBtn canvas,.scream span{animation:none}}
+@media (prefers-reduced-motion:reduce){button.nudge,.node.cur,.timer.low,button.cta,button.cta::after,button.cta .arr,.newDot,.logo .skinBtn canvas,.scream span{animation:none}}
 
 /* ---------- level editor (taller) ---------- */
 #editScreen .wrap{gap:8px;overflow-y:auto;touch-action:pan-y;-webkit-overflow-scrolling:touch}
@@ -202,6 +206,7 @@ textarea.share{width:100%;box-sizing:border-box;height:150px;font:13px/1.35 ui-m
         <div class="chip" title="Días seguidos superando una planta">🔥 <b id="cStreak">0</b> días</div>
         <div class="chip">⭐ <b id="cStars">0</b></div>
         <div class="chip">💎 <b id="cGems">0</b></div>
+        <button class="chip" id="bSave" type="button" aria-label="Copia de tu partida">💾 Partida</button>
         <button class="chip" id="bEdit" type="button" aria-label="Crear niveles">✏️ Crear</button>
       </div>
     </div>
@@ -231,6 +236,7 @@ textarea.share{width:100%;box-sizing:border-box;height:150px;font:13px/1.35 ui-m
     <div class="ctrls">
       <button id="bUndo" type="button">↶ Atrás</button>
       <button id="bRestart" type="button">⟳ Reiniciar</button>
+      <button id="bHint" type="button" class="hintBtn" aria-label="Pista">💡 Pista</button>
       <button id="bMap" type="button">Mapa</button>
     </div>
   </div>
@@ -267,23 +273,23 @@ textarea.share{width:100%;box-sizing:border-box;height:150px;font:13px/1.35 ui-m
 const LEVELS = [
   {"name": "Primer paso", "tip": "Desliza para moverte. Pisa todas las baldosas y baja.", "map": ["S..", "##.", "E.."], "par": 30},
   {"name": "Rodeo", "tip": "Las baldosas se hunden al salir de ellas. No te encierres.", "map": ["S...", "....", ".E.."], "par": 30},
-  {"name": "El destello", "tip": "¿Ves un destello en la pared? Las gemas son opcionales.", "map": ["...#", "S..#", "..$$", "...E"], "par": 30},
   {"name": "Dos pisadas", "tip": "La baldosa con dos marcas aguanta dos pisadas.", "map": ["ES.##", ".X.##", "..2..", "##.X.", "##..."], "par": 30},
   {"name": "La encrucijada", "tip": "Cuatro caminos y un solo cruce.", "map": [".S...", ".X.X.", ".#2..", ".X.X.", "...E."], "par": 30},
-  {"name": "Columnas", "tip": "Rodea los pilares sin dejarte ninguna baldosa.", "map": ["S.X..", "..X..", ".....", "..X..", "..X.E"], "par": 30},
+  {"name": "El destello", "tip": "¿Ves un destello en la pared? Las gemas son opcionales.", "map": ["...#", "S..#", "..$$", "...E"], "par": 30},
   {"name": "Dirección única", "tip": "Las flechas solo se cruzan en su sentido.", "map": ["...S", "..>.", "E...", "...."], "par": 30},
+  {"name": "Columnas", "tip": "Rodea los pilares sin dejarte ninguna baldosa.", "map": ["S.X..", "..X..", ".....", "..X..", "..X.E"], "par": 30},
   {"name": "Contracorriente", "tip": "Dos flechas que se miran. ¿Por cuál empiezas?", "map": ["..S..", ".>...", ".....", "...<.", "....E"], "par": 30},
   {"name": "Doble sentido", "tip": "Una baldosa doble pegada a una flecha.", "map": [".E...", "..2>.", ".....", ".X...", "...S."], "par": 30},
   {"name": "Jefe de oficinas", "tip": "Dos pasadizos y una salida al lado. El orden lo es todo.", "map": ["...$$", ".X...", "E.2>.", "S..X.", "$$..."], "par": 30},
   {"name": "Pista de hielo", "tip": "El hielo te hace resbalar hasta la primera baldosa que no es hielo.", "map": ["SE.#", "....", ".===", "...."], "par": 30},
   {"name": "Una más allá", "tip": "Mira bien dónde termina el hielo antes de pisarlo.", "map": ["....", ".==.", "#...", "#.SE"], "par": 30},
-  {"name": "Cruce helado", "tip": "Por dónde entras en la cruz decide dónde sales.", "map": [".=..E", ".=...", "====S", ".=...", ".=..#"], "par": 30},
   {"name": "Ida y vuelta", "tip": "El hielo no se rompe: puedes cruzarlo tantas veces como quieras.", "map": ["S#...", "=....", "====.", "E...."], "par": 30},
+  {"name": "Cruce helado", "tip": "Por dónde entras en la cruz decide dónde sales.", "map": [".=..E", ".=...", "====S", ".=...", ".=..#"], "par": 30},
+  {"name": "Escarcha", "tip": "Algo brilla entre el hielo.", "map": ["S..E.", ".==$.", "...$#", ".===.", "....."], "par": 30},
   {"name": "Bloque y llama", "tip": "Empuja el bloque contra el fuego para apagarlo.", "map": ["....E", ".==F.", "...I.", "...S#"], "par": 30},
   {"name": "Carambola", "tip": "Lanza un bloque contra el otro: el que choca se para y el otro sale disparado.", "map": [".I.IF", ".....", ".....", "#.SE."], "par": 30},
-  {"name": "Patinaje", "tip": "Los bloques también resbalan sobre el hielo.", "map": [".....", ".I..S", ".=..#", ".=.#E", ".=.F."], "par": 30},
   {"name": "Tres en fila", "tip": "Tres bloques en fila. ¿Por cuál empiezas?", "map": ["...", ".I.", "..S", "#I.", "...", "EI.", ".F."], "par": 30},
-  {"name": "Escarcha", "tip": "Algo brilla entre el hielo.", "map": ["S..E.", ".==$.", "...$#", ".===.", "....."], "par": 30},
+  {"name": "Patinaje", "tip": "Los bloques también resbalan sobre el hielo.", "map": [".....", ".I..S", ".=..#", ".=.#E", ".=.F."], "par": 30},
   {"name": "Cámara frigorífica", "tip": "Cruz de hielo, dos bloques y una llama.", "map": ["#=.$EF", "===$.I", ".=....", "..S.I.", "......"], "par": 30},
 {"name": "La llave olvidada", "tip": "El candado está ahí mismo. La llave, no tanto.", "map": ["C..", ".#S", "...", "##L", "...", "E.."], "par": 30},
 {"name": "Puente de hielo", "tip": "Un bloque hundido en el agua hace de puente. ¿Dónde lo necesitas?", "map": ["......", ".I...S", "~~~~~~", "...###", "....E#"], "par": 40},
@@ -431,7 +437,7 @@ const LEVELS = [
 {"name": "Enchufe con ruedas", "tip": "Este ventilador tiene ruedas. Llévalo hasta el rayo para que arranque.", "map": ["####Z###", "########", "....##E.", ".S.V.X#.", "....##..", "###.F#..", "####....", "####X###"], "em": ["D2"], "fan": ["DBw"], "par": 58},
 {"name": "Interruptor general", "tip": "Dos ventiladores, dos rayos y una sola palanca: cuando uno se enciende, el otro se apaga.", "map": ["Z#V###V#Z", "K##..K...", "S....#...", "####.....", "#########", "#########", "######...", "######XE."], "em": ["R0", "L1"], "fan": ["DB", "DB"], "par": 60},
 {"name": "Giro a la fuerza", "tip": "Un ventilador que puedes girar. A veces el empujón que necesitas te lo da él.", "map": ["K#Z#..##", "S##E....", ".#V.F...", "....####", "....####"], "em": ["D1"], "fan": ["LB*"], "par": 60},
-{"name": "Rayo por el portal", "tip": "El rayo también cruza el portal. Y tú vas a tener que cruzarlo después.", "map": ["Z##P#...", "K##.....", "S..I.#..", "........", "P#VEF###"], "em": ["R1"], "fan": ["RB"], "par": 62},
+{"name": "Rayo de ida y vuelta", "tip": "El rayo también cruza el portal. Y tú vas a tener que cruzarlo después.", "map": ["Z##P#...", "K##.....", "S..I.#..", "........", "P#VEF###"], "em": ["R1"], "fan": ["RB"], "par": 62},
 {"name": "Dos enchufes", "tip": "Un ventilador con ruedas, dos rayos y dos palancas. Cada fuego se apaga desde un enchufe distinto.", "map": ["###Z##Z#K", "K##......", "S..V...#.", "###....E.", "###F##F..", "###......"], "em": ["D1", "D0"], "fan": ["DBw"], "par": 78},
 {"name": "Espejo", "tip": "Un espejo desvía el rayo. Camina contra él para girarlo… y piensa antes qué mitad del pasillo quieres libre.", "map": ["S....", ".....", "Z##N.", "#....", "E...#"], "em": ["R2"], "par": 48},
 {"name": "Doble corriente", "tip": "Jefe de El Generador: un espejo reparte el rayo entre dos ventiladores. Para girarlo desde el lado peligroso, primero corta la corriente.", "map": ["S..V#F.", ".......", "Z##N...", "###....", "......#", ".....K#", "###V.#.", "######E"], "em": ["R0"], "fan": ["RB", "RB"], "par": 84},
@@ -441,7 +447,7 @@ const LEVELS = [
 {"name": "Travesía", "tip": "Cuatro islas y un muro de rayo. Manda la vagoneta vacía, cruza por los portales, apaga el rayo desde la isla más lejana y vuelve en ella.", "map": ["S#####Z##..", ".BUrrrrru..", ".#..######.", "..E.######Q", "#P..#######", "#######....", "......#.P#.", ".Q###......", "..########K"], "em": ["D0"], "par": 98},
 {"name": "Puentes de hielo", "tip": "Un bloque que cae al agua se convierte en suelo. Colócalos bien antes de empujarlos… y no pises el camino por donde tienen que deslizarse.", "map": ["S...~....~.##", "....~...#~.##", ".#I.~..I#~..#", "...#~#..#~#.#", "~~~~~~E~~~..#", "####~#...~..#", "####~..#.~.I#", "####~....~...", "####~....~..."], "par": 150},
 {"name": "Viento en contra", "tip": "El viento empuja las vagonetas vacías y no deja que vayan contra él. Páralo antes de volver.", "map": ["S..######K#", "##P#####..#", "VUrrrrrru..", "..#######P.", "..E######.."], "fan": ["R0"], "par": 40},
-{"name": "Parabrisas", "tip": "La vagoneta te frena el viento. Si te la llevas, el viento llega mucho más lejos.", "map": ["S....##...", ".....##...", "...#####E.", "V..#.U###.", "#....r####", ".....r####", ".#...u####", ".....#####"], "fan": ["R2"], "par": 102},
+{"name": "Parabrisas", "tip": "La vagoneta te frena el viento. Si te la llevas, el viento llega mucho más lejos.", "map": ["S....##...", ".....##...", "...#####E.", "V..#.U###.", "#....r####", ".....r####", ".#...u####", ".....#####"], "fan": ["R2"], "par": 102}
 ];
 // LOGIC CORE
 const DIRS=[[0,-1],[1,0],[0,1],[-1,0]];
@@ -1279,7 +1285,7 @@ function startLevel(i){
   // on icy floors the normal tiles turn warm, so they don't blend in with the ice
   if(L.init.type.includes(T.ICEFLOOR)) B=Object.assign({},B,WARM_TILES,{base:B}); MUS.start(BIOMES.indexOf(B.base||B),i<0?0:cur%10);
   document.documentElement.style.setProperty('--stage',B.stage);
-  S=cloneState(L.init); hist=[]; moves=0; undos=0;
+  S=cloneState(L.init); hist=[]; moves=0; undos=0; hintsUsed=0; hintShow=null; lvT0=performance.now();
   started=false; elapsed=0; over=false; anim=null; ghosts=[]; iceAnim={}; fanAnim={}; crumbles=[]; parts=[]; flashes=[]; queue=[]; falling=null; facing=2;
   revealed=new Set(); reveal();
   $('badge').textContent=i<0?'✏️':floorLabel(i);
@@ -1498,7 +1504,7 @@ function winLevel(){
       {retry:()=>startLevel(-1),edit:()=>openEditor()});
     return; }
   const s2=undos===0, s3=L.gemsTotal?S.gems===L.gemsTotal:attempts===1;
-  const stars=1+(s2?1:0)+(s3?1:0);
+  const stars=Math.min(hintsUsed?2:3,1+(s2?1:0)+(s3?1:0));
   const prev=doneOf(cur), first=!prev;
   save.done[lvKey(cur)]={stars:Math.max(prev?prev.stars:0,stars),best:prev&&prev.best!=null?Math.min(prev.best,moves):moves,gems:Math.max(prev?prev.gems||0:0,S.gems)};
   const d=today();
@@ -1512,6 +1518,7 @@ function winLevel(){
     ['Sin usar «Atrás»',s2],
     [L.gemsTotal?'Todas las gemas ('+S.gems+'/'+L.gemsTotal+')':'A la primera, sin reiniciar',s3],
   ];
+  if(hintsUsed) rows.push(['Sin pistas (con pista, máximo 2 ⭐)',false]);
   let nextBtn='';
   if(hasNext&&nextOpen) nextBtn=`${next%10===0?`<div class="newZone">▼ ZONA NUEVA ▼<br>${biomeOf(next).name}</div>`:''}<button type="button" class="cta" data-a="next"><span class="arr">▼</span> BAJAR A LA ${floorLabel(next)} <span class="arr">▼</span><small>${escH(LEVELS[next].name)}</small></button>`;
   else if(hasNext) nextBtn=`<button type="button" disabled>Siguiente en <span id="nextCountdown">${fmtHMS(msToMidnight())}</span></button>`;
@@ -1954,6 +1961,8 @@ function draw(t){
       o.globalAlpha=pu; run.cells.forEach((c,k)=>{ const [x,y]=cxy(c), last=k===run.cells.length-1;
         if(last&&bad){ const X=x*CELL, Y=y*CELL; for(let q=0;q<8;q++){P(X+4+q,Y+4+q,1,1,'#ff4d6a');P(X+11-q,Y+4+q,1,1,'#ff4d6a');} }
         else P(x*CELL+7,y*CELL+7,2,2,last?'#5ef2c5':'#ffd75e'); }); o.globalAlpha=1; } }
+  if(hintShow&&hintShow.p===S.p&&hintShow.k===hist.length&&!anim&&!S.dead&&!S.win){ const [qx,qy]=cxy(S.p), [dx,dy]=DIRS[hintShow.d];
+    o.globalAlpha=.8+.2*Math.sin(t/150); drawHintArrow((qx+dx)*CELL,(qy+dy)*CELL+Math.round(Math.sin(t/150)*1.5),hintShow.d); o.globalAlpha=1; }
   // rails go on top of the neighbouring tiles, which are drawn later in the loop
   for(let i=0;i<L.W*L.H;i++) if(S.type[i]===T.ICEFLOOR&&!hide.has(flo((i/L.W)|0))) drawRails((i%L.W)*CELL,((i/L.W)|0)*CELL,i);
   // crumbling pieces
@@ -2336,6 +2345,65 @@ function sfx(k){
    ===================================================================== */
 if(location.hash==='#creador'){save.creator=true;persist();}
 /* =====================================================================
+   Pistas. Cada nivel trae su solución calculada de antemano: si vas por
+   ese camino, la pista es instantánea. Si te has desviado, se busca un
+   camino desde donde estás; si ya no hay salida, te dice cuántos pasos
+   deshacer. Usar pistas deja la planta en 2 estrellas como máximo.
+   ===================================================================== */
+const SOLS={"Primer paso":"RRDDLL","Rodeo":"RRRDDLULLDR","El destello":"URRDLDLDRRURD","Dos pisadas":"RDDRRDDLLUULLUU","La encrucijada":"LDDDDRRUURLUURRDDDDL","Columnas":"RDLDDDRUURRUURDDDLDR","Dirección única":"LLLDRRRDDLULDLU","Contracorriente":"LLDRRDRUURDDDLLLULDDRRRR","Doble sentido":"RUULDLDLLUURRURRULLDLLUR","Jefe de oficinas":"DRUURRRDDLLUUURRULLLLDD","Pista de hielo":"DRDLURUDLUUL","Una más allá":"LUULDRULDRD","Cruce helado":"DLDLLURULURRDRU","Ida y vuelta":"DRDLURULLDDLULD","Bloque y llama":"URULLURDLDRRUURR","Carambola":"LULUURDRDRUURDDDL","Patinaje":"ULLDRDLLUURDDRLDRRRU","Tres en fila":"UULLDDRDRDLDRDLLU","Escarcha":"DDRURDDLLURDLUURUL","Cámara frigorífica":"LURDLDDRRRURDRUUULDLUUR","La llave olvidada":"ULLDDRRDDDLULD","Puente de hielo":"ULDLULDLULDDDDRURDRR","El interruptor":"LLLLDDDDRURDRUULURRDD","Archivo muerto":"URDRRUURULLDDULULURRRR","La cámara":"RRRRDRDDDLULDLLURURULLDLU","Dos bloques":"URULLLLDDDDRUUURDDDRURDRU","Llavero":"DDLUULLDDRDRDLLULDLUURUUL","El río":"LURULURULLDDDLDLLURUUL","Inundación":"UULLDLULDDDDDRRRRUULDLLURURU","Calderas":"DLLUUURDDURURDDDDLLLLLURUULD","Primera chispa":"UDDRRULUURDR","Vaivén":"UDLLURURULDLDLUU","Salida electrificada":"DLDRRDLLLLURULURRUR","Triple corriente":"DLUURULLULLDRDRDDLUL","Cuadro eléctrico":"UDRUULRUULDLULDLDRRDDL","Escudo de hielo":"RDRUULLLDDRDRRRRULURUUL","Aislante":"LLLDDRURDRURUULULDLLLDD","Compuerta viva":"ULDLUURRULURRDRURDDLLDRDL","Candado eléctrico":"DLLDLULUURDRRUURDDRRDDDLL","Deshielo":"URURDDDLUDLLDRRRRUUUUULLLDLULDD","Brisa":"RURULLDLDLUURU","Puente al viento":"ULLLDDDLDRRUURRDDRUUUL","Enchufe":"RULLRRULULDDLUUURUL","Compuerta de aire":"DLLUUURRRDLLDDDLLLL","Cerrojo de aire":"RDRDDLULDLULLURURULLLLL","Media vuelta":"RDDLULLDLDRRRDLDRRRU","Aspas y chispas":"URRUULLRDRDRRULULUULLDR","Remolino":"UULLUUUURRRRDDLULLDD","Vendaval":"UURDRUULURULLDLDLULDDRDRR","Ojo del huracán":"UURDRRDDLDDLLLLLURRURRUU","Atajo":"LLDDRURDRUULLDD","Por dónde entras":"DDLLUURDLUURRDD","Hielo exprés":"DDDLLUUURDDDRUUULLDDD","Rayo viajero":"DRDLDLLUURULLLDRDRRDLLLU","Viaje redondo":"LLLDDRURULDRUULLDDDRURDRURD","Cruce de portales":"DLUURDLUULDRUULDLUU","Puente a domicilio":"DLURRDLUUURRDLDDDLDRRU","Correo de aire":"RRRDLDRRDDDLLLUUURRULLD","Escudo por correo":"ULDLULLDRDLDRRURDDDLLULDLUUURRRDL","Gran conexión":"DLLLDRURRUULLURRDLLLUUURDDRD","Primer descenso":"RRDLLDRRUULLDRDL","Dos escotillas":"LURURRDLDRUULDDLLUUR","Hielo en caída":"RRRDDLLLURRLULDDRRRUUL","Escotilla trampa":"LDLULDDRRRUULDLDULURLDDRURDRUU","Escudo caído":"LLDRDLLUUURRRRDDDLRDLLLURLURRURRULLLDL","Golpe al botón":"DRURRDDRDDLULDLULD","Frenos de un uso":"LDDRRULDDRR","Tope de hielo":"RULDRRRDDLL","Resbalón al sótano":"DDRURDLULRDDL","Hielo mensajero":"RDLURDRUDLDULULD","Puente resbaladizo":"DRURDLLULDDRRR","Freno doble":"RDLURURDLUURLD","Botón en la pista":"RDLUULDRRULDLRDLL","Sentido del hielo":"DRDLURULDDRUULLDLD","Rayo en la pista":"DRDLLRULDLUDL","Ventolera":"DRULDRUUULURULRDLD","Patinaje entre salas":"DDRURULDRULURDRDLURD","Llave al viento":"LDRURUULLDDRDLLLUUU","Pista en llamas":"DRDLURRLDRULURDLDL","Ida y vuelta helada":"DDRRDRURDLLDDLLDDDDLURUURUUR","Correo helado":"DRUURDDDLL","Puente desde arriba":"DRURDULRRDDL","Dos bloques en la pista":"DDRRURDDDDLULUD","Ascensor de portales":"DRRULDRULRDLURDL","Pulsador helado":"DRRDRUULURDRULDLL","Fuego del sótano":"DRRURDLULDRULRDDR","Rayo por el portal":"RDLURRDRULDLURDLD","Cerradura en la pista":"RDLURUDLULUDRDLURLD","Transbordador de aire":"DDRURDRDLUUULRDLUUL","Tres bloques":"DRURRDRUDLURDDDDLL","Sobre ruedas":"DRURRDLDLLDRRR","Hélice de tope":"DRURULLLDDDDLR","Puente de viento":"LDRDLDRRRULURUDDD","Ventilador patinador":"DRUDLULDRRRULRDLDRL","Escudo con ruedas":"RRRDLDLULDLDDRURDRURD","Dos con ruedas":"DRURDRURDDLLLDLRRURDR","Dos llamas en fila":"DDDDRUUUURRRDDLULDDRRD","Muro con ruedas":"UUURDDDRRUULURULRDDDD","Uno gira, otro rueda":"DDLUUURRUUURULLLLLDDLDDR","Interruptor del viento":"DDRUURRRDDDLLDRRRURULUUR","Puerta giratoria":"DDDRRUURDDLUURDDR","Dos puertas":"RDLDDLUUURDLLDDRURD","Hielo por el portal":"RRRDLLDRRDLLLUUULDDDR","Flechas al otro lado":"DDDRRRULLURRULLDRDLDR","Corriente cruzada":"RRDLDDRURDDURULLURRU","Doble viaje":"DDDRRRULLUURRDRULRDDLDR","Soplo por el portal":"DRURRDLDLLDRRRULLDRDLDRR","Mudanza por portal":"RRRDLLLDDRURDRURRDLDLDRR","Entre pisos":"RUULLLURRDLLULDDRRR","Cuatro puertas":"RDDLDDRRULULURDLDRR","Doble ida":"DDDRRLURDLLURD","Torbellino":"DRULRULURDDD","Espiral":"RDURULDLUURD","Vuelta obligada":"DDDRRULUULDDDURULD","Paso doble":"RRDLDRDLLURDDLUDDR","Esquinas dobles":"DDRLDDRLLLURRRDLDRD","Atajo entre pilares":"DDDDRRLUURRURULLLDLDR","Rodeo entre pilares":"DDDDLLUURLUURRRDLDRDD","Doble piso":"DDURULDRRUULDLULDDRRUDR","El laberinto":"DRLDDRRULURULLDDDURULDR","Montacargas":"LDDRRUDUUDULDLDLUU","La llave baja":"RRULULDULRRRDLDLLU","Botón en el sótano":"ULLDLURLURRLLDDRRR","Rellano doble":"LLRLDDRURRUDUDDLLULU","Vuelta al desván":"UUDRDDRUUURLLRDLDLDR","Dos cabinas":"DRRUUDLDULULDDUDUURRD","Tres pisos":"RUULLDRURLRLLDUDDRRU","Botón en el fondo":"ULDLULDUUDRRRUDULRLLLDDRRR","Billete de ida":"RRRDDDULULLDURURRDLDLDL","La fundición":"DDDRUUURDRDLDRLRUUULDLULDDD","Vagoneta":"DDDDRRRRULURDUUDURUL","Dos vías":"RDRURDDDDLRRDRUUUUURDDDDD","Transbordo":"RRRRDLLLDRURDRDLRLLRL","La aguja":"DDDRUUURDRRDRLLLRRURD","Cambio de vía":"DRDLDDRURDRUURLLUDRRUL","Vía muerta":"DDDRUUURDRRDRLLLDRDLLU","Escudo rodante":"RRDRLLDRDLDRRUDURU","Seis viajes":"RDLDDRRRUUDUUDURDRRDLDLDLDUDUL","Mina profunda":"RDLDRRURURRDDLRLLRLLULRRR","La mina":"RRRDDRLLDURURRDLDLDULDLLURURU","Llave en la pista":"RDLURUDLURLD","Doble bajo el rayo":"DRRDUURRRDLDLDLLDRRRURD","Hielo contra el rayo":"DRRDRURDDDLLULDLDRRRR","Viento de vuelta":"DDDRRULUURDRURDDDDLDDRRRR","Rayo en dos plantas":"DRURDULDDRURRUDLLURRUL","Hielo por la trampilla":"RRRRDDLLLLRLURRRRDLLUULLDR","Doble trayecto":"RRRDUDUDRDDURURULL","Ráfaga final":"DDDRDRURRUUUDLLURLDDRRR","Andén helado":"DRURRDDRDDRUUULULDDLUDLLL","El taller":"RDLDRRRRDDRUUUULLDDLUDDLULLDR","Llamada":"RRRDLLDRDRURURDLDRR","Otra vez al andén":"DRURRDDDDLLUURURUUL","Equipaje por delante":"RRDDRRRRURRDDLLDLUULDD","Sacrificio":"ULURLLDDRDRRRDLDR","La aguja manda":"DRURDRDULRDDLURRRDLLL","Tapón":"DRRDRRDLDUURDDLLULU","Cortavientos":"UURDDRRUURUDLLDDRURRD","Viento a favor":"LRRRDDDLLLLUUUURDDRDLL","Vía libre":"DRDLRRUULUUDRDLLDRR","Maniobras":"RRRUUURRURRDLLUULUURURLLDDRDLRRRRDLL","Ventilador eléctrico":"URURDDRLLLDRRDRRUURRDD","Corte de luz":"RRRRRDDLDULDLLLDLU","Contradirección":"RRURDDDRRURRUULLLDD","Enchufe con ruedas":"RRULLLDDRRRDRRRRULURUUL","Interruptor general":"URRRURRDDRRURDRUULLLRRDL","Giro a la fuerza":"UDDDRURUUURUURRRRULLULDL","Rayo de ida y vuelta":"UURRDLLDDRURURRDLDRDLLLDL","Dos enchufes":"UURRRURDDLDDRRRRRUUUUULLLDDRDRU","Espejo":"DRURDRURDDLDLDLULDL","Doble corriente":"DRURDRRDLRUUDDDLDDLULUDLLLDRRRRRDD","Periscopio":"UURRRDRRURULLURULRDRLLLLLL","Billete de vuelta":"RRDLDRUUULLDLDRD","Doble efecto":"DDRRUURDDDRRUURDDDLDDLDRDRRRRULURUUUULLURUD","Travesía":"DRDDRDRRDUULLLDDLLULLLLLDDRUUULDLDRDDLU","Puentes de hielo":"DDDRRURULLURRRRDDRDRUULURRRRDDRDDLDRDLDRRDLLLLLLLUURDRRUULLU","Viento en contra":"RRDRUULUULDDLDRR","Parabrisas":"RRRRDLLLLDRRDRLDLUURULLDDDLLUURUUUUULLDRD"};
+let hintsUsed=0, hintShow=null, hintPath=null, lvT0=0;
+const stKey=s=>s.p+'|'+s.keys+'|'+s.ph+'|'+s.gems+'|'+s.ice.join(',')+'|'+s.sw+'|'+(s.fp?s.fp.join(',')+JSON.stringify(s.fu):'')+'|'+Array.prototype.join.call(s.r,',')+'#'+Array.prototype.join.call(s.type,',');
+function solPath(){
+  if(hintPath&&hintPath.L===L) return hintPath;
+  const sol=cur>=0?SOLS[LEVELS[cur].name]:null, m=new Map();
+  if(sol){ let st=L.init; m.set(stKey(st),0);
+    for(let k=0;k<sol.length;k++){ const r=tryMove(L,st,'URDL'.indexOf(sol[k])); if(!r) break; st=r.s; const kk=stKey(st); if(!m.has(kk)) m.set(kk,k+1); } }
+  return hintPath={L,sol,m}; }
+function bfsFrom(s0,allGems,cap){
+  const seen=new Set([stKey(s0)]); let fr=[[s0,'']], n=0;
+  while(fr.length){ const nx=[];
+    for(const [st,pa] of fr) for(let d=0;d<4;d++){ const r=tryMove(L,st,d); if(!r||r.s.dead) continue;
+      if(r.s.win){ if(!allGems||r.s.gems===L.gemsTotal) return pa+'URDL'[d]; continue; }
+      const k=stKey(r.s); if(seen.has(k)) continue; seen.add(k); if(++n>cap) return 'cap'; nx.push([r.s,pa+'URDL'[d]]); }
+    fr=nx; }
+  return null; }
+function nextHint(st){
+  const P0=solPath(), k=P0.sol?P0.m.get(stKey(st)):undefined;
+  if(k!==undefined&&k<P0.sol.length) return 'URDL'.indexOf(P0.sol[k]);
+  let r=bfsFrom(st,true,150000); if(r===null) r=bfsFrom(st,false,150000);
+  if(r&&r!=='cap') return 'URDL'.indexOf(r[0]);
+  return r==='cap'?-2:-1; }
+const ARROW_UP=['......XX......','.....XXXX.....','....XXXXXX....','...XXXXXXXX...','..XXXXXXXXXX..','.....XXXX.....','.....XXXX.....','.....XXXX.....','.....XXXX.....'];
+function drawHintArrow(X,Y,d){
+  const put=(x,y,c)=>{ const [a,b]=d===0?[x,y]:d===1?[15-y,x]:d===2?[x,15-y]:[y,x]; P(X+a,Y+b,1,1,c); };
+  for(const [ox,oy,c] of [[1,0,'#2a1a00'],[-1,0,'#2a1a00'],[0,1,'#2a1a00'],[0,-1,'#2a1a00'],[1,1,'#2a1a00'],[0,0,'#ffd75e']]) ARROW_UP.forEach((row,y)=>[...row].forEach((ch,x)=>{ if(ch==='X') put(x+1+ox,y+3+oy,c); }));
+}
+function showHint(){
+  if(over||!playing||falling||anim) return;
+  setTip('💡 Pensando…');
+  setTimeout(()=>{
+    const d=nextHint(S);
+    if(d>=0){ hintsUsed++; hintShow={d,p:S.p,k:hist.length}; setTip('💡 Siguiente paso: '+['⬆️ arriba','➡️ derecha','⬇️ abajo','⬅️ izquierda'][d]); sfx('star0'); $('bHint').classList.remove('nudge'); return; }
+    // dead end: how far back is there still a way out?
+    const P0=solPath(); let back=-1;
+    for(let j=hist.length-1;j>=0&&back<0;j--){ const st=hist[j];
+      if(P0.sol&&P0.m.has(stKey(st))) back=hist.length-j;
+      else if(hist.length-j<=12){ const r=bfsFrom(st,false,40000); if(r&&r!=='cap') back=hist.length-j; } }
+    hintsUsed++;
+    if(back>0){ setTip('💡 Desde aquí ya no hay salida. Deshaz '+back+' '+(back===1?'paso':'pasos')+' con «Atrás».',true); $('bUndo').classList.add('nudge'); setTimeout(()=>$('bUndo').classList.remove('nudge'),4000); }
+    else { setTip('💡 Por aquí ya no hay salida. Reinicia la planta y prueba otro orden.',true); $('bRestart').classList.add('nudge'); setTimeout(()=>$('bRestart').classList.remove('nudge'),4000); }
+  },40); }
+$('bHint').onclick=()=>{ audioInit&&audioInit();
+  if(over||!playing) return;
+  if(hintsUsed||cur<0){ showHint(); return; }
+  modal(`<h2>💡 ¿Una pista?</h2><p class="sub">Te enseño el siguiente paso. Si usas pistas, esta planta se queda en <b>2 estrellas</b> como máximo.</p>
+    <div class="btnrow"><button type="button" data-a="no">Ahora no</button><button type="button" class="primary" data-a="yes">💡 Ver pista</button></div>`,
+    {no:()=>{}, yes:()=>showHint()}); };
+setInterval(()=>{ const b=$('bHint'); if(!b||$('gameScreen').hidden||!L) return;
+  const stuck=!over&&playing&&!hintsUsed&&cur>=0&&(attempts>=3||performance.now()-lvT0>120000);
+  b.classList.toggle('nudge',stuck); },1000);
+
+/* =====================================================================
    Ranking mundial — opcional. Se juega igual sin registrarse.
    NET es la única puerta al servidor. Hoy usa la base de datos del
    propio artefacto (una ficha por jugador). Para abrir el juego a mucha
@@ -2426,6 +2494,53 @@ function openRank(){
   fill(false);
 }
 $('bRank').addEventListener('click',openRank);
+
+/* =====================================================================
+   Copia de la partida. El progreso vive en este navegador; algunos
+   navegadores (Safari en iPhone) pueden borrarlo si no se usa en días.
+   1) se pide al navegador que lo guarde de forma persistente;
+   2) el jugador puede sacar un código y pegarlo en otro móvil.
+   ===================================================================== */
+try{ if(navigator.storage&&navigator.storage.persist) navigator.storage.persist().catch(()=>{}); }catch(e){}
+const nameHash=n=>{ let h=2166136261; for(const ch of n){ h^=ch.codePointAt(0); h=Math.imul(h,16777619)>>>0; } return h.toString(36).slice(0,5); };
+const b64u={ enc:u8=>{ let s=''; for(let i=0;i<u8.length;i+=0x8000) s+=String.fromCharCode.apply(null,u8.subarray(i,i+0x8000)); return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''); },
+  dec:t=>{ const s=atob(t.replace(/-/g,'+').replace(/_/g,'/')); const u=new Uint8Array(s.length); for(let i=0;i<s.length;i++) u[i]=s.charCodeAt(i); return u; } };
+async function zip(u8,inflate){ if(typeof CompressionStream==='undefined') return null;
+  const st=new Blob([u8]).stream().pipeThrough(inflate?new DecompressionStream('deflate-raw'):new CompressionStream('deflate-raw')); return new Uint8Array(await new Response(st).arrayBuffer()); }
+async function exportSave(){
+  const d={}; LEVELS.forEach((l,i)=>{ const x=doneOf(i); if(x) d[nameHash(l.name)]=[x.stars|0,x.gems|0,x.best==null?-1:x.best|0]; });
+  const o={v:1,d,st:save.streak|0,lw:save.lastWinDay,fd:save.firstDay,sk:save.skin||null,ss:save.skinSeen||[],nk:save.nick||'',cc:save.cc||'',best:save.best|0,seen:save.seen||[]};
+  const raw=new TextEncoder().encode(JSON.stringify(o)); let z=null; try{ z=await zip(raw,false); }catch(e){}
+  return z?'TZ2.'+b64u.enc(z):'TZ1.'+b64u.enc(raw); }
+async function importSave(code){
+  code=String(code||'').trim().replace(/\s+/g,''); const m=code.match(/^TZ([12])\.([A-Za-z0-9_-]+)$/); if(!m) throw new Error('fmt');
+  let u=b64u.dec(m[2]); if(m[1]==='2'){ u=await zip(u,true); if(!u) throw new Error('zip'); }
+  const o=JSON.parse(new TextDecoder().decode(u)); if(!o||o.v!==1||typeof o.d!=='object') throw new Error('fmt');
+  let n=0; LEVELS.forEach((l,i)=>{ const x=o.d[nameHash(l.name)]; if(!Array.isArray(x)) return; const prev=doneOf(i);
+    const stars=Math.max(prev?prev.stars:0,Math.min(3,Math.max(1,x[0]|0))), gems=Math.max(prev?prev.gems||0:0,Math.max(0,x[1]|0));
+    const best=[prev&&prev.best,x[2]>=0?x[2]|0:null].filter(v=>v!=null); save.done[lvKey(i)]={stars,best:best.length?Math.min(...best):null,gems}; n++; });
+  if((o.st|0)>(save.streak|0)){ save.streak=o.st|0; save.lastWinDay=o.lw; }
+  if(o.fd!=null&&o.fd<save.firstDay) save.firstDay=o.fd;
+  if(o.sk&&typeof o.sk==='object') save.skin={top:o.sk.top|0,mid:o.sk.mid|0,bot:o.sk.bot|0};
+  if(Array.isArray(o.ss)) save.skinSeen=[...new Set([...(save.skinSeen||[]),...o.ss.map(String)])];
+  if(Array.isArray(o.seen)) save.seen=[...new Set([...(save.seen||[]),...o.seen.map(String)])];
+  if(o.nk&&!save.nick) save.nick=cleanNick(o.nk); if(o.cc&&!save.cc&&CC_OK.has(o.cc)) save.cc=o.cc;
+  save.best=Math.max(save.best|0,o.best|0);
+  persist(); return n; }
+function openSaveBox(){
+  modal(`<h2>💾 Tu partida</h2>
+    <p class="sub">Tu progreso se guarda en este móvil. Copia este código y guárdalo (en tus notas o mándatelo por chat): con él recuperas la partida aquí o en otro dispositivo.</p>
+    <textarea class="share" id="svCode" readonly style="height:90px">Generando…</textarea>
+    <div class="btnrow"><button type="button" class="gold" id="svCopy">📋 Copiar código</button></div>
+    <p class="sub" style="margin-top:6px">¿Tienes un código? Pégalo aquí:</p>
+    <textarea class="share" id="svIn" style="height:70px;user-select:text;-webkit-user-select:text" placeholder="TZ2.…"></textarea>
+    <div class="btnrow"><button type="button" data-a="close">Cerrar</button><button type="button" class="primary" id="svLoad">Recuperar partida</button></div>`,{close:()=>{}});
+  exportSave().then(c=>{ const t=document.getElementById('svCode'); if(t) t.value=c; });
+  $('svCopy').onclick=()=>{ const t=$('svCode'); try{ navigator.clipboard.writeText(t.value).then(()=>toast('Código copiado. ¡Guárdalo bien!'),()=>{t.select();toast('Selecciona el código y cópialo');}); }catch(e){ t.select(); } };
+  $('svLoad').onclick=async()=>{ try{ const n=await importSave($('svIn').value); closeModal(); renderMap(); miniSprite($('logoSprite'),()=>drawPlayer(0,0,2,0,false)); toast('Partida recuperada: '+n+' plantas'); }
+    catch(e){ toast('Ese código no es válido. Cópialo entero, empieza por TZ.'); } };
+}
+$('bSave').addEventListener('click',openSaveBox);
 
 /* =====================================================================
    Fondos animados del mapa: cada zona tiene el suyo y cambia con un
