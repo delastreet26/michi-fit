@@ -1,7 +1,7 @@
 // «Neon Rooftop Groove» (taberna, tema 0 — la que abre el vídeo): jazz-hop de 86 bpm pensado para enganchar desde el primer segundo.
-// Sin intro: el gancho (2 compases, motivo de la casa Bb D C A) suena desde el compás 1 sobre el groove completo.
-// Sol menor (dórico), contrabajo caminando y batería lofi con caja de verdad. Forma: gancho · gancho + capas · estribillo (saxo) ·
-// solo (trompeta) · ruptura con trueno · estribillo grande · gancho con todo · solo 2 · estribillo final · remate. Melodía original.
+// Sin intro: el gancho (2 compases, motivo de la casa Bb D C A) suena desde el compás 1. Pensada para escuchar de fondo:
+// forma en OLAS, con picos moderados y tramos largos de calma (escobillas, Rhodes solo, lluvia) entre ellos.
+// Sol menor (dórico), contrabajo caminando y batería lofi. Melodía original.
 'use strict';
 const { INST } = require('./motor/sinte');
 const { VARIANTES } = require('./variantes');
@@ -47,7 +47,7 @@ const SEC = {
       '1:G5:.5 1.5:Eb5:.5 2:C5:.5 2.5:Eb5:.5 3:G5:1.5 4.5:F5:.5',
       '1:F#5:.5 1.5:A5:.5 2:C6:1 3:Bb5:1 4:G5:1',
     ], acordes: ['i9', 'IV13', 'i9', 'IV13', 'bVImaj7', 'bVII13', 'iiø', 'V7b9'] },
-  ruptura: { melodia: '', acordes: ['bVImaj7', 'bVII13', 'i9', 'V7b9'] },
+  interludio: { melodia: '', acordes: ['i9', 'IV13', 'i9', 'IV13', 'bVImaj7', 'bVII13', 'iiø', 'V7b9'] },
   fin: { melodia: '', frases: ['1:G4:1.5 2.5:A4:.5 3:Bb4:.5 3.5:C5:.5 4:E5:1', '1.5:Bb4:.5 2:D5:1 3:C5:.5 3.5:A4:.5 4:G4:2'], acordes: ['IV13', 'i9'], rit: .25, final: 1 },
 };
 const TEC = v => ({ inst: 'rhodes', vel: v, septimas: 1, novenas: 1, comp: 'jazz' });
@@ -67,26 +67,26 @@ const TABERNA0 = { neonRooftopGroove: {
   tonica: 43, escala: 'MEN', compas: '4/4', bpm: 86, registro: 72,
   secciones: SEC,
   forma: [
-    // 0:00 — el gancho, sin intro: Rhodes + vibráfono, bajo y batería desde el primer compás
-    { s: 'A', ...NADA, lead: RHO(.34), terceras: VIB(.1), bajo: BAJO(.46), bateria: BAT(.62) },
-    // 0:23 — mismo gancho con pad y chispas: sube la energía sin cambiar la melodía
-    { s: 'A', ...NADA, lead: RHO(.34), terceras: VIB(.12), pad: PAD(.04), arp: CHISPA(.03), bajo: BAJO(.48), bateria: BAT(.68) },
-    // 0:45 — estribillo: entra el saxo, grande y cantable
-    { s: 'B', ...NADA, lead: SAX(.36), terceras: VIB(.12), pad: PAD(.05), arp: CHISPA(.035), bajo: BAJO(.5), bateria: BAT(.74) },
-    // 1:07 — solo de trompeta con sordina, más ocupado
-    { s: 'S1', ...NADA, lead: TRP(.36), pad: PAD(.04), bajo: BAJO(.46), bateria: BAT(.66) },
-    // 1:29 — ruptura: sin batería, Rhodes y bajo; el trueno cae justo aquí
-    { s: 'ruptura', ...NADA, pad: PAD(.06), bajo: BAJO(.36), bateria: { kit: 'jazz', vel: .3 }, teclas: TEC(.13) },
-    // 1:40 — estribillo grande: saxo + trompeta doblando + vibráfono, todo encendido
-    { s: 'B', ...NADA, lead: SAX(.38), terceras: { inst: 'trompetaSordina', vel: .16, oct: 0, pan: .12 }, pad: PAD(.06), arp: CHISPA(.045), bajo: BAJO(.52), bateria: BAT(.8) },
-    // 2:02 — vuelve el gancho con todo
-    { s: 'A', ...NADA, lead: RHO(.36), terceras: VIB(.14), pad: PAD(.05), arp: CHISPA(.04), bajo: BAJO(.5), bateria: BAT(.76) },
-    // 2:24 — segundo solo, en lo alto
-    { s: 'S2', ...NADA, lead: SAX(.38), terceras: VIB(.1), pad: PAD(.05), arp: CHISPA(.035), bajo: BAJO(.5), bateria: BAT(.72) },
-    // 2:46 — estribillo final
-    { s: 'B', ...NADA, lead: SAX(.4), terceras: { inst: 'trompetaSordina', vel: .18, oct: 0, pan: .12 }, pad: PAD(.07), arp: CHISPA(.05), bajo: BAJO(.54), bateria: BAT(.84) },
-    // 3:08 — remate: el gancho una última vez y un acorde que se apaga
-    { s: 'fin', ...NADA, lead: RHO(.34), terceras: VIB(.12), bajo: BAJO(.4), bateria: BAT(.5) },
+    // OLA 1 · 0:00 — el gancho desde el compás 1, con groove pero sin pasarse (batería suave)
+    { s: 'A', ...NADA, lead: RHO(.32), terceras: VIB(.09), bajo: BAJO(.44), bateria: BAT(.5) },
+    // CALMA · 0:23 — la misma melodía, más íntima: Rhodes solo, escobillas, sin vibráfono
+    { s: 'A', ...NADA, lead: RHO(.21), bajo: BAJO(.28), bateria: { kit: 'jazz', vel: .2 }, teclas: TEC(.06) },
+    // OLA 2 · 0:45 — estribillo con saxo (primer pico, moderado)
+    { s: 'B', ...NADA, lead: SAX(.34), terceras: VIB(.1), pad: PAD(.045), arp: CHISPA(.03), bajo: BAJO(.48), bateria: BAT(.6) },
+    // CALMA LARGA · 1:07 — interludio de 8 compases sin melodía: Rhodes, bajo caminando, escobillas, lluvia y un trueno lejano
+    { s: 'interludio', ...NADA, pad: PAD(.05), bajo: BAJO(.3), bateria: { kit: 'jazz', vel: .2 }, teclas: TEC(.1) },
+    // OLA 3 · 1:30 — solo de trompeta con sordina, con escobillas (más suelto que potente)
+    { s: 'S1', ...NADA, lead: TRP(.3), pad: PAD(.035), bajo: BAJO(.38), bateria: { kit: 'jazz', vel: .34 } },
+    // PICO · 1:52 — estribillo grande, saxo y trompeta a la vez (el más fuerte, aun así sin pasarse)
+    { s: 'B', ...NADA, lead: SAX(.37), terceras: { inst: 'trompetaSordina', vel: .15, oct: 0, pan: .12 }, pad: PAD(.055), arp: CHISPA(.04), bajo: BAJO(.5), bateria: BAT(.7) },
+    // CALMA · 2:14 — vuelve el gancho en voz baja, con lluvia, sin batería
+    { s: 'A', ...NADA, lead: RHO(.2), pad: PAD(.03), bajo: BAJO(.24), bateria: { kit: 'jazz', vel: .1 }, teclas: TEC(.06) },
+    // OLA 4 · 2:37 — segundo solo, en lo alto pero ligero
+    { s: 'S2', ...NADA, lead: SAX(.31), terceras: VIB(.07), pad: PAD(.04), bajo: BAJO(.4), bateria: { kit: 'jazz', vel: .36 } },
+    // OLA 5 · 2:59 — estribillo final, con las capas pero a media potencia
+    { s: 'B', ...NADA, lead: SAX(.36), terceras: { inst: 'trompetaSordina', vel: .15, oct: 0, pan: .12 }, pad: PAD(.06), arp: CHISPA(.04), bajo: BAJO(.48), bateria: BAT(.64) },
+    // remate · 3:21 — el gancho una última vez y un acorde que se apaga
+    { s: 'fin', ...NADA, lead: RHO(.3), terceras: VIB(.1), bajo: BAJO(.36), bateria: { kit: 'jazz', vel: .3 } },
   ],
 } };
 for (const [id, c] of Object.entries(TABERNA0)) c.id = id;

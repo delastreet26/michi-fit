@@ -16,7 +16,7 @@ Object.assign(CANCIONES, TABERNA0, TABERNA1, TABERNA2, TABERNA3, TABERNA4, TABER
 const { renderizar } = require('./render');
 const P = path.join(__dirname, 'salida', 'pistas');
 const T = {
-  0: ['neonRooftopGroove', 'tabernaBanger', 'Neon Rooftop Groove', ['--lluvia=84-108', '90.5']],
+  0: ['neonRooftopGroove', 'tabernaBanger', 'Neon Rooftop Groove', ['--lluvia=64-92,132-160', '70.5']],
   1: ['neonNightcap', 'tabernaJazz', 'Neon Nightcap', ['--lluvia=none', '80']],
   2: ['lluviaEnElCristal', 'tabernaSax', 'Rain on the Glass', ['--lluvia=20-70,105-175', '58']],
   3: ['humoYMetal', 'tabernaNoir', 'Smoke & Brass', ['--lluvia=none']],
