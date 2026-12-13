@@ -376,7 +376,15 @@ const LEVELS = [
 {"name": "Cortavientos", "tip": "Una vagoneta aparcada corta el viento. Llámala abajo y el viento soplará hasta el otro lado del hueco.", "map": ["V##.U###.X", "....r#...#", "...#r#....", "S..Bu#..#E"], "fan": ["R2"], "par": 52},
 {"name": "Viento a favor", "tip": "Sube en la vagoneta para frenar el viento y pisar su fila. Luego mándala abajo y deja que el viento te cruce.", "map": ["#.B#######", "V2u...##.X", "#.r##.##..", "#.US#.#E..", "#.....####"], "fan": ["R2"], "par": 56},
 {"name": "Vía libre", "tip": "Si mandas la vagoneta a la otra estación, seguirá cortando el viento. Cambia la aguja y piérdela por la vía rota.", "map": ["##rJrrr###", "###r##r###", "V#.U##u#.X", "S#.B####..", "....###...", "K...###..E"], "jn": ["DRL"], "fan": ["R2"], "par": 48},
-{"name": "Maniobras", "tip": "Jefe de La Estación: tres estaciones, dos vagonetas y una aguja. Haz de guardagujas: cada vagoneta tiene que acabar en su sitio.", "map": ["###...BU...", "###...#rE..", "###.2B#r###", "###K2UrJ###", "###...#r###", "###.###u..#", "S...###...#"], "jn": ["LUD"], "par": 90}
+{"name": "Maniobras", "tip": "Jefe de La Estación: tres estaciones, dos vagonetas y una aguja. Haz de guardagujas: cada vagoneta tiene que acabar en su sitio.", "map": ["###...BU...", "###...#rE..", "###.2B#r###", "###K2UrJ###", "###...#r###", "###.###u..#", "S...###...#"], "jn": ["LUD"], "par": 90},
+{"name": "Ventilador eléctrico", "tip": "Este ventilador solo sopla mientras un rayo le da. La palanca decide cuándo hay corriente.", "map": ["Z..V###", "....###", "S#K####", "#######", ".......", "...X.#.", "##...#E"], "em": ["R1"], "fan": ["DB"], "par": 56},
+{"name": "Corte de luz", "tip": "Una vagoneta aparcada corta el rayo... y con él, el viento. Usa el botón en el momento justo.", "map": ["Z#U##V###", "##rS.....", "##r###...", "##r##....", "##rrrruB#", "#########", "##E...###", "##..#X###"], "em": ["R2"], "fan": ["DB"], "par": 44},
+{"name": "Contradirección", "tip": "El hielo no hace caso a las flechas. Tú sí.", "map": ["##....G.", "S.IvvoX.", "###.E.G.", "###...##"], "par": 48},
+{"name": "Enchufe con ruedas", "tip": "Este ventilador tiene ruedas. Llévalo hasta el rayo para que arranque.", "map": ["####Z###", "########", "....##E.", ".S.V.X#.", "....##..", "###.F#..", "####....", "####X###"], "em": ["D2"], "fan": ["DBw"], "par": 58},
+{"name": "Interruptor general", "tip": "Dos ventiladores, dos rayos y una sola palanca: cuando uno se enciende, el otro se apaga.", "map": ["Z#V###V#Z", "K##..K...", "S....#...", "####.....", "#########", "#########", "######...", "######XE."], "em": ["R0", "L1"], "fan": ["DB", "DB"], "par": 60},
+{"name": "Giro a la fuerza", "tip": "Un ventilador que puedes girar. A veces el empujón que necesitas te lo da él.", "map": ["K#Z#..##", "S##E....", ".#V.F...", "....####", "....####"], "em": ["D1"], "fan": ["LB*"], "par": 60},
+{"name": "Rayo por el portal", "tip": "El rayo también cruza el portal. Y tú vas a tener que cruzarlo después.", "map": ["Z##P#...", "K##.....", "S..I.#..", "........", "P#VEF###"], "em": ["R1"], "fan": ["RB"], "par": 62},
+{"name": "Dos enchufes", "tip": "Jefe de El Generador: un ventilador con ruedas, dos rayos y dos palancas. Apaga uno para encender el otro.", "map": ["###Z##Z#K", "K##......", "S..V...#.", "###....E.", "###F##F..", "###......"], "em": ["D1", "D0"], "fan": ["DBw"], "par": 78}
 ];
 // LOGIC CORE
 const DIRS=[[0,-1],[1,0],[0,1],[-1,0]];
@@ -734,6 +742,7 @@ const BIOMES=[
   {name:'LA MINA', stage:'#14110d', top:'#d8c7a3',hi:'#f4ead2',side:'#7f6a45',sideD:'#4a3c24',crack:'#8f7a52',pressed:'#b9a47c',dbl:'#ffb84d'},
   {name:'EL TALLER', stage:'#101a1c', top:'#c9d6cf',hi:'#eef6f1',side:'#5f7d72',sideD:'#344a42',crack:'#6c8a7e',pressed:'#a3b8ae',dbl:'#ffbf5a'},
   {name:'LA ESTACIÓN', stage:'#170f12', top:'#d9b3a0',hi:'#f5dccf',side:'#8a4f3f',sideD:'#552c22',crack:'#9a6050',pressed:'#bf927f',dbl:'#ffd45a'},
+  {name:'EL GENERADOR', stage:'#0d1018', top:'#b8c4d6',hi:'#e3ecf7',side:'#4f5f7a',sideD:'#2c3648',crack:'#5f7090',pressed:'#93a2b8',dbl:'#ffd45a'},
 ];
 const WARM_TILES={top:'#f2c27a',hi:'#ffe6b8',side:'#b9783e',sideD:'#6e4220',crack:'#a8703a',pressed:'#d9a35e',dbl:'#ff8f4d'};
 const GROUP=['#4be3ff','#ffb03b','#ff4d6a'];
@@ -929,7 +938,7 @@ function drawEmitter(x,y,d,g,on,t){
   // group dot on top
   P(x+7,y+3,2,2,on?c:'#5a5478');
 }
-function drawFan(x,y,d,on,t,rot,wh){
+function drawFan(x,y,d,on,t,rot,wh,eb){
   P(x+1,y-2,14,15,'#3d4a5c'); P(x+1,y-2,14,3,'#6d7d94'); P(x+1,y-2,14,1,'#9fb0c8'); P(x+1,y+13,14,1,'#1b2230');
   P(x+3,y+2,10,10,'#1e2633');
   // blades: 4 frames when running
@@ -942,6 +951,8 @@ function drawFan(x,y,d,on,t,rot,wh){
   // turnable: yellow corner badge with a little turning arrow
   // wheeled: two little wheels peeking out at the bottom
   if(wh){ for(const wx of [2,10]){ P(x+wx,y+12,4,4,'#1b2230'); P(x+wx+1,y+13,2,2,'#c9c0e6'); } }
+  // electric: a lightning badge in the top-left corner, lit while a ray feeds it
+  if(eb){ const c=on?'#7fe0ff':'#4a5a70'; P(x,y-4,6,7,'#1b2230'); P(x+3,y-3,2,2,c); P(x+2,y-1,2,1,c); P(x+1,y,3,1,c); P(x+2,y+1,1,1,c); }
   if(rot){ P(x+10,y-4,6,6,'#ffd75e'); P(x+11,y-3,4,1,'#2b2233'); P(x+14,y-3,1,3,'#2b2233'); P(x+13,y-1,3,1,'#2b2233'); P(x+11,y-3,1,3,'#2b2233'); }
 }
 function drawWind(w,t){
@@ -1679,6 +1690,7 @@ const MECH=[
   {k:'Y',test:m=>/[Yy]/.test(m),title:'Ascensores',text:'El ascensor une dos pisos. Si la cabina está en tu piso, entra y te lleva al otro; la cabina se queda allí contigo. Si está en el otro piso, el hueco está cerrado. Puedes usarlo todas las veces que quieras y no hace falta pisarlo.',icon:()=>drawLift(0,0,0,true,false)},
   {k:'V*',test:(m,l)=>!!(l&&l.fan&&l.fan.some(c=>c[2]==='*')),title:'Ventiladores giratorios',text:'Los ventiladores con la esquina amarilla se pueden girar: camina contra ellos y giran un cuarto de vuelta en el sentido de las agujas del reloj. Tú no te mueves.',icon:()=>drawFan(0,2,1,true,0,true)},
   {k:'V',test:m=>m.includes('V'),title:'Ventiladores',text:'Soplan en línea recta. Si pisas la corriente, te lleva volando hasta el final (¡cuidado con los agujeros!). También empujan bloques de hielo y apagan el fuego para siempre. Algunos solo funcionan con la palanca o si les llega un rayo.',icon:()=>drawFan(0,2,1,true,0)},
+  {k:'VB',test:(m,l)=>!!(l&&l.fan&&l.fan.some(c=>c[1]==='B')),title:'Ventilador eléctrico',text:'El ventilador con el rayito en la esquina solo sopla mientras un rayo le da de lleno. Si apagas el rayo con la palanca o lo tapas con un bloque, se para.',icon:()=>drawFan(0,4,1,true,0,false,false,true)},
   {k:'Vw',test:(m,l)=>!!(l&&l.fan&&l.fan.some(c=>c[2]==='w')),title:'Ventiladores con ruedas',text:'Este ventilador tiene ruedas: camina contra él y lo empujas. Rueda como un bloque de hielo hasta que algo lo para, y sigue soplando hacia donde apuntaba. La baldosa donde estaba hay que pisarla.',icon:()=>drawFan(0,2,1,true,0,false,true)},
   {k:'F',test:m=>m.includes('F'),title:'Hielo y fuego',text:'Empuja el hielo caminando contra él: resbala hasta chocar. Si llega al fuego, lo apaga y esa baldosa se puede pisar.',icon:()=>drawIce(0,0)},
   {k:'~',test:m=>m.includes('~'),title:'Agua',text:'No se puede pisar. Empuja un bloque de hielo dentro y se convierte en una baldosa más.',icon:()=>drawWater(0,0,0,0)},
@@ -1819,7 +1831,7 @@ function draw(t){
     for(const b of bs){const X=(b.i%L.W)*CELL, Y=((b.i/L.W)|0)*CELL; drawEmitter(X,Y,b.d,b.g,b.on,t);} }
   if(L.fans.length){ const ws=winds(L,S,true); ws.forEach(w=>drawWind(w,t)); for(const w of ws){ let X=(w.i%L.W)*CELL,Y=((w.i/L.W)|0)*CELL; const a=fanAnim[w.k];
       if(a){ if(t-a.t0<a.dur){ const [qx,qy]=ppos(a,ease((t-a.t0)/a.dur)); X=Math.round(qx*CELL); Y=Math.round(qy*CELL);} else delete fanAnim[w.k]; }
-      drawFan(X,Y,w.d,w.on,t,w.rot,w.wh);} }
+      drawFan(X,Y,w.d,w.on,t,w.rot,w.wh,w.g==='B');} }
   // ice
   S.ice.forEach((i,k)=>{
     const a=iceAnim[k];
@@ -1973,6 +1985,13 @@ const MUS=(()=>{
     mainMin:{tonic:50,scale:DOR,bpm:144,meter:8,lead:MAIN,chords:MAINCH,chordLen:4,inst:{w:.25,v:.04},bass:'bounce',arp:'16',drums:D3,swing:1},
     mainTal:{tonic:55,scale:MIX,bpm:130,meter:8,lead:MAIN,chords:MAINCH,chordLen:4,inst:{w:.125,v:.04,echo:1},bass:'bounce',arp:'16',drums:D2},
     mainEst:{tonic:57,scale:DOR,bpm:132,meter:8,lead:MAIN,chords:MAINCH,chordLen:4,inst:{w:.25,v:.04,echo:1},bass:'bounce',arp:'harp',arpOct:12,drums:D2},
+    mainGen:{tonic:52,scale:DOR,bpm:134,meter:8,lead:MAIN,chords:MAINCH,chordLen:4,inst:{w:.25,v:.04},bass:'bounce',arp:'harp',arpOct:12,drums:D2},
+    // El Generador · «Dinamo»: E dorian, a steady hum with sparks on the off-beat
+    dinamo:{tonic:52,scale:DOR,bpm:136,meter:8,
+      lead:T('0 - 3 - 4 - 7 -  6 4 3 - 4 - - _  0 - 3 - 4 - 9 -  7 - - _ 6 - 4 -  '+
+             '3 - 4 6 7 - 6 4  3 - 1 - 0 - - _  -1 - 0 3 4 - 3 1  0 - - - - - - _'),
+      chords:[0,5,3,4,0,5,6,0],chordLen:8,inst:{w:.125,v:.04,echo:1},bass:[0,0,7,0,0,7,5,7],arp:'harp',arpOct:12,
+      drums:['k','h','s','h','k','k','s','h']},
     // La Estación · «Silbato»: A major, the whistle blows and the carts roll out on time
     anden:{tonic:57,scale:MAJ,bpm:128,meter:8,
       lead:T('0 - 4 - 7 - 4 2  3 - 2 1 0 - - _  1 - 3 5 4 - 2 1  2 - - _ 4 - 2 -  '+
@@ -2055,7 +2074,7 @@ const MUS=(()=>{
       chords:[0,5,6,0,0,5,6,0],chordLen:8,inst:{w:.125,v:.04},bass:[0,0,4,0,0,4,7,4],arp:'16',
       drums:['kH','H','sH','H','kH','kH','sH','H']},
   };
-  const ZONE_SONGS=[['ventanal','mainOfi'],['aliento','mainFri'],['engranajes','mainAlm'],['pulso','mainNuc'],['corriente','mainCon'],['constelacion','mainObs'],['raices','mainSot'],['goteo','mainCis'],['escarcha','mainGla'],['turbina','mainMaq'],['chispa','mainCen'],['eco','mainLab'],['forja','mainFun'],['vagoneta','mainMin'],['engrase','mainTal'],['anden','mainEst']];
+  const ZONE_SONGS=[['ventanal','mainOfi'],['aliento','mainFri'],['engranajes','mainAlm'],['pulso','mainNuc'],['corriente','mainCon'],['constelacion','mainObs'],['raices','mainSot'],['goteo','mainCis'],['escarcha','mainGla'],['turbina','mainMaq'],['chispa','mainCen'],['eco','mainLab'],['forja','mainFun'],['vagoneta','mainMin'],['engrase','mainTal'],['anden','mainEst'],['dinamo','mainGen']];
   let ac=null, bus=null, timer=0, z=null, zName='', step=0, nextT=0, on=false, waves={}, noise=null;
   const midi=(deg,sc,tonic)=>{const o=Math.floor(deg/7),d=((deg%7)+7)%7;return tonic+12*o+sc[d];};
   const hz=m=>440*Math.pow(2,(m-69)/12);
