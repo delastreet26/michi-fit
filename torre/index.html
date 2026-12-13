@@ -346,11 +346,22 @@ const LEVELS = [
 {"name": "Tres pisos", "tip": "Tres pisos y dos ascensores. Hay baldosas a las que solo llegas subiendo un momento.", "map": ["Y..", "##.", "#S.", "---", "yY.", "..#", "###", "---", "2y.", "2#E", "..."], "par": 50},
 {"name": "Botón en el fondo", "tip": "El botón está en el último piso y la compuerta, en el de en medio. Seis viajes en ascensor.", "map": [".###", "Y...", "#..S", "----", "##GY", "y...", ".###", "----", "...y", ".##o", "...E"], "par": 64},
 {"name": "Billete de ida", "tip": "Al caer por la escotilla, la cabina se queda arriba. Usa el ascensor antes de saltar.", "map": ["S...", "....", "T#.Y", "----", "#...", "....", "...y", "E.#."], "par": 58},
-{"name": "La fundición", "tip": "Jefe de La Fundición: la cabina está abajo. Tendrás que bajar por otro sitio… y dejar algo arriba para cuando vuelvas.", "map": ["S..#", "....", "..T.", "...y", "----", "....", "....", ".#..", "E#.Y"], "par": 68}
+{"name": "La fundición", "tip": "Jefe de La Fundición: la cabina está abajo. Tendrás que bajar por otro sitio… y dejar algo arriba para cuando vuelvas.", "map": ["S..#", "....", "..T.", "...y", "----", "....", "....", ".#..", "E#.Y"], "par": 68},
+{"name": "Vagoneta", "tip": "Camina contra la vagoneta para subir: te lleva al otro islote y se queda allí contigo.", "map": ["S######E.#", ".###.##..#", ".##.Urru##", ".##..##.##", ".....#####"], "par": 50},
+{"name": "Dos vías", "tip": "Dos vías unen los mismos islotes. Por una vas… y por la otra vuelves.", "map": ["S...###..", "#..Uru#..", "#####.#..", "#####.#..", "##.urU...", "######..E"], "par": 62},
+{"name": "Transbordo", "tip": "Dos vagonetas, una detrás de otra. El islote del medio es tu estación de cambio.", "map": ["S....", "#U...", "#r###", "#u..#", "#....", "##.U.", "###r#", "##Eu.", "#####"], "par": 52},
+{"name": "La aguja", "tip": "La palanca mueve la aguja: su luz te dice hacia dónde irá la vagoneta.", "map": ["S..###u.#", ".....#r##", "..K.UrJ##", "..####r..", "######u.E"], "jn": ["LUD"], "par": 52},
+{"name": "Cambio de vía", "tip": "El botón está en un islote y la compuerta en otro. Decide bien cuándo mover la aguja.", "map": ["S####u.##", "..#.#r###", "..KUrJ###", "....#rE.#", "...o#u.G#"], "jn": ["LUD"], "par": 56},
+{"name": "Vía muerta", "tip": "La misma palanca apaga el rayo y mueve la aguja… hacia una vía que se acaba en el vacío.", "map": ["S..###u.#", ".....#r##", "..K.UrJ##", "..E..#r##", "Z#...####"], "em": ["R0"], "jn": ["LUD"], "par": 56},
+{"name": "Escudo rodante", "tip": "El rayo no atraviesa una vagoneta. Aparca una debajo y pasa por detrás.", "map": ["S##.##Z..", ".##Urru..", "....##...", "##.urrU.E", "######..."], "em": ["D2"], "par": 60},
+{"name": "Seis viajes", "tip": "Dos vías y seis viajes. Cada vagoneta se queda donde la dejas.", "map": ["S.#.#..##", "..#Uru...", ".##.#.#..", "....##..#", "##EurU.##", "###.#.###"], "par": 76},
+{"name": "Mina profunda", "tip": "Las vagonetas están en pisos distintos. El ascensor te lleva de una vía a la otra.", "map": ["S.###...", "...Uru#.", "...##.Y.", "--------", "########", ".urrU.E#", "####..y."], "par": 62},
+{"name": "La mina", "tip": "Jefe de La Mina: una aguja, dos vías y cuatro viajes. Piensa en qué islote dejas cada vagoneta.", "map": ["S...#u.##", "###.#r###", "##KUrJ###", "##E.#r...", "#..##u...", "....##..#", "...urrU##"], "jn": ["LUD"], "par": 72}
 ];
 // LOGIC CORE
 const DIRS=[[0,-1],[1,0],[0,1],[-1,0]];
-const T={VOID:0,FLOOR:1,FIRE:2,LOCK:3,CHEST:4,SWITCH:5,GATE:6,EXIT:7,PILLAR:8,WATER:9,LEVER:10,ELEC:11,SECRET:12,ARROW:13,EMIT:14,ICEFLOOR:15,FAN:16,PORTAL:17,TRAP:18,LIFT:19,SHAFT:20};
+const T={VOID:0,FLOOR:1,FIRE:2,LOCK:3,CHEST:4,SWITCH:5,GATE:6,EXIT:7,PILLAR:8,WATER:9,LEVER:10,ELEC:11,SECRET:12,ARROW:13,EMIT:14,ICEFLOOR:15,FAN:16,PORTAL:17,TRAP:18,LIFT:19,SHAFT:20,RAIL:21,JUNC:22,CART:23,DOCK:24};
+const RAILY=t=>t===T.RAIL||t===T.JUNC||t===T.CART||t===T.DOCK;
 // next cell in direction d; stepping into a portal comes out of its twin and keeps going (via collects [in,out] pairs)
 function nxt(L,c,d,via){ const W=L.W; let x=c%W+DIRS[d][0], y=((c/W)|0)+DIRS[d][1]; if(x<0||y<0||x>=W||y>=L.H||(L.sep&&L.sep.has(y))) return -1; let i=y*W+x;
   for(let g=0;g<4&&L.twin&&L.twin[i]!==undefined;g++){ const t=L.twin[i]; if(via) via.push(i,t); x=t%W+DIRS[d][0]; y=((t/W)|0)+DIRS[d][1]; if(x<0||y<0||x>=W||y>=L.H||(L.sep&&L.sep.has(y))) return -1; i=y*W+x; }
@@ -360,7 +371,7 @@ const REQ=new Set([T.FLOOR,T.FIRE,T.LOCK,T.CHEST,T.SWITCH,T.GATE,T.ARROW]);
 const ARROWS={'^':0,'>':1,'v':2,'<':3};
 function parseLevel(def){
   const rows=def.map, H=rows.length, W=Math.max(...rows.map(r=>r.length));
-  const type=new Uint8Array(W*H), r=new Uint8Array(W*H), grp=new Uint8Array(W*H), adir=new Int8Array(W*H).fill(-1), ice=[], em=[], fn=[], pp=[], pq=[];
+  const type=new Uint8Array(W*H), r=new Uint8Array(W*H), grp=new Uint8Array(W*H), adir=new Int8Array(W*H).fill(-1), ice=[], em=[], fn=[], pp=[], pq=[], jn=[];
   let start=-1, exit=-1, gemsTotal=0;
   for(let y=0;y<H;y++)for(let x=0;x<W;x++){
     const ch=rows[y][x]||'#', i=y*W+x;
@@ -385,6 +396,11 @@ function parseLevel(def){
       // lift: 'Y' = the car is on this floor, 'y' = empty shaft (the car is on the other floor)
       case 'Y': type[i]=T.LIFT; r[i]=1; break;
       case 'y': type[i]=T.SHAFT; r[i]=1; break;
+      // mine cart: 'r' rail (over the void), 'J' junction, 'U' station with the cart, 'u' empty station
+      case 'r': type[i]=T.RAIL; break;
+      case 'J': type[i]=T.JUNC; jn.push(i); break;
+      case 'U': type[i]=T.CART; r[i]=1; break;
+      case 'u': type[i]=T.DOCK; r[i]=1; break;
       case 'P': case 'Q': type[i]=T.PORTAL; r[i]=0; (ch==='P'?pp:pq).push(i); break;
       case '$': type[i]=T.SECRET; r[i]=1; gemsTotal++; break;
       case '^': case '>': case 'v': case '<': type[i]=T.ARROW; r[i]=1; adir[i]=ARROWS[ch]; break;
@@ -396,6 +412,12 @@ function parseLevel(def){
   // a third char '*' makes the fan turnable: walking into it turns it 90° clockwise (its heading lives in r[i])
   // a third char 'w' puts it on wheels: walking into it pushes it, and it slides like an ice block (wheeled fans don't turn)
   const fans=fn.map((i,k)=>{const c=(def.fan||[])[k]||'R2';const f={i,d:'URDL'.indexOf(c[0]),g:c[1]==='B'?'B':+c[1],rot:c[2]==='*',wh:c[2]==='w'}; if(f.rot) r[i]=f.d; return f;});
+  // junctions: def.jn lists "<stem><branch A><branch B>" (URDL) for each J in reading order; the lever picks the branch
+  const jspec={}; jn.forEach((i,k)=>{ const c=(def.jn||[])[k]||'LRD'; jspec[i]=[...c].map(ch=>'URDL'.indexOf(ch)); });
+  // rail links: a rail joins its rail neighbours; a junction only its three arms
+  const rn={}; const at=(i,d)=>{ const x=i%W+DIRS[d][0], y=((i/W)|0)+DIRS[d][1]; return (x<0||y<0||x>=W||y>=H)?-1:y*W+x; };
+  for(let i=0;i<W*H;i++){ if(!RAILY(type[i])) continue; if(type[i]===T.JUNC){ rn[i]=jspec[i].slice(); continue; }
+    const a=[]; for(let d=0;d<4;d++){ const j=at(i,d); if(j<0||!RAILY(type[j])) continue; if(type[j]===T.JUNC&&jspec[j].indexOf((d+2)%4)<0) continue; if((type[i]===T.CART||type[i]===T.DOCK)&&(type[j]===T.CART||type[j]===T.DOCK)) continue; a.push(d); } rn[i]=a; }
   const twin={}, ppair={}; [pp,pq].forEach((a,k)=>{ if(a.length===2){ twin[a[0]]=a[1]; twin[a[1]]=a[0]; ppair[a[0]]=ppair[a[1]]=k; } });
   const sep=new Set(), tops=[0], below={}, lift={};
   rows.forEach((row,y)=>{ if(/^-+$/.test(row)){ sep.add(y); tops.push(y+1); } });
@@ -403,7 +425,7 @@ function parseLevel(def){
     for(let y=0;y<hf;y++)for(let x=0;x<W;x++){ const i=(tops[f]+y)*W+x; if(type[i]===T.TRAP) below[i]=(tops[f+1]+y)*W+x;
       // a lift shaft links a tile with the same tile of the floor below
       const j=(tops[f+1]+y)*W+x; if((type[i]===T.LIFT||type[i]===T.SHAFT)&&j<W*H&&(type[j]===T.LIFT||type[j]===T.SHAFT)&&lift[i]===undefined&&lift[j]===undefined){ lift[i]=j; lift[j]=i; } } }
-  const Lv={W,H,start,exit,grp,adir,ems,fans,gemsTotal,def,twin,ppair,sep:sep.size?sep:null,below,lift,init:{p:start,type,r,ice,keys:0,sw:false,ph:0,gems:0,win:false}};
+  const Lv={W,H,start,exit,grp,adir,ems,fans,gemsTotal,def,twin,ppair,sep:sep.size?sep:null,below,lift,jspec,rn,init:{p:start,type,r,ice,keys:0,sw:false,ph:0,gems:0,win:false}};
   // wheeled fans move, so every state carries where each fan stands (fp) and the tile under each wheeled fan (fu: [type,r]).
   // A wheeled fan starts on an unstepped floor tile, like an ice block.
   if(fans.some(f=>f.wh)){ Lv.init.fp=fans.map(f=>f.i); Lv.init.fu=fans.map(f=>f.wh?[T.FLOOR,1]:null); }
@@ -415,7 +437,7 @@ const fanAt=(L,s,k)=>s.fp?s.fp[k]:L.fans[k].i;
 // a tile covered by a resting ice block doesn't need to be stepped
 function remaining(s){let n=0;for(let i=0;i<s.r.length;i++) if(s.r[i]>0&&REQ.has(s.type[i])&&s.ice.indexOf(i)<0) n++; return n;}
 // beams: each emitter shoots a ray until a pillar, lever, emitter, gate, lock, chest, ice block or the edge
-const BEAM_STOP=new Set([T.PILLAR,T.LEVER,T.EMIT,T.GATE,T.LOCK,T.CHEST,T.FAN,T.LIFT,T.SHAFT]);
+const BEAM_STOP=new Set([T.PILLAR,T.LEVER,T.EMIT,T.GATE,T.LOCK,T.CHEST,T.FAN,T.LIFT,T.SHAFT,T.CART]);
 function beams(L,s,all){
   const out=[];
   for(const e of L.ems){
@@ -484,6 +506,26 @@ function carry(L,n,ev){
   if(n.type[c]!==T.ICEFLOOR&&n.r[c]>0){ n.r[c]--; if(n.type[c]===T.SECRET){n.gems++;ev.push({k:'gem',i:c});} }
 }
 function zapped(L,s,i){if(!L.ems.length) return false; for(const b of beams(L,s)) if(b.cells.indexOf(i)>=0) return true; return false;}
+// where the cart that waits at station st goes: along the rails, the lever setting each junction.
+// end: 'dock' (an empty station), 'blocked' (another cart there), 'fall' (the track ends), 'shock' (a beam over the track)
+function cartRun(L,s,st){
+  const W=L.W, go=(c,d)=>{ const x=c%W+DIRS[d][0], y=((c/W)|0)+DIRS[d][1]; return (x<0||y<0||x>=W||y>=L.H||(L.sep&&L.sep.has(y)))?-1:y*W+x; };
+  const ns=L.rn[st]; if(!ns||ns.length!==1) return null;
+  let d=ns[0], cur=go(st,d); const cells=[];
+  for(let g=0;g<200;g++){
+    if(cur<0||!RAILY(s.type[cur])) return {cells,end:'fall'};
+    cells.push(cur); const t=s.type[cur];
+    if(t===T.DOCK) return {cells,end:'dock'};
+    if(t===T.CART) return {cells,end:'blocked'};
+    if(zapped(L,s,cur)) return {cells,end:'shock'};
+    const back=(d+2)%4; let nd;
+    if(t===T.JUNC){ const [stem,b0,b1]=L.jspec[cur]; nd= back===stem ? (s.ph?b1:b0) : stem; }
+    else{ const o=L.rn[cur].filter(q=>q!==back); nd=o.length?o[0]:-1; }
+    if(nd<0) return {cells,end:'fall'};
+    d=nd; cur=go(cur,nd);
+  }
+  return {cells,end:'fall'};
+}
 function canEnter(L,s,i){
   const t=s.type[i];
   if(t===T.EXIT) return remaining(s)===0;
@@ -516,6 +558,14 @@ function tryMove0(L,s,d){
     if(f&&f.wh&&!slideFan(L,n,fk,d,ev)){tryMove.why='fan';return null;} }
   // lift: walk into the car and it takes you to the other floor (the car stays there with you); an empty shaft is shut
   if(n.type[ni]===T.SHAFT){tryMove.why='shaft';return null;}
+  // mine cart: walk into it and it takes you along the rails to the next station (it stays there with you)
+  if(n.type[ni]===T.DOCK){tryMove.why='dock';return null;}
+  if(n.type[ni]===T.CART){ if(via.length){tryMove.why='portal';return null;}
+    const run=cartRun(L,n,ni); if(!run||run.end==='blocked'){tryMove.why=run?'cart':'';return null;}
+    const path=[ni].concat(run.cells), at=run.cells[run.cells.length-1]; n.type[ni]=T.DOCK;
+    if(run.end==='dock'){ n.type[at]=T.CART; ev.push({k:'step',from:s.p,to:at,cart:path}); n.p=at; settle(L,n,ev); shock(L,n,ev); return {s:n,ev}; }
+    ev.push({k:'step',from:s.p,to:at,cart:path}); ev.push(run.end==='shock'?{k:'shock',i:at,walk:true,cart:true}:{k:'fall',i:at,cart:true});
+    n.p=at; n.dead=true; return {s:n,ev}; }
   if(n.type[ni]===T.LIFT){ const dst=L.lift[ni]; if(dst===undefined||via.length){tryMove.why=via.length?'portal':'';return null;}
     n.type[ni]=T.SHAFT; n.type[dst]=T.LIFT; ev.push({k:'step',from:s.p,to:dst,lift:[ni,dst]}); n.p=dst; settle(L,n,ev); shock(L,n,ev); return {s:n,ev}; }
   const k=n.ice.indexOf(ni);
@@ -530,7 +580,7 @@ function tryMove0(L,s,d){
     const t=n.type[ni];
     // walking into fire burns you; a portal that spits you out over a hole drops you
     if(t===T.FIRE){ev.push({k:'step',from:s.p,to:ni});ev.push({k:'burn',i:ni});n.p=ni;n.dead=true;return {s:n,ev};}
-    if(via.length&&(t===T.VOID||(n.r[ni]===0&&(t===T.FLOOR||t===T.SWITCH||t===T.ARROW||t===T.SECRET||t===T.CHEST)))){
+    if(via.length&&(t===T.VOID||t===T.RAIL||t===T.JUNC||(n.r[ni]===0&&(t===T.FLOOR||t===T.SWITCH||t===T.ARROW||t===T.SECRET||t===T.CHEST)))){
       ev.push({k:'step',from:s.p,to:ni});ev.push({k:'fall',i:ni});n.p=ni;n.dead=true;return {s:n,ev};}
     tryMove.why=t===T.EXIT?'exit':t===T.LOCK?'lock':t===T.GATE?'gate':t===T.FIRE?'fire':t===T.WATER?'water':'';
     return null;
@@ -546,7 +596,7 @@ function tryMove0(L,s,d){
       if(zapped(L,n,ti)){ev.push({k:'step',from:s.p,to:ti});ev.push({k:'shock',i:ti,walk:true,slide:true});n.p=ti;n.dead=true;return {s:n,ev};}
       if(tt===T.FIRE){ev.push({k:'step',from:s.p,to:ti});ev.push({k:'burn',i:ti,slide:true});n.p=ti;n.dead=true;return {s:n,ev};}
       if(tt===T.ICEFLOOR){c=ti;continue;}
-      if(tt===T.VOID||(n.r[ti]===0&&(tt===T.FLOOR||tt===T.SWITCH||tt===T.ARROW||tt===T.SECRET))){
+      if(tt===T.VOID||tt===T.RAIL||tt===T.JUNC||(n.r[ti]===0&&(tt===T.FLOOR||tt===T.SWITCH||tt===T.ARROW||tt===T.SECRET))){
         ev.push({k:'step',from:s.p,to:ti}); ev.push({k:'fall',i:ti}); n.p=ti; n.dead=true; return {s:n,ev};}
       if(canEnter(L,n,ti)&&!(tt===T.ARROW&&L.adir[ti]!==d)){c=ti;}
       break;
@@ -597,7 +647,7 @@ function slideIce(L,n,k,dx,dy,ev){
       n.r[ti]=1; if(!via.length) via.push(ti,dst); c=dst; break; }
     if(tt===T.ICEFLOOR||((tt===T.FLOOR||tt===T.SWITCH||tt===T.ARROW)&&n.r[ti]>0)){c=ti;continue;}
     // a hole (void or a tile already stepped) swallows the block
-    if(tt===T.VOID||(n.r[ti]===0&&(tt===T.FLOOR||tt===T.SWITCH||tt===T.ARROW||tt===T.SECRET))){c=ti;end='lost';break;}
+    if(tt===T.VOID||tt===T.RAIL||tt===T.JUNC||(n.r[ti]===0&&(tt===T.FLOOR||tt===T.SWITCH||tt===T.ARROW||tt===T.SECRET))){c=ti;end='lost';break;}
     break;
   }
   if(c===from) return hit;
@@ -648,6 +698,8 @@ const BIOMES=[
   {name:'LA CENTRAL', stage:'#0f1226', top:'#c4cde8',hi:'#eef2ff',side:'#5a6698',sideD:'#2f375f',crack:'#6a77aa',pressed:'#9eaad4',dbl:'#ffd23b'},
   {name:'EL LABERINTO', stage:'#151022', top:'#d9c9e6',hi:'#f6efff',side:'#8a6aa3',sideD:'#4c3763',crack:'#9478ad',pressed:'#bba6cf',dbl:'#ff9f6b'},
   {name:'LA FUNDICIÓN', stage:'#1f100c', top:'#e3c4ae',hi:'#fbeadc',side:'#9a5c3e',sideD:'#5a301e',crack:'#a8684a',pressed:'#c9a088',dbl:'#ffcf4d'},
+  {name:'LA MINA', stage:'#14110d', top:'#d8c7a3',hi:'#f4ead2',side:'#7f6a45',sideD:'#4a3c24',crack:'#8f7a52',pressed:'#b9a47c',dbl:'#ffb84d'},
+  {name:'EL TALLER', stage:'#101a1c', top:'#c9d6cf',hi:'#eef6f1',side:'#5f7d72',sideD:'#344a42',crack:'#6c8a7e',pressed:'#a3b8ae',dbl:'#ffbf5a'},
 ];
 const WARM_TILES={top:'#f2c27a',hi:'#ffe6b8',side:'#b9783e',sideD:'#6e4220',crack:'#a8703a',pressed:'#d9a35e',dbl:'#ff8f4d'};
 const GROUP=['#4be3ff','#ffb03b','#ff4d6a'];
@@ -785,6 +837,31 @@ function drawLift(x,y,t,car,up){
     if(up){ P(x+7,ay,2,1,c); P(x+6,ay+1,4,1,c); P(x+7,ay+2,2,3,c); }
     else{ P(x+7,ay,2,3,c); P(x+6,ay+3,4,1,c); P(x+7,ay+4,2,1,c); }
   }
+}
+// rails: sleepers and two steel lines from the centre towards each link
+function railArm(x,y,d,steel,wood){
+  if(d===1||d===3){ const x0=d===1?x+8:x, w=8; for(let k=1;k<8;k+=3) P(x0+k,y+4,2,9,wood); P(x0,y+5,w,1,steel); P(x0,y+11,w,1,steel); }
+  else{ const y0=d===2?y+8:y, h=8; for(let k=1;k<8;k+=3) P(x+3,y0+k,10,2,wood); P(x+4,y0,1,h,steel); P(x+11,y0,1,h,steel); }
+}
+function drawRail(x,y,t,i,ty,cart){
+  const arms=L.rn[i]||[];
+  if(ty===T.CART||ty===T.DOCK){
+    slab(x,y,'#8a7d70','#b3a698','#5a4f45','#352e28');
+    for(const d of arms) railArm(x,y,d,'#c3ccd9','#5a3e26');
+    // buffer stop on the side away from the track
+    const d=arms[0]; if(d!==undefined){ const b=(d+2)%4; if(b===1) P(x+13,y+3,2,10,'#e8764f'); if(b===3) P(x+1,y+3,2,10,'#e8764f'); if(b===0) P(x+3,y+1,10,2,'#e8764f'); if(b===2) P(x+3,y+11,10,2,'#e8764f'); }
+    if(cart) drawCart(x,y);
+    return;
+  }
+  if(ty===T.JUNC){ const [stem,b0,b1]=L.jspec[i], on=S.ph?b1:b0, off=S.ph?b0:b1;
+    railArm(x,y,off,'#4a4563','#3a2a1c'); railArm(x,y,stem,'#c3ccd9','#5a3e26'); railArm(x,y,on,'#c3ccd9','#5a3e26');
+    P(x+6,y+6,4,4,'#1c1730'); P(x+7,y+7,2,2,GROUP[S.ph]); return; }
+  for(const d of arms) railArm(x,y,d,'#c3ccd9','#5a3e26');
+  if(!arms.length) railArm(x,y,1,'#c3ccd9','#5a3e26');
+}
+function drawCart(x,y){
+  P(x+2,y+3,12,2,'#c3ccd9'); P(x+3,y+5,10,6,'#7a4a2a'); P(x+3,y+5,10,1,'#3e2414'); P(x+4,y+7,8,1,'#9b6238');
+  P(x+2,y+5,1,5,'#8f9aab'); P(x+13,y+5,1,5,'#8f9aab'); P(x+4,y+11,3,2,'#2c323c'); P(x+9,y+11,3,2,'#2c323c');
 }
 function drawExit(x,y,t,open){
   if(open){
@@ -1064,7 +1141,7 @@ function setTip(s,warn){
   clearTimeout(tipTimer);
   if(warn) tipTimer=setTimeout(()=>{$('tip').textContent=baseTip;$('tip').classList.remove('warn');},2600);
 }
-const WHY={shaft:'La cabina del ascensor está en el otro piso.',trap:'Debajo de esa escotilla no hay sitio para caer.',portal:'Ese portal te dejaría en una palanca o un ventilador.',zap:'El rayo te alcanzaría. Muévete antes de usar la palanca.',beam:'Hay un rayo. Apágalo con la palanca o córtalo con un bloque de hielo.',
+const WHY={dock:'La vagoneta no está en esta estación.',cart:'Hay otra vagoneta en la estación de destino.',shaft:'La cabina del ascensor está en el otro piso.',trap:'Debajo de esa escotilla no hay sitio para caer.',portal:'Ese portal te dejaría en una palanca o un ventilador.',zap:'El rayo te alcanzaría. Muévete antes de usar la palanca.',beam:'Hay un rayo. Apágalo con la palanca o córtalo con un bloque de hielo.',
   exit:'La trampilla se abre cuando hayas pisado todas las baldosas.',lock:'Necesitas una llave. Búscala en un cofre.',
 gate:'Compuerta cerrada. Pisa el interruptor rojo.',
   fire:'Hay fuego. Empuja un bloque de hielo hasta él.',arrowIn:'Las flechas solo se cruzan en su dirección.',arrowOut:'Desde una flecha solo puedes seguir hacia donde apunta.',water:'Agua. Empuja un bloque de hielo dentro para cruzar.',ice:'El hielo no puede resbalar hacia ahí.'};
@@ -1136,6 +1213,14 @@ const cxy=i=>[i%L.W,(i/L.W)|0];
 function playEvents(prev,ev){
   const t=now();
   for(const e of ev){
+    if(e.k==='step'&&e.cart){
+      // walk into the cart, then ride the rails
+      const n=e.cart.length-1, walk=110, dur=walk+170+n*95;
+      anim={from:e.from,to:e.to,path:[e.from].concat(e.cart),t0:t,dur,walk,cart:true};
+      if(S.r[e.from]===0&&S.type[e.from]!==T.ICEFLOOR) crumbles.push({i:e.from,t0:t+50});
+      sfx('step'); setTimeout(()=>sfx('cart'),walk); if(!S.dead) setTimeout(()=>{sfx('bump');shake=2;},dur);
+      continue;
+    }
     if(e.k==='step'&&e.lift){
       // into the car, a short ride, out on the other floor
       anim={from:e.from,to:e.to,via:e.lift,t0:t,dur:330,lift:true};
@@ -1175,10 +1260,10 @@ function playEvents(prev,ev){
     if(e.k==='switch'){sfx('switch');shake=5;}
     if(e.k==='lever'){sfx('lever');shake=3;burst(e.i,[GROUP[S.ph],'#ffffff'],10);}
     if(e.k==='win'){const w=anim?Math.max(120,anim.t0+anim.dur-t):120; falling={t0:t+w};sfx('fall');}
-    if(e.k==='fall'){const w=anim?anim.t0+anim.dur-t:0; falling={t0:t+w,dead:true,why:(e.via||(ev.find(x=>x.k==='step')||{}).via)?'portal':'fall'};setTimeout(()=>sfx('fall'),w);}
+    if(e.k==='fall'){const w=anim?anim.t0+anim.dur-t:0; falling={t0:t+w,dead:true,why:e.cart?'cart':(e.via||(ev.find(x=>x.k==='step')||{}).via)?'portal':'fall'};setTimeout(()=>sfx('fall'),w);}
     if(e.k==='burn'){const w=anim?Math.max(0,anim.t0+anim.dur-t):0; falling={t0:t+w,dead:true,burn:true,why:e.slide?'slideburn':'burn'};
       setTimeout(()=>{sfx('burn');shake=5;burst(e.i,['#ff4d3d','#ff9a3d','#ffe07a'],24);try{navigator.vibrate&&navigator.vibrate([60,30,40]);}catch(_){}},w);}
-    if(e.k==='shock'){const w=anim?Math.max(0,anim.t0+anim.dur-t):0; falling={t0:t+w,dead:true,shock:true,why:e.wind?'windbeam':e.slide?'slidebeam':e.walk?'beam':'zap'};
+    if(e.k==='shock'){const w=anim?Math.max(0,anim.t0+anim.dur-t):0; falling={t0:t+w,dead:true,shock:true,why:e.cart?'cartbeam':e.wind?'windbeam':e.slide?'slidebeam':e.walk?'beam':'zap'};
       setTimeout(()=>{sfx('zap');shake=6;burst(e.i,['#ffffff','#4be3ff','#ffd75e'],26);try{navigator.vibrate&&navigator.vibrate([40,30,60]);}catch(_){}},w);}
   }
   if(!S.win&&remaining(S)===0&&remaining(prev)>0){flashes.push({i:L.exit,t0:t});sfx('open');setTip('¡Trampilla abierta! Ve hacia ella.',true);}
@@ -1209,6 +1294,8 @@ const DEATH={
   slideburn:['¡Chamuscado!','Resbalaste por el hielo hasta el fuego. Apágalo antes de patinar hacia él.'],
   burn:['¡Chamuscado!','Caminaste contra el fuego. Apágalo con un bloque de hielo o con el viento de un ventilador.'],
   portal:['¡Al vacío!','Al otro lado del portal había un agujero. Mira bien dónde sale antes de entrar.'],
+  cart:['¡Fuera de la vía!','La vía se acaba y la vagoneta sale disparada al vacío. Mira hacia dónde apunta cada aguja antes de subir.'],
+  cartbeam:['¡Electrocutado!','La vagoneta pasó por debajo de un rayo. Apágalo con la palanca antes de subir.'],
   fall:['¡Al vacío!','Resbalaste por el hielo hasta un agujero. Al salir del hielo siempre acabas una baldosa más allá.']};
 function loseFall(why){
   over=true; playing=false;
@@ -1264,7 +1351,7 @@ function timeOut(){
 function shareText(stars){
   const g=[];
   for(let y=0;y<L.H;y++){let row='';for(let x=0;x<L.W;x++){const i=y*L.W+x,ty=L.init.type[i];
-    row+= i===L.exit?'🚪': ty===T.SECRET?(S.r[i]===0?'💎':'⬛'): ty===T.VOID?'⬛': ty===T.PILLAR?'⬜': ty===T.LEVER?'🕹': ty===T.WATER?'🟦': ty===T.FIRE?'🔥': ty===T.EMIT?'⚡': ty===T.FAN?'🌀': ty===T.TRAP?'🕳️':ty===T.LIFT||ty===T.SHAFT?'🛗':ty===T.PORTAL?'🌌': ty===T.ICEFLOOR?'🧊': ty===T.ARROW?['⬆️','➡️','⬇️','⬅️'][L.adir[i]]:'🟧';}
+    row+= i===L.exit?'🚪': ty===T.SECRET?(S.r[i]===0?'💎':'⬛'): ty===T.VOID?'⬛': ty===T.PILLAR?'⬜': ty===T.LEVER?'🕹': ty===T.WATER?'🟦': ty===T.FIRE?'🔥': ty===T.EMIT?'⚡': ty===T.FAN?'🌀': ty===T.TRAP?'🕳️':ty===T.LIFT||ty===T.SHAFT?'🛗':ty===T.CART||ty===T.DOCK?'🛒':ty===T.RAIL||ty===T.JUNC?'🛤️':ty===T.PORTAL?'🌌': ty===T.ICEFLOOR?'🧊': ty===T.ARROW?['⬆️','➡️','⬇️','⬅️'][L.adir[i]]:'🟧';}
     g.push(row);}
   const st=streakNow();
   return `Torre de Baldosas · Planta ${floorLabel(cur)}\n${'⭐'.repeat(stars)}${'☆'.repeat(3-stars)}  👣 ${moves}${L.gemsTotal?'  💎 '+S.gems+'/'+L.gemsTotal:''}\n${g.join('\n')}\n🔥 Racha: ${st} ${st===1?'día':'días'}`;
@@ -1303,9 +1390,13 @@ const ED_TOOLS=[
   {c:'W',n:'Con ruedas',e:'🛞',dir:1,grp:[['0','A'],['1','B'],['2','Siempre'],['B','Con rayo']]},
   {c:'A',n:'Flecha',e:'',dir:1},{c:'P',n:'Portal 1',e:'🟣'},{c:'Q',n:'Portal 2',e:'🟠'},{c:'T',n:'Escotilla',e:'🕳️'},
   {c:'Y',n:'Ascensor',e:'🛗'},{c:'y',n:'Hueco',e:'⬛'},
+  {c:'U',n:'Vagoneta',e:'🛒'},{c:'u',n:'Estación',e:'🚏'},{c:'r',n:'Vía',e:'🛤️'},
+  {c:'J',n:'Aguja',e:'🔀',dir:1,grp:[['T','Izq/dcha'],['R','Recta/dcha'],['L','Recta/izq']],grpLabel:'Ramas (A/B):'},
 ];
-const ED_BG={'.':'#d9c3a0','2':'#ffb84d','#':'#0b0817','$':'#2a2148','=':'#bfe9ff','~':'#4f8fe0','X':'#6c6687','T':'#8a8f99','Y':'#a9b3c2','y':'#2a2436','-':'#231b40'};
-const ARW='↑→↓←', ARCH='^>v<', GRPL={'0':'A','1':'B','2':'∞','B':'⚡'};
+const ED_BG={'.':'#d9c3a0','2':'#ffb84d','#':'#0b0817','$':'#2a2148','=':'#bfe9ff','~':'#4f8fe0','X':'#6c6687','T':'#8a8f99','Y':'#a9b3c2','y':'#2a2436','U':'#8a7d70','u':'#8a7d70','r':'#3a2a1c','J':'#3a2a1c','-':'#231b40'};
+const ARW='↑→↓←', ARCH='^>v<', GRPL={'0':'A','1':'B','2':'∞','B':'⚡','T':'┳','R':'├','L':'┤'};
+// junction arms from the editor: the stem side (d) and the shape; branch A runs with the lever at A, branch B at B
+function jArms(d,g){ const tr=(d+2)%4, rt=(tr+1)%4, lf=(tr+3)%4; return g==='R'?[d,tr,rt]:g==='L'?[d,tr,lf]:[d,lf,rt]; }
 let ED={w:5,h:5,cells:null,tool:'.',grp:'2',rot:false,name:'',tip:'',biome:0};
 const edCell=c=>({c,d:1,g:'2',rot:false});
 function edBlank(w,h){ const a=[]; for(let y=0;y<h;y++){a.push([]);for(let x=0;x<w;x++)a[y].push(edCell('.'));} return a; }
@@ -1323,23 +1414,24 @@ function edResize(w,h){
   ED.w=w; ED.h=h; ED.cells=a; edSave(); edDraw();
 }
 function edToDef(){
-  const map=[], em=[], fan=[];
+  const map=[], em=[], fan=[], jn=[];
   for(let y=0;y<ED.h;y++){ let r='';
     for(let x=0;x<ED.w;x++){ const k=ED.cells[y][x];
       if(k.c==='A') r+=ARCH[k.d];
-      else{ r+=k.c; if(k.c==='Z') em.push('URDL'[k.d]+k.g); if(k.c==='V') fan.push('URDL'[k.d]+k.g+(k.rot?'*':''));
+      else{ r+=k.c; if(k.c==='Z') em.push('URDL'[k.d]+k.g); if(k.c==='V') fan.push('URDL'[k.d]+k.g+(k.rot?'*':'')); if(k.c==='J') jn.push(jArms(k.d,k.g).map(q=>'URDL'[q]).join(''));
         if(k.c==='W'){ r=r.slice(0,-1)+'V'; fan.push('URDL'[k.d]+k.g+'w'); } } }
     map.push(r); }
   const def={name:(ED.name||'').trim()||'Mi nivel',tip:(ED.tip||'').trim(),map};
-  if(em.length) def.em=em; if(fan.length) def.fan=fan; def.par=30;
+  if(em.length) def.em=em; if(fan.length) def.fan=fan; if(jn.length) def.jn=jn; def.par=30;
   return def;
 }
 function edFromDef(def){
-  const map=def.map, h=map.length, w=Math.max(...map.map(r=>r.length)); let ei=0, fi=0;
+  const map=def.map, h=map.length, w=Math.max(...map.map(r=>r.length)); let ei=0, fi=0, ji=0;
   ED.w=w; ED.h=h; ED.cells=edBlank(w,h); ED.name=def.name||''; ED.tip=def.tip||'';
   for(let y=0;y<h;y++)for(let x=0;x<w;x++){ let ch=map[y][x]||'#'; const k=edCell(ch);
     const ai=ARCH.indexOf(ch); if(ai>=0){k.c='A';k.d=ai;}
     if(ch==='Z'){ const s=(def.em||[])[ei++]||'R2'; k.d='URDL'.indexOf(s[0]); k.g=s[1]||'2'; }
+    if(ch==='J'){ const a=[...((def.jn||[])[ji++]||'LRD')].map(c=>'URDL'.indexOf(c)); k.d=a[0]; const tr=(a[0]+2)%4; k.g=a[1]===tr?(a[2]===(tr+1)%4?'R':'L'):'T'; }
     if(ch==='V'){ const s=(def.fan||[])[fi++]||'R2'; k.d='URDL'.indexOf(s[0]); k.g=s[1]||'2'; k.rot=s[2]==='*'; if(s[2]==='w') k.c='W'; }
     ED.cells[y][x]=k; }
   edSave(); edDraw();
@@ -1358,6 +1450,11 @@ function edCheck(){
       if(bad) return 'Cada ascensor 🛗 necesita su hueco ⬛ en la misma casilla del piso de al lado.';
       if(car) return 'En cada ascensor la cabina 🛗 está en un piso y el hueco ⬛ en el otro.';
     }catch(e){} }
+  if(/[UuJr]/.test(all)){ try{ const L=parseLevel(def), ty=L.init.type;
+      for(let i=0;i<ty.length;i++){ if(ty[i]===T.RAIL&&L.rn[i].length>2) return 'Dos vías se tocan de lado: para un cruce usa una 🔀 aguja.';
+        if((ty[i]===T.CART||ty[i]===T.DOCK)&&L.rn[i].length!==1) return 'Cada estación (🛒 o 🚏) necesita exactamente una vía pegada.'; }
+      if(!n('U')) return 'Pon al menos una 🛒 vagoneta en una estación.';
+    }catch(e){} }
   try{ const L=parseLevel(def); if(zapped(L,L.init,L.start)) return 'El 🙂 inicio está dentro de un rayo: muévelo o tapa el rayo.'; }catch(e){}
   return null;
 }
@@ -1371,7 +1468,7 @@ function edPaint(x,y,tap){
   else{ if(c.c===ED.tool) return;
     // only one start and one exit: moving it is easier than hunting the old one
     if(ED.tool==='S'||ED.tool==='E') for(const row of ED.cells) for(const o of row) if(o.c===ED.tool) o.c='.';
-    c.c=ED.tool; c.d=1; c.g=t.grp?(t.grp.some(g=>g[0]===ED.grp)?ED.grp:'2'):'2'; c.rot=!!(t.rot&&ED.rot); }
+    c.c=ED.tool; c.d=1; c.g=t.grp?(t.grp.some(g=>g[0]===ED.grp)?ED.grp:t.grp.some(g=>g[0]==='2')?'2':t.grp[0][0]):'2'; c.rot=!!(t.rot&&ED.rot); }
   edSave(); edDraw();
 }
 function edDraw(){
@@ -1391,7 +1488,7 @@ function edDraw(){
     d.style.background=k.c==='-'?'':(ED_BG[k.c]||'#d9c3a0');
     if(k.c==='A'){ d.textContent=ARW[k.d]; d.style.fontWeight='700'; d.style.color='#a84a2e'; }
     else d.textContent=t.e;
-    if(k.c==='Z'||k.c==='V'){ const a=document.createElement('span'); a.className='dir'; a.textContent=ARW[k.d]; d.appendChild(a);
+    if(k.c==='Z'||k.c==='V'||k.c==='J'){ const a=document.createElement('span'); a.className='dir'; a.textContent=ARW[k.d]; d.appendChild(a);
       const b=document.createElement('span'); b.className='grp'; b.textContent=(GRPL[k.g]||'')+(k.rot?'⟳':''); d.appendChild(b); }
     g.appendChild(d); }
   const pal=$('edPal'); if(!pal.childElementCount){
@@ -1400,7 +1497,7 @@ function edDraw(){
       b.onclick=()=>{ED.tool=t.c; edSave(); edDraw();}; pal.appendChild(b); } }
   pal.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.c===ED.tool));
   const t=ED_TOOLS.find(t=>t.c===ED.tool), o=$('edOpts'); o.innerHTML='';
-  if(t&&t.grp){ o.append('Se enciende:');
+  if(t&&t.grp){ o.append(t.grpLabel||'Se enciende:');
     for(const [v,l] of t.grp){ const b=document.createElement('button'); b.type='button'; b.textContent=l; b.classList.toggle('on',ED.grp===v);
       b.onclick=()=>{ED.grp=v; edSave(); edDraw();}; o.appendChild(b); }
     if(t.rot){ const b=document.createElement('button'); b.type='button'; b.textContent='⟳ Giratorio'; b.classList.toggle('on',ED.rot);
@@ -1537,6 +1634,7 @@ const MECH=[
   {k:'I2',test:m=>(m.match(/I/g)||[]).length>=2,title:'Choque de bloques',text:'Si un bloque que va resbalando choca con otro, se para en seco y el otro sale disparado en la misma dirección. Dos bloques pegados no se pueden empujar: hace falta espacio para coger impulso.',icon:()=>drawIce(0,2)},
   {k:'P',test:m=>/[PQ]/.test(m),title:'Portales',text:'Al pisar un portal sales por su gemelo del mismo color y sigues un paso más en la misma dirección. No se rompen y puedes usarlos cuantas veces quieras. Los bloques de hielo, los rayos y el viento también los atraviesan.',icon:()=>drawPortal(0,0,0,0)},
   {k:'T',test:m=>/T/.test(m),title:'Escotillas',text:'Esta planta tiene dos pisos. Al pisar una escotilla caes a la misma casilla del piso de abajo, y ya no puedes volver a subir. Si debajo no hay suelo, caes al vacío. Los bloques de hielo también caen. Hay que pisar todas las baldosas de los dos pisos.',icon:()=>drawTrap(0,0,false)},
+  {k:'U',test:m=>/U/.test(m),title:'Vagonetas',text:'Camina contra la vagoneta para subir: te lleva por la vía hasta la siguiente estación y se queda allí contigo. Las agujas cambian de camino con la palanca. Al lado de la vagoneta verás por dónde irá: si la vía se acaba, sales disparado al vacío.',icon:()=>{slab(0,0,'#8a7d70','#b3a698','#5a4f45','#352e28');drawCart(0,0);}},
   {k:'Y',test:m=>/[Yy]/.test(m),title:'Ascensores',text:'El ascensor une dos pisos. Si la cabina está en tu piso, entra y te lleva al otro; la cabina se queda allí contigo. Si está en el otro piso, el hueco está cerrado. Puedes usarlo todas las veces que quieras y no hace falta pisarlo.',icon:()=>drawLift(0,0,0,true,false)},
   {k:'V*',test:(m,l)=>!!(l&&l.fan&&l.fan.some(c=>c[2]==='*')),title:'Ventiladores giratorios',text:'Los ventiladores con la esquina amarilla se pueden girar: camina contra ellos y giran un cuarto de vuelta en el sentido de las agujas del reloj. Tú no te mueves.',icon:()=>drawFan(0,2,1,true,0,true)},
   {k:'V',test:m=>m.includes('V'),title:'Ventiladores',text:'Soplan en línea recta. Si pisas la corriente, te lleva volando hasta el final (¡cuidado con los agujeros!). También empujan bloques de hielo y apagan el fuego para siempre. Algunos solo funcionan con la palanca o si les llega un rayo.',icon:()=>drawFan(0,2,1,true,0)},
@@ -1605,6 +1703,10 @@ function draw(t){
       if(ty===T.EMIT) continue;
       if(ty===T.PORTAL){drawPortal(X,Y,t,L.ppair[i]);continue;}
       if(ty===T.TRAP){drawTrap(X,Y,S.r[i]>0);continue;}
+      if(RAILY(ty)){ let cart=ty===T.CART;
+        // during a ride the cart travels with you: neither station shows it
+        if(anim&&anim.cart&&(i===anim.path[1]||i===anim.to)) cart=anim.path[1]===i&&t-anim.t0<anim.walk;
+        drawRail(X,Y,t,i,ty,cart);continue;}
       if(ty===T.LIFT||ty===T.SHAFT){ let car=ty===T.LIFT;
         // while you walk in, the car still waits on the floor you leave
         if(anim&&anim.lift&&t-anim.t0<anim.dur*.4){ if(i===anim.via[0]) car=true; if(i===anim.via[1]) car=false; }
@@ -1649,6 +1751,13 @@ function draw(t){
       if(ok&&!anim&&!S.dead&&!S.win&&Math.abs(qx-tx)+Math.abs(qy-ty)===1){ o.globalAlpha=.35+.15*Math.sin(t/220); drawPlayer(LX,LY-4,facing,t,false); }
       o.globalAlpha=1; }
   }
+  // next to a cart: dots show where it would take you now (red end = off the track or into a beam)
+  if(!anim&&!S.dead&&!S.win){ const [qx,qy]=cxy(S.p);
+    for(let i=0;i<L.W*L.H;i++){ if(S.type[i]!==T.CART||i===S.p) continue; const [cx,cy]=cxy(i); if(Math.abs(cx-qx)+Math.abs(cy-qy)!==1) continue;
+      const run=cartRun(L,S,i); if(!run) continue; const bad=run.end==='fall'||run.end==='shock', pu=.45+.35*Math.sin(t/200);
+      o.globalAlpha=pu; run.cells.forEach((c,k)=>{ const [x,y]=cxy(c), last=k===run.cells.length-1;
+        if(last&&bad){ const X=x*CELL, Y=y*CELL; for(let q=0;q<8;q++){P(X+4+q,Y+4+q,1,1,'#ff4d6a');P(X+11-q,Y+4+q,1,1,'#ff4d6a');} }
+        else P(x*CELL+7,y*CELL+7,2,2,last?'#5ef2c5':'#ffd75e'); }); o.globalAlpha=1; } }
   // rails go on top of the neighbouring tiles, which are drawn later in the loop
   for(let i=0;i<L.W*L.H;i++) if(S.type[i]===T.ICEFLOOR&&!hide.has(flo((i/L.W)|0))) drawRails((i%L.W)*CELL,((i/L.W)|0)*CELL,i);
   // crumbling pieces
@@ -1683,7 +1792,7 @@ function draw(t){
   flashes=flashes.filter(f=>t-f.t0<600);
   for(const f of flashes){const [x,y]=cxy(f.i);if(Math.floor((t-f.t0)/100)%2===0){o.strokeStyle='#ffd75e';o.lineWidth=1;o.strokeRect(x*CELL+.5,y*CELL+.5,15,15);}}
   // player
-  let px,py,hop=0,inCar=false;
+  let px,py,hop=0,inCar=false,rideCart=null;
   if(anim){
     const A=(anim.pre&&t<anim.t0)?anim.pre:anim; // a wind carry waits for the step that led into the current
     const u=Math.min(1,Math.max(0,(t-A.t0)/A.dur)), [ax,ay]=cxy(A.from),[bx2,by2]=cxy(A.to);
@@ -1697,6 +1806,14 @@ function draw(t){
         for(let k=1;k<=3;k++){ const lx=Math.round(px+8-dx*(6+k*4)), ly=Math.round(py+4-dy*(6+k*4));
           if(dx) P(lx,ly+2*k,3,1,'#e6fbff'); else P(lx-4+3*k,ly,1,3,'#e6fbff'); }
         o.globalAlpha=1; }
+    }else if(A.cart){
+      // first the step into the cart, then along the rails at a steady speed
+      const pts=A.path.map(cxy), el=t-A.t0; let qx,qy;
+      if(el<A.walk){ const e=ease(el/A.walk); qx=pts[0][0]+(pts[1][0]-pts[0][0])*e; qy=pts[0][1]+(pts[1][1]-pts[0][1])*e; hop=Math.round(Math.sin(el/A.walk*Math.PI)*3); }
+      else{ const n=pts.length-2, f=Math.min(1,(el-A.walk)/(A.dur-A.walk)), e=f<.9?f/.9*.95:.95+.05*(1-Math.pow(1-(f-.9)/.1,2)), pos=e*n, k=Math.min(n-1,Math.floor(pos)), r=pos-k;
+        qx=pts[1+k][0]+((pts[2+k]||pts[1+k])[0]-pts[1+k][0])*r; qy=pts[1+k][1]+((pts[2+k]||pts[1+k])[1]-pts[1+k][1])*r;
+        if(n===0){qx=pts[1][0];qy=pts[1][1];} rideCart=[qx*CELL,qy*CELL]; }
+      px=qx*CELL; py=qy*CELL;
     }else if(A.lift){
       // walk into the car, vanish while it moves, step out on the other floor
       const [lx,ly]=cxy(A.via[0]);
@@ -1706,7 +1823,7 @@ function draw(t){
       const e=ease(u); {const [qx,qy]=ppos(A,e); px=qx*CELL; py=qy*CELL;} hop=Math.round(Math.sin(u*Math.PI)*3);
     }
     if(A===anim&&u>=1){anim=null; if(queue.length) act(queue.shift());}
-  }else{const [x,y]=cxy(S.p);px=x*CELL;py=y*CELL;}
+  }else{const [x,y]=cxy(S.p);px=x*CELL;py=y*CELL; if(S.type[S.p]===T.CART) rideCart=[px,py];}
   const bob=anim?0:(Math.floor(t/420)%2);
   if(falling){
     const u=Math.max(0,(t-falling.t0)/650);
@@ -1726,7 +1843,8 @@ function draw(t){
       else{ o.globalAlpha=Math.max(0,1-(u-1)*4); tintPlayer(Math.round(px),Math.round(py)-4,facing,t,true,'#2a1410',.9); o.globalAlpha=1; }
     }else if(u<1){o.save();o.translate(Math.round(px)+8,Math.round(py)+6);o.rotate(u*5);o.scale(1-u,1-u);drawPlayer(-8,-8,facing,t,false);o.restore();}
     if(u>=1.2&&!over){ if(falling.dead) loseFall(falling.why); else winLevel(); }
-  }else if(!inCar) drawPlayer(Math.round(px),Math.round(py)-4-hop+bob,facing,t,blink);
+  }else if(!inCar){ drawPlayer(Math.round(px),Math.round(py)-4-hop+bob,facing,t,blink); }
+  if(rideCart) drawCart(Math.round(rideCart[0]),Math.round(rideCart[1])+2);
   // particles
   parts=parts.filter(p=>p.life>0);
   for(const p of parts){p.x+=p.vx;p.y+=p.vy;p.vy+=.06;p.life-=.03;o.globalAlpha=Math.max(0,p.life);P(Math.round(p.x),Math.round(p.y),1,1,p.c);}
@@ -1801,6 +1919,20 @@ const MUS=(()=>{
              '4 - 7 - 9 - 8 7  6 - 7 - 4 - 3 -  2 - 3 4 3 - 1 -  0 - - - - - - _'),
       chords:[0,1,0,1,0,1,4,0],chordLen:8,inst:{w:'tri',v:.09,vib:1,echo:1},bass:'drone',arp:'harp',arpOct:24,
       drums:['t','_','h','_','t','_','h','_']},
+    mainMin:{tonic:50,scale:DOR,bpm:144,meter:8,lead:MAIN,chords:MAINCH,chordLen:4,inst:{w:.25,v:.04},bass:'bounce',arp:'16',drums:D3,swing:1},
+    mainTal:{tonic:55,scale:MIX,bpm:130,meter:8,lead:MAIN,chords:MAINCH,chordLen:4,inst:{w:.125,v:.04,echo:1},bass:'bounce',arp:'16',drums:D2},
+    // La Mina · «Vagoneta»: D dorian, the wheels clack on every beat
+    vagoneta:{tonic:50,scale:DOR,bpm:150,meter:8,
+      lead:T('0 - 2 3 4 - 3 2  0 - - _ -1 - 0 -  2 - 3 4 5 - 4 3  2 - - _ 4 - 2 -  '+
+             '7 - 6 4 5 - 4 2  3 - 4 5 4 - - _  2 - 3 2 0 - -1 0  0 - - - - - - _'),
+      chords:[0,6,3,0,0,6,4,0],chordLen:8,inst:{w:.25,v:.04},bass:[0,7,0,7,0,7,4,7],arp:'16',
+      drums:['kH','H','kH','sH','kH','H','kH','sH']},
+    // El Taller · «Engrase»: G mixolydian with a swing, everything clicks into place
+    engrase:{tonic:55,scale:MIX,bpm:116,meter:8,
+      lead:T('4 - 2 4 6 - 4 2  1 - 2 - 4 - - _  3 - 1 3 5 - 3 1  0 - - _ 2 - 4 -  '+
+             '7 - 6 4 6 - 7 9  8 - 7 6 4 - - _  3 - 4 6 4 - 2 1  0 - - - - - - _'),
+      chords:[0,6,3,0,4,6,3,0],chordLen:8,inst:{w:.125,v:.04,echo:1},bass:'bounce',arp:'harp',arpOct:12,
+      drums:['k','h','s','h','k','k','s','h'],swing:1},
     // La Fundición · «Forja»: E minor, hammer on the anvil every bar
     forja:{tonic:52,scale:MIN,bpm:124,meter:8,
       lead:T('0 - 0 3 2 - 0 -2  -1 - 0 - 2 - - _  3 - 3 5 4 - 3 2  4 - - _ 7 - - _  '+
@@ -1865,7 +1997,7 @@ const MUS=(()=>{
       chords:[0,5,6,0,0,5,6,0],chordLen:8,inst:{w:.125,v:.04},bass:[0,0,4,0,0,4,7,4],arp:'16',
       drums:['kH','H','sH','H','kH','kH','sH','H']},
   };
-  const ZONE_SONGS=[['ventanal','mainOfi'],['aliento','mainFri'],['engranajes','mainAlm'],['pulso','mainNuc'],['corriente','mainCon'],['constelacion','mainObs'],['raices','mainSot'],['goteo','mainCis'],['escarcha','mainGla'],['turbina','mainMaq'],['chispa','mainCen'],['eco','mainLab'],['forja','mainFun']];
+  const ZONE_SONGS=[['ventanal','mainOfi'],['aliento','mainFri'],['engranajes','mainAlm'],['pulso','mainNuc'],['corriente','mainCon'],['constelacion','mainObs'],['raices','mainSot'],['goteo','mainCis'],['escarcha','mainGla'],['turbina','mainMaq'],['chispa','mainCen'],['eco','mainLab'],['forja','mainFun'],['vagoneta','mainMin'],['engrase','mainTal']];
   let ac=null, bus=null, timer=0, z=null, zName='', step=0, nextT=0, on=false, waves={}, noise=null;
   const midi=(deg,sc,tonic)=>{const o=Math.floor(deg/7),d=((deg%7)+7)%7;return tonic+12*o+sc[d];};
   const hz=m=>440*Math.pow(2,(m-69)/12);
@@ -1955,6 +2087,7 @@ function sfx(k){
     case 'lever': tone(220,.05,'square',.06); tone(440,.08,'sawtooth',.03,null,.05); break;
     case 'open': [523,659,784].forEach((f,i)=>tone(f,.1,'square',.045,null,i*.07)); break;
     case 'fall': tone(700,.5,'square',.05,90); break;
+    case 'cart': tone(110,.5,'sawtooth',.025,90); tone(70,.5,'square',.02,60); break;
     case 'liftup': tone(140,.22,'sawtooth',.03,260); tone(1046,.12,'triangle',.04,null,.2); break;
     case 'liftdown': tone(260,.22,'sawtooth',.03,140); tone(784,.12,'triangle',.04,null,.2); break;
     case 'portal': tone(520,.18,'triangle',.05,1400); tone(1040,.12,'sine',.03,null,.06); break;
