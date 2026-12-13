@@ -1,4 +1,5 @@
 # python3 ambiente.py entrada.mp3 salida.mp3 [--lluvia=10-50,90-140 | --lluvia=none] [trueno_s ...]
+# --gramofono: suena como un disco de 78 rpm (banda estrecha, oscilación de velocidad, siseo y chasquidos fuertes).
 # La lluvia entra y sale con fundidos de 6 s por tramo; sin la opción, suena de principio a fin.
 # Capa de ambiente para la taberna: lluvia lejana (tras el cristal), clic de vinilo por vuelta (33 rpm),
 # caída de aguja al inicio y truenos graves muy bajos. Todo muy por debajo de la música.
@@ -9,6 +10,7 @@ ent, sal = sys.argv[1], sys.argv[2]
 opc = [a for a in sys.argv[3:] if a.startswith('--')]
 truenos = [float(x) for x in sys.argv[3:] if not x.startswith('--')]
 tramos = None
+gramofono = '--gramofono' in opc
 for o in opc:
     if o.startswith('--lluvia='):
         v = o.split('=')[1]
@@ -21,6 +23,13 @@ def bp(x, lo, hi, o=2):
     return sosfilt(butter(o, [lo, hi], 'band', fs=SR, output='sos'), x)
 def lp(x, f, o=2):
     return sosfilt(butter(o, f, 'low', fs=SR, output='sos'), x)
+if gramofono:
+    # banda estrecha 220–4200 Hz, mono, algo de saturación y oscilación lenta de velocidad (wow ≈ 0,5 Hz y flutter ≈ 6 Hz)
+    mono = bp(m.mean(1), 220, 4200, 2)
+    mono = np.tanh(mono * 1.6) / 1.6
+    idx = np.arange(n) + (.0035 * SR / (2 * np.pi * .5)) * np.sin(2 * np.pi * .5 * t) + (.0008 * SR / (2 * np.pi * 6)) * np.sin(2 * np.pi * 6.3 * t)
+    mono = np.interp(idx, np.arange(n), mono)
+    m = np.stack([mono, mono], 1).astype(np.float32)
 rms = float(np.sqrt((m ** 2).mean()))
 # lluvia: ruido filtrado, estéreo, con ondulación lenta; apagada (tras el cristal)
 llu = np.stack([bp(rng.randn(n), 900, 5200), bp(rng.randn(n), 900, 5200)], 1)
@@ -34,12 +43,12 @@ for a, b in tramos:
     env = np.maximum(env, np.clip((t - a) / f, 0, 1) * np.clip((b - t) / f, 0, 1))
 llu *= env[:, None]
 # vinilo: surco constante muy bajo + un clic por vuelta (1,8 s)
-vin = bp(rng.randn(n), 2500, 9000) * .004 * rms * 4
+vin = bp(rng.randn(n), 2500, 9000) * (.012 if gramofono else .004) * rms * 4
 vin = np.stack([vin, np.roll(vin, 90)], 1)
 clic = np.zeros(n)
-for k in np.arange(2.5, t[-1], 60 / 33.33):
+for k in np.arange(2.5, t[-1], 60 / (78 if gramofono else 33.33)):
     i = int(k * SR); L = int(.012 * SR)
-    if i + L < n: clic[i:i + L] += rng.randn(L) * np.exp(-np.arange(L) / (.002 * SR)) * rms * .09
+    if i + L < n: clic[i:i + L] += rng.randn(L) * np.exp(-np.arange(L) / (.002 * SR)) * rms * (.2 if gramofono else .09)
 clic = np.stack([clic, clic], 1)
 # aguja: soplo de surco que cae al inicio
 ag = np.zeros(n); L = int(2.2 * SR)
