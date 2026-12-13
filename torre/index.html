@@ -391,7 +391,9 @@ const LEVELS = [
 {"name": "Billete de vuelta", "tip": "La vagoneta vacía cruza el rayo sin problema; tú no. Mándala por delante, cruza por el portal y vuelve con ella.", "map": ["######Z###K", "S.BUrrrru..", "....######.", ".P..#####P.", "###E#######"], "em": ["D0"], "par": 40},
 {"name": "Doble efecto", "tip": "Un solo giro del espejo cambia dos cosas a la vez: enciende un ventilador y apaga el otro. Pisa antes lo que el rayo va a cubrir.", "map": ["S#..#V###F.", ".#..#..#..E", "....#..#...", "###....###.", "Z####N.###.", "######.###.", "#####..##..", "#####..##..", "#####V....."], "em": ["R2"], "fan": ["RB", "RB"], "par": 108},
 {"name": "Travesía", "tip": "Cuatro islas y un muro de rayo. Manda la vagoneta vacía, cruza por los portales, apaga el rayo desde la isla más lejana y vuelve en ella.", "map": ["S#####Z##..", ".BUrrrrru..", ".#..######.", "..E.######Q", "#P..#######", "#######....", "......#.P#.", ".Q###......", "..########K"], "em": ["D0"], "par": 98},
-{"name": "Puentes de hielo", "tip": "Un bloque que cae al agua se convierte en suelo. Colócalos bien antes de empujarlos… y no pises el camino por donde tienen que deslizarse.", "map": ["S...~....~.##", "....~...#~.##", ".#I.~..I#~..#", "...#~#..#~#.#", "~~~~~~E~~~..#", "####~#...~..#", "####~..#.~.I#", "####~....~...", "####~....~..."], "par": 150}
+{"name": "Puentes de hielo", "tip": "Un bloque que cae al agua se convierte en suelo. Colócalos bien antes de empujarlos… y no pises el camino por donde tienen que deslizarse.", "map": ["S...~....~.##", "....~...#~.##", ".#I.~..I#~..#", "...#~#..#~#.#", "~~~~~~E~~~..#", "####~#...~..#", "####~..#.~.I#", "####~....~...", "####~....~..."], "par": 150},
+{"name": "Viento en contra", "tip": "El viento empuja las vagonetas vacías y no deja que vayan contra él. Páralo antes de volver.", "map": ["S..######K#", "##P#####..#", "VUrrrrrru..", "..#######P.", "..E######.."], "fan": ["R0"], "par": 40},
+{"name": "Parabrisas", "tip": "La vagoneta te frena el viento. Si te la llevas, el viento llega mucho más lejos.", "map": ["S....##...", ".....##...", "...#####E.", "V..#.U###.", "#....r####", ".....r####", ".#...u####", ".....#####"], "fan": ["R2"], "par": 102},
 ];
 // LOGIC CORE
 const DIRS=[[0,-1],[1,0],[0,1],[-1,0]];
@@ -503,11 +505,11 @@ function winds(L,s,all){
   L.fans.forEach((f,k)=>{
     const at=fanAt(L,s,k), on=fanOn(L,s,f,at); if(!on&&!all) return;
     const d=f.rot?s.r[at]:f.d;
-    const cells=[], jumps=[]; let c=at, block=-1;
+    const cells=[], jumps=[]; let c=at, block=-1, hit=-1;
     for(let g=0;g<64;g++){ const via=[]; const i=nxt(L,c,d,via); if(i<0||i===at||cells.includes(i)) break;
-      if(BEAM_STOP.has(s.type[i])) break;
+      if(BEAM_STOP.has(s.type[i])){hit=i;break;}
       const k=s.ice.indexOf(i); if(k>=0){block=k;break;} if(via.length) jumps.push({at:cells.length,a:via[0],b:via[1]}); cells.push(i); c=i;}
-    out.push({i:at,k,d,g:f.g,on,cells,jumps,block,rot:f.rot,wh:f.wh});
+    out.push({i:at,k,d,g:f.g,on,cells,jumps,block,hit,rot:f.rot,wh:f.wh});
   });
   return out;
 }
@@ -519,6 +521,10 @@ function settle(L,n,ev){
     for(const w of winds(L,n)){
       for(const i of w.cells) if(n.type[i]===T.FIRE){n.type[i]=T.FLOOR;ev.push({k:'gust',i});changed=true;}
       if(w.block>=0){ const at=n.ice[w.block]; if(slideIce(L,n,w.block,DIRS[w.d][0],DIRS[w.d][1],ev)){ for(let q=ev.length-1;q>=0;q--) if(ev[q].k==='slide'||ev[q].k==='melt'||ev[q].k==='sink'){ev[q].wind=true;break;} changed=true; } }
+      // an empty cart caught by the wind from behind rolls away along its rails (one with you inside is too heavy)
+      const st=w.hit; if(st>=0&&n.type[st]===T.CART&&st!==n.p&&L.rn[st]&&L.rn[st].length===1&&L.rn[st][0]===w.d){
+        const run=cartRun(L,n,st,true); if(run&&(run.end==='dock'||run.end==='fall')){ const at=run.cells[run.cells.length-1], lost=run.end!=='dock';
+          n.type[st]=T.DOCK; if(!lost) n.type[at]=T.CART; ev.push({k:'cartsend',i:st,path:[st].concat(run.cells),lost,wind:true}); changed=true; break; } }
     }
     if(!changed) break;
   }
@@ -555,8 +561,11 @@ function cartRun(L,s,st,empty){
   const W=L.W, go=(c,d)=>{ const x=c%W+DIRS[d][0], y=((c/W)|0)+DIRS[d][1]; return (x<0||y<0||x>=W||y>=L.H||(L.sep&&L.sep.has(y)))?-1:y*W+x; };
   const ns=L.rn[st]; if(!ns||ns.length!==1) return null;
   let d=ns[0], cur=go(st,d); const cells=[];
+  // a running fan blowing against the cart keeps it from rolling that way
+  let head=null; if(L.fans&&L.fans.length){ head={}; for(const w of winds(L,s)) for(const i of w.cells) (head[i]=head[i]||[]).push(w.d); }
   for(let g=0;g<200;g++){
     if(cur<0||!RAILY(s.type[cur])) return {cells,end:'fall'};
+    if(head&&head[cur]&&head[cur].includes((d+2)%4)) return {cells,end:'wind'};
     cells.push(cur); const t=s.type[cur];
     if(t===T.CART) return {cells,end:'blocked'};
     if(!empty&&zapped(L,s,cur)) return {cells,end:'shock'};
@@ -611,14 +620,14 @@ function tryMove0(L,s,d){
   if(n.type[ni]===T.BUTTON){ if(via.length){tryMove.why='portal';return null;}
     const st=L.bst[ni]; if(st===undefined){tryMove.why='button';return null;}
     let from=-1, run=null;
-    if(n.type[st]===T.CART){ run=cartRun(L,n,st,true); if(!run||run.end==='blocked'){tryMove.why='cart';return null;} from=st; }
+    if(n.type[st]===T.CART){ run=cartRun(L,n,st,true); if(!run||run.end==='blocked'||run.end==='wind'){tryMove.why=run&&run.end==='wind'?'cartwind':'cart';return null;} from=st; }
     else{ let cnt=0; for(let j=0;j<n.type.length;j++) if(n.type[j]===T.CART&&j!==n.p){ const q=cartRun(L,n,j,true); if(q&&q.end==='dock'&&q.cells[q.cells.length-1]===st){cnt++;from=j;run=q;} }
       // a call must be unambiguous: with two carts able to come, nothing moves
       if(cnt!==1){tryMove.why=cnt?'call2':'call';return null;} }
     const at=run.cells[run.cells.length-1], lost=run.end!=='dock'; n.type[from]=T.DOCK; if(!lost) n.type[at]=T.CART;
     ev.push({k:'cartsend',i:ni,path:[from].concat(run.cells),lost}); settle(L,n,ev); shock(L,n,ev); return {s:n,ev}; }
   if(n.type[ni]===T.CART){ if(via.length){tryMove.why='portal';return null;}
-    const run=cartRun(L,n,ni); if(!run||run.end==='blocked'){tryMove.why=run?'cart':'';return null;}
+    const run=cartRun(L,n,ni); if(!run||run.end==='blocked'||run.end==='wind'){tryMove.why=run?(run.end==='wind'?'cartwind':'cart'):'';return null;}
     const path=[ni].concat(run.cells), at=run.cells[run.cells.length-1]; n.type[ni]=T.DOCK;
     if(run.end==='dock'){ n.type[at]=T.CART; ev.push({k:'step',from:s.p,to:at,cart:path}); n.p=at; settle(L,n,ev); shock(L,n,ev); return {s:n,ev}; }
     ev.push({k:'step',from:s.p,to:at,cart:path}); ev.push(run.end==='shock'?{k:'shock',i:at,walk:true,cart:true}:{k:'fall',i:at,cart:true});
@@ -1214,7 +1223,7 @@ function setTip(s,warn){
   clearTimeout(tipTimer);
   if(warn) tipTimer=setTimeout(()=>{$('tip').textContent=baseTip;$('tip').classList.remove('warn');},2600);
 }
-const WHY={dock:'La vagoneta no está en esta estación.',button:'Este botón no está junto a ninguna estación.',call:'Ninguna vagoneta puede llegar ahora a la estación de este botón.',call2:'Hay dos vagonetas que podrían venir: el botón no sabe a cuál llamar.',cart:'Hay otra vagoneta en la estación de destino.',shaft:'La cabina del ascensor está en el otro piso.',trap:'Debajo de esa escotilla no hay sitio para caer.',portal:'Ese portal te dejaría en una palanca o un ventilador.',zap:'El rayo te alcanzaría. Muévete antes de usar la palanca.',beam:'Hay un rayo. Apágalo con la palanca o córtalo con un bloque de hielo.',
+const WHY={cartwind:'El viento sopla en contra: la vagoneta no puede ir por ahí mientras el ventilador funcione.',dock:'La vagoneta no está en esta estación.',button:'Este botón no está junto a ninguna estación.',call:'Ninguna vagoneta puede llegar ahora a la estación de este botón.',call2:'Hay dos vagonetas que podrían venir: el botón no sabe a cuál llamar.',cart:'Hay otra vagoneta en la estación de destino.',shaft:'La cabina del ascensor está en el otro piso.',trap:'Debajo de esa escotilla no hay sitio para caer.',portal:'Ese portal te dejaría en una palanca o un ventilador.',zap:'El rayo te alcanzaría. Muévete antes de usar la palanca.',beam:'Hay un rayo. Apágalo con la palanca o córtalo con un bloque de hielo.',
   exit:'La trampilla se abre cuando hayas pisado todas las baldosas.',lock:'Necesitas una llave. Búscala en un cofre.',
 gate:'Compuerta cerrada. Pisa el interruptor rojo.',
   fire:'Hay fuego. Empuja un bloque de hielo hasta él.',arrowIn:'Las flechas solo se cruzan en su dirección.',arrowOut:'Desde una flecha solo puedes seguir hacia donde apunta.',water:'Agua. Empuja un bloque de hielo dentro para cruzar.',ice:'El hielo no puede resbalar hacia ahí.'};
@@ -1722,6 +1731,7 @@ const MECH=[
   {k:'~',test:m=>m.includes('~'),title:'Agua',text:'No se puede pisar. Empuja un bloque de hielo dentro y se convierte en una baldosa más.',icon:()=>drawWater(0,0,0,0)},
   {k:'o',test:m=>m.includes('o'),title:'Interruptor',text:'Písalo para abrir todas las compuertas enrejadas.',icon:()=>{slab(0,0,B.top,B.hi,B.side,B.sideD);drawSwitch(0,0,false);}},
   {k:'Z',test:m=>m.includes('Z'),title:'Rayos',text:'Los emisores lanzan un rayo que no se puede cruzar. Las baldosas de debajo también hay que pisarlas: apaga el rayo con la palanca o córtalo con un bloque de hielo. La línea de puntos te enseña dónde aparecerá.',icon:()=>{slab(0,0,B.top,B.hi,B.side,B.sideD);P(0,6,16,3,GROUP[0]);P(0,7,16,1,'#ffffff');}},
+  {k:'VU',test:(m,l)=>!!(l&&l.fan&&l.fan.length&&/[Uu]/.test(m)),title:'Viento y vagonetas',text:'Si el viento sopla por detrás de una vagoneta vacía, se la lleva por la vía. Y ninguna vagoneta puede avanzar contra el viento: para que vuelva, para el ventilador.',icon:()=>drawFan(0,4,1,true,0,false,false,false)},
   {k:'M',test:m=>/[MN]/.test(m),title:'Espejo',text:'Desvía el rayo en ángulo recto. Camina contra él para girarlo: el rayo cambiará de camino al instante, así que mira bien por dónde va a pasar antes de tocarlo.',icon:()=>drawMirror(0,0,0)},
   {k:'K',test:m=>m.includes('K'),title:'Palanca',text:'Camina contra ella para cambiar qué rayos están encendidos: los azules o los naranjas. Nunca la uses si el rayo que se enciende te va a alcanzar.',icon:()=>drawLever(0,0,0)},
 ];
