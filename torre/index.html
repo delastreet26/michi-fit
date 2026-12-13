@@ -356,7 +356,17 @@ const LEVELS = [
 {"name": "Escudo rodante", "tip": "El rayo no atraviesa una vagoneta. Aparca una debajo y pasa por detrás.", "map": ["S##.##Z..", ".##Urru..", "....##...", "##.urrU.E", "######..."], "em": ["D2"], "par": 60},
 {"name": "Seis viajes", "tip": "Dos vías y seis viajes. Cada vagoneta se queda donde la dejas.", "map": ["S.#.#..##", "..#Uru...", ".##.#.#..", "....##..#", "##EurU.##", "###.#.###"], "par": 76},
 {"name": "Mina profunda", "tip": "Las vagonetas están en pisos distintos. El ascensor te lleva de una vía a la otra.", "map": ["S.###...", "...Uru#.", "...##.Y.", "--------", "########", ".urrU.E#", "####..y."], "par": 62},
-{"name": "La mina", "tip": "Jefe de La Mina: una aguja, dos vías y cuatro viajes. Piensa en qué islote dejas cada vagoneta.", "map": ["S...#u.##", "###.#r###", "##KUrJ###", "##E.#r...", "#..##u...", "....##..#", "...urrU##"], "jn": ["LUD"], "par": 72}
+{"name": "La mina", "tip": "Jefe de La Mina: una aguja, dos vías y cuatro viajes. Piensa en qué islote dejas cada vagoneta.", "map": ["S...#u.##", "###.#r###", "##KUrJ###", "##E.#r...", "#..##u...", "....##..#", "...urrU##"], "jn": ["LUD"], "par": 72},
+{"name": "Llave en la pista", "tip": "Todo es hielo. Los pilares son tus frenos: úsalos para llegar al cofre y después a la cerradura.", "map": ["S=====", "=XC===", "===L==", "===X==", "======", "E====="], "par": 30},
+{"name": "Doble bajo el rayo", "tip": "La baldosa doble está junto al rayo. Apágalo con la palanca… pero tendrás que pisarla dos veces.", "map": ["S....", ".2K..", "Z...X", ".....", "....E"], "em": ["R0"], "par": 58},
+{"name": "Hielo contra el rayo", "tip": "Un bloque de hielo para el rayo igual que un pilar. Empújalo a su sitio antes de tocar la palanca.", "map": ["S....", "KI...", "Z..X.", ".....", "....E"], "em": ["R0"], "par": 52},
+{"name": "Viento de vuelta", "tip": "Gira el ventilador hasta que sople hacia la izquierda: su viento te lleva por encima del fuego, de vuelta a la doble.", "map": ["S....", ".....", ".....", "2..FV", "....E"], "fan": ["R2*"], "par": 62},
+{"name": "Rayo en dos plantas", "tip": "La palanca está arriba y el rayo también. Decide cuándo bajar en el ascensor.", "map": ["S..#K", "..Y..", "Z#...", "-----", "#..E.", "#.y..", "#..##"], "em": ["R0"], "par": 56},
+{"name": "Hielo por la trampilla", "tip": "Empuja el hielo por la trampilla: abajo hay un fuego que apagar.", "map": ["S....", ".I.T.", "Y....", "-----", "...##", ".E.F.", "y...."], "par": 64},
+{"name": "Doble trayecto", "tip": "Dos baldosas dobles, una a cada lado de la vía. La vagoneta tendrá que cruzar tres veces.", "map": ["S..2#.E..", "###Uru...", "######2.#", "######.##"], "par": 44},
+{"name": "Ráfaga final", "tip": "Aparta el bloque y gira el ventilador para que sople hacia abajo. Su ráfaga te deja junto a la salida.", "map": ["S..V.", "I...2", ".....", ".....", "....E"], "fan": ["R2*"], "par": 58},
+{"name": "Andén helado", "tip": "Tras la vagoneta, la pista de hielo. Elige bien desde qué baldosa empiezas a resbalar.", "map": ["S...#=..#", "..#.#=...", "###Uru=..", "E...#....", "#####===."], "par": 62},
+{"name": "El taller", "tip": "Jefe de El Taller: vagoneta y pistas de hielo. Cada resbalón cuenta, y la vuelta también.", "map": ["S.###=...", "..###=.#.", "...Uru=..", "....#....", ".E..#===."], "par": 72}
 ];
 // LOGIC CORE
 const DIRS=[[0,-1],[1,0],[0,1],[-1,0]];
