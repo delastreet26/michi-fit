@@ -147,6 +147,8 @@ function construir(c, nombreVar, opciones = {}) {
           const t0 = T[i0 + ib] + w * ee + (hum ? (rnd() - .5) * .014 * hum : 0);
           const dur = Math.max(.08, +(du || 1) * 2 * ee * .94);
           ev.push({ t: t0, dur, f: hz(nota), inst: C.lead.inst, vel: C.lead.vel * (vl ? +vl : 1) * vh(), pan: C.lead.pan || 0, rev: 1, eco: 1 });
+          // segunda voz que dobla la melodía (p. ej. vibráfono una octava arriba)
+          if (C.terceras) ev.push({ t: t0 + .006, dur, f: hz(nota + 12 * (C.terceras.oct != null ? C.terceras.oct : 1)), inst: C.terceras.inst, vel: C.terceras.vel * (vl ? +vl : 1) * vh(), pan: C.terceras.pan != null ? C.terceras.pan : .25, rev: 1, eco: 1 });
         }
       });
     }
