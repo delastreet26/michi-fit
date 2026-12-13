@@ -2037,7 +2037,10 @@ const MUS=(()=>{
   }
   function schedule(){
     const e=z.bpm8?60/z.bpm8:60/z.bpm/2, N=z.lead.length, M=z.meter;
-    while(nextT<ac.currentTime+.2){
+    // if the timer was held back (phone busy, throttled tab), skip the missed steps instead of
+    // firing them all at once, which sounds like a fast glitchy flutter
+    if(nextT<ac.currentTime){ const miss=Math.ceil((ac.currentTime-nextT)/e); step+=miss; nextT+=miss*e+.02; }
+    while(nextT<ac.currentTime+.3){
       const i=step%N, t=nextT, sw=z.swing&&(i%2)?e*.18:0, b=i%M;
       const root=z.chords[Math.floor(i/z.chordLen)%z.chords.length];
       // lead
@@ -2066,16 +2069,18 @@ const MUS=(()=>{
   }
   function start(zone,lvlInZone){
     if(!AC||!save.music) return;
-    ac=AC; if(!bus){ bus=ac.createGain(); bus.gain.value=.55; bus.connect(ac.destination); }
+    ac=AC;
     const name=zone<0?'mapa':ZONE_SONGS[Math.min(zone,ZONE_SONGS.length-1)][(lvlInZone||0)<5?0:1];
     if(on&&zName===name) return;
     stop(); z=SONGS[name]; zName=name; step=0; nextT=ac.currentTime+.08; on=true;
-    bus.gain.cancelScheduledValues(ac.currentTime); bus.gain.setValueAtTime(.55,ac.currentTime);
+    // each song gets its own output so notes the previous song had already queued fade out with it
+    bus=ac.createGain(); bus.gain.value=.55; bus.connect(ac.destination);
     schedule(); timer=setInterval(schedule,40);
   }
   function stop(fade){
     if(!on) return; on=false; clearInterval(timer);
-    if(bus&&ac){ const t=ac.currentTime; bus.gain.cancelScheduledValues(t); bus.gain.setValueAtTime(bus.gain.value,t); bus.gain.linearRampToValueAtTime(0,t+(fade?.6:.05)); }
+    if(bus&&ac){ const t=ac.currentTime, old=bus; old.gain.cancelScheduledValues(t); old.gain.setValueAtTime(old.gain.value,t); old.gain.linearRampToValueAtTime(0,t+(fade?.6:.05));
+      setTimeout(()=>old.disconnect(),(fade?.6:.05)*1000+600); }
   }
   return {start,stop,get on(){return on;},get song(){return zName;},SONGS};
 })();
