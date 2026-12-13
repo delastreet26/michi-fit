@@ -353,7 +353,7 @@ const LEVELS = [
 {"name": "La aguja", "tip": "La palanca mueve la aguja: su luz te dice hacia dónde irá la vagoneta.", "map": ["S..###u.#", ".....#r##", "..K.UrJ##", "..####r..", "######u.E"], "jn": ["LUD"], "par": 52},
 {"name": "Cambio de vía", "tip": "El botón está en un islote y la compuerta en otro. Decide bien cuándo mover la aguja.", "map": ["S####u.##", "..#.#r###", "..KUrJ###", "....#rE.#", "...o#u.G#"], "jn": ["LUD"], "par": 56},
 {"name": "Vía muerta", "tip": "La misma palanca apaga el rayo y mueve la aguja… hacia una vía que se acaba en el vacío.", "map": ["S..###u.#", ".....#r##", "..K.UrJ##", "..E..#r##", "Z#...####"], "em": ["R0"], "jn": ["LUD"], "par": 56},
-{"name": "Escudo rodante", "tip": "El rayo no atraviesa una vagoneta. Aparca una debajo y pasa por detrás.", "map": ["S##.##Z..", ".##Urru..", "....##...", "##.urrU.E", "######..."], "em": ["D2"], "par": 60},
+{"name": "Escudo rodante", "tip": "Si vas montado y la vagoneta cruza un rayo, te electrocutas. Pulsa el botón rojo: la vagoneta de arriba se va sola y tapa el rayo.", "map": ["S..###Z##", "...BUru##", "..#E#####", "....###.#", "..Urrrru#"], "em": ["D2"], "par": 44},
 {"name": "Seis viajes", "tip": "Dos vías y seis viajes. Cada vagoneta se queda donde la dejas.", "map": ["S.#.#..##", "..#Uru...", ".##.#.#..", "....##..#", "##EurU.##", "###.#.###"], "par": 76},
 {"name": "Mina profunda", "tip": "Las vagonetas están en pisos distintos. El ascensor te lleva de una vía a la otra.", "map": ["S.###...", "...Uru#.", "...##.Y.", "--------", "########", ".urrU.E#", "####..y."], "par": 62},
 {"name": "La mina", "tip": "Jefe de La Mina: una aguja, dos vías y cuatro viajes. Piensa en qué islote dejas cada vagoneta.", "map": ["S...#u.##", "###.#r###", "##KUrJ###", "##E.#r...", "#..##u...", "....##..#", "...urrU##"], "jn": ["LUD"], "par": 72},
@@ -370,7 +370,7 @@ const LEVELS = [
 ];
 // LOGIC CORE
 const DIRS=[[0,-1],[1,0],[0,1],[-1,0]];
-const T={VOID:0,FLOOR:1,FIRE:2,LOCK:3,CHEST:4,SWITCH:5,GATE:6,EXIT:7,PILLAR:8,WATER:9,LEVER:10,ELEC:11,SECRET:12,ARROW:13,EMIT:14,ICEFLOOR:15,FAN:16,PORTAL:17,TRAP:18,LIFT:19,SHAFT:20,RAIL:21,JUNC:22,CART:23,DOCK:24};
+const T={VOID:0,FLOOR:1,FIRE:2,LOCK:3,CHEST:4,SWITCH:5,GATE:6,EXIT:7,PILLAR:8,WATER:9,LEVER:10,ELEC:11,SECRET:12,ARROW:13,EMIT:14,ICEFLOOR:15,FAN:16,PORTAL:17,TRAP:18,LIFT:19,SHAFT:20,RAIL:21,JUNC:22,CART:23,DOCK:24,BUTTON:25};
 const RAILY=t=>t===T.RAIL||t===T.JUNC||t===T.CART||t===T.DOCK;
 // next cell in direction d; stepping into a portal comes out of its twin and keeps going (via collects [in,out] pairs)
 function nxt(L,c,d,via){ const W=L.W; let x=c%W+DIRS[d][0], y=((c/W)|0)+DIRS[d][1]; if(x<0||y<0||x>=W||y>=L.H||(L.sep&&L.sep.has(y))) return -1; let i=y*W+x;
@@ -411,6 +411,8 @@ function parseLevel(def){
       case 'J': type[i]=T.JUNC; jn.push(i); break;
       case 'U': type[i]=T.CART; r[i]=1; break;
       case 'u': type[i]=T.DOCK; r[i]=1; break;
+      // cart button: walk into it to send the empty cart away from its station, or call one to it
+      case 'B': type[i]=T.BUTTON; break;
       case 'P': case 'Q': type[i]=T.PORTAL; r[i]=0; (ch==='P'?pp:pq).push(i); break;
       case '$': type[i]=T.SECRET; r[i]=1; gemsTotal++; break;
       case '^': case '>': case 'v': case '<': type[i]=T.ARROW; r[i]=1; adir[i]=ARROWS[ch]; break;
@@ -435,7 +437,8 @@ function parseLevel(def){
     for(let y=0;y<hf;y++)for(let x=0;x<W;x++){ const i=(tops[f]+y)*W+x; if(type[i]===T.TRAP) below[i]=(tops[f+1]+y)*W+x;
       // a lift shaft links a tile with the same tile of the floor below
       const j=(tops[f+1]+y)*W+x; if((type[i]===T.LIFT||type[i]===T.SHAFT)&&j<W*H&&(type[j]===T.LIFT||type[j]===T.SHAFT)&&lift[i]===undefined&&lift[j]===undefined){ lift[i]=j; lift[j]=i; } } }
-  const Lv={W,H,start,exit,grp,adir,ems,fans,gemsTotal,def,twin,ppair,sep:sep.size?sep:null,below,lift,jspec,rn,init:{p:start,type,r,ice,keys:0,sw:false,ph:0,gems:0,win:false}};
+  const bst={}; for(let i=0;i<W*H;i++) if(type[i]===T.BUTTON) for(let d=0;d<4;d++){ const j=at(i,d); if(j>=0&&(type[j]===T.CART||type[j]===T.DOCK)){bst[i]=j;break;} }
+  const Lv={W,H,start,exit,grp,adir,ems,fans,gemsTotal,def,twin,ppair,sep:sep.size?sep:null,below,lift,jspec,rn,bst,init:{p:start,type,r,ice,keys:0,sw:false,ph:0,gems:0,win:false}};
   // wheeled fans move, so every state carries where each fan stands (fp) and the tile under each wheeled fan (fu: [type,r]).
   // A wheeled fan starts on an unstepped floor tile, like an ice block.
   if(fans.some(f=>f.wh)){ Lv.init.fp=fans.map(f=>f.i); Lv.init.fu=fans.map(f=>f.wh?[T.FLOOR,1]:null); }
@@ -447,7 +450,7 @@ const fanAt=(L,s,k)=>s.fp?s.fp[k]:L.fans[k].i;
 // a tile covered by a resting ice block doesn't need to be stepped
 function remaining(s){let n=0;for(let i=0;i<s.r.length;i++) if(s.r[i]>0&&REQ.has(s.type[i])&&s.ice.indexOf(i)<0) n++; return n;}
 // beams: each emitter shoots a ray until a pillar, lever, emitter, gate, lock, chest, ice block or the edge
-const BEAM_STOP=new Set([T.PILLAR,T.LEVER,T.EMIT,T.GATE,T.LOCK,T.CHEST,T.FAN,T.LIFT,T.SHAFT,T.CART]);
+const BEAM_STOP=new Set([T.PILLAR,T.LEVER,T.EMIT,T.GATE,T.LOCK,T.CHEST,T.FAN,T.LIFT,T.SHAFT,T.CART,T.BUTTON]);
 function beams(L,s,all){
   const out=[];
   for(const e of L.ems){
@@ -518,16 +521,16 @@ function carry(L,n,ev){
 function zapped(L,s,i){if(!L.ems.length) return false; for(const b of beams(L,s)) if(b.cells.indexOf(i)>=0) return true; return false;}
 // where the cart that waits at station st goes: along the rails, the lever setting each junction.
 // end: 'dock' (an empty station), 'blocked' (another cart there), 'fall' (the track ends), 'shock' (a beam over the track)
-function cartRun(L,s,st){
+function cartRun(L,s,st,empty){
   const W=L.W, go=(c,d)=>{ const x=c%W+DIRS[d][0], y=((c/W)|0)+DIRS[d][1]; return (x<0||y<0||x>=W||y>=L.H||(L.sep&&L.sep.has(y)))?-1:y*W+x; };
   const ns=L.rn[st]; if(!ns||ns.length!==1) return null;
   let d=ns[0], cur=go(st,d); const cells=[];
   for(let g=0;g<200;g++){
     if(cur<0||!RAILY(s.type[cur])) return {cells,end:'fall'};
     cells.push(cur); const t=s.type[cur];
-    if(t===T.DOCK) return {cells,end:'dock'};
     if(t===T.CART) return {cells,end:'blocked'};
-    if(zapped(L,s,cur)) return {cells,end:'shock'};
+    if(!empty&&zapped(L,s,cur)) return {cells,end:'shock'};
+    if(t===T.DOCK) return {cells,end:'dock'};
     const back=(d+2)%4; let nd;
     if(t===T.JUNC){ const [stem,b0,b1]=L.jspec[cur]; nd= back===stem ? (s.ph?b1:b0) : stem; }
     else{ const o=L.rn[cur].filter(q=>q!==back); nd=o.length?o[0]:-1; }
@@ -570,6 +573,15 @@ function tryMove0(L,s,d){
   if(n.type[ni]===T.SHAFT){tryMove.why='shaft';return null;}
   // mine cart: walk into it and it takes you along the rails to the next station (it stays there with you)
   if(n.type[ni]===T.DOCK){tryMove.why='dock';return null;}
+  // cart button: its cart rides away empty (rays don't hurt it), or an empty station calls the cart that can reach it
+  if(n.type[ni]===T.BUTTON){ if(via.length){tryMove.why='portal';return null;}
+    const st=L.bst[ni]; if(st===undefined){tryMove.why='button';return null;}
+    let from=-1, run=null;
+    if(n.type[st]===T.CART){ run=cartRun(L,n,st,true); if(!run||run.end==='blocked'){tryMove.why='cart';return null;} from=st; }
+    else{ for(let j=0;j<n.type.length&&from<0;j++) if(n.type[j]===T.CART&&j!==n.p){ const q=cartRun(L,n,j,true); if(q&&q.end==='dock'&&q.cells[q.cells.length-1]===st){from=j;run=q;} }
+      if(from<0){tryMove.why='call';return null;} }
+    const at=run.cells[run.cells.length-1], lost=run.end!=='dock'; n.type[from]=T.DOCK; if(!lost) n.type[at]=T.CART;
+    ev.push({k:'cartsend',i:ni,path:[from].concat(run.cells),lost}); settle(L,n,ev); shock(L,n,ev); return {s:n,ev}; }
   if(n.type[ni]===T.CART){ if(via.length){tryMove.why='portal';return null;}
     const run=cartRun(L,n,ni); if(!run||run.end==='blocked'){tryMove.why=run?'cart':'';return null;}
     const path=[ni].concat(run.cells), at=run.cells[run.cells.length-1]; n.type[ni]=T.DOCK;
@@ -869,6 +881,10 @@ function drawRail(x,y,t,i,ty,cart){
   for(const d of arms) railArm(x,y,d,'#c3ccd9','#5a3e26');
   if(!arms.length) railArm(x,y,1,'#c3ccd9','#5a3e26');
 }
+function drawCartButton(x,y){
+  P(x+5,y+8,6,6,'#4a4563'); P(x+5,y+8,6,1,'#6c6687'); P(x+4,y+13,8,2,'#2b2540');
+  P(x+4,y+4,8,4,'#e8443a'); P(x+5,y+3,6,1,'#ff7a6e'); P(x+5,y+4,2,1,'#ffffff'); P(x+4,y+7,8,1,'#a32a24');
+}
 function drawCart(x,y){
   P(x+2,y+3,12,2,'#c3ccd9'); P(x+3,y+5,10,6,'#7a4a2a'); P(x+3,y+5,10,1,'#3e2414'); P(x+4,y+7,8,1,'#9b6238');
   P(x+2,y+5,1,5,'#8f9aab'); P(x+13,y+5,1,5,'#8f9aab'); P(x+4,y+11,3,2,'#2c323c'); P(x+9,y+11,3,2,'#2c323c');
@@ -1109,7 +1125,7 @@ setInterval(()=>{ if(!$('mapScreen').hidden) updateFoot(); const el=document.get
 const cv=$('cv'), ctx=cv.getContext('2d');
 let L=null, S=null, hist=[], cur=0, moves=0, undos=0, attempts=0, attemptsLevel=-1;
 let started=false, elapsed=0, lastT=0, playing=false, over=false;
-let anim=null, iceAnim={}, fanAnim={}, crumbles=[], parts=[], flashes=[], queue=[], falling=null, shake=0, facing=2, revealed=new Set(), tipTimer=0;
+let anim=null, ghosts=[], iceAnim={}, fanAnim={}, crumbles=[], parts=[], flashes=[], queue=[], falling=null, shake=0, facing=2, revealed=new Set(), tipTimer=0;
 
 function startLevel(i){
   closeModal();
@@ -1120,7 +1136,7 @@ function startLevel(i){
   if(L.init.type.includes(T.ICEFLOOR)) B=Object.assign({},B,WARM_TILES,{base:B}); MUS.start(BIOMES.indexOf(B.base||B),i<0?0:cur%10);
   document.documentElement.style.setProperty('--stage',B.stage);
   S=cloneState(L.init); hist=[]; moves=0; undos=0;
-  started=false; elapsed=0; over=false; anim=null; iceAnim={}; fanAnim={}; crumbles=[]; parts=[]; flashes=[]; queue=[]; falling=null; facing=2;
+  started=false; elapsed=0; over=false; anim=null; ghosts=[]; iceAnim={}; fanAnim={}; crumbles=[]; parts=[]; flashes=[]; queue=[]; falling=null; facing=2;
   revealed=new Set(); reveal();
   $('badge').textContent=i<0?'✏️':floorLabel(i);
   $('biomeLbl').textContent=i<0?'TALLER · PRUEBA':'PLANTA '+floorLabel(i)+' · '+B.name;
@@ -1151,7 +1167,7 @@ function setTip(s,warn){
   clearTimeout(tipTimer);
   if(warn) tipTimer=setTimeout(()=>{$('tip').textContent=baseTip;$('tip').classList.remove('warn');},2600);
 }
-const WHY={dock:'La vagoneta no está en esta estación.',cart:'Hay otra vagoneta en la estación de destino.',shaft:'La cabina del ascensor está en el otro piso.',trap:'Debajo de esa escotilla no hay sitio para caer.',portal:'Ese portal te dejaría en una palanca o un ventilador.',zap:'El rayo te alcanzaría. Muévete antes de usar la palanca.',beam:'Hay un rayo. Apágalo con la palanca o córtalo con un bloque de hielo.',
+const WHY={dock:'La vagoneta no está en esta estación.',button:'Este botón no está junto a ninguna estación.',call:'Ninguna vagoneta puede llegar ahora a la estación de este botón.',cart:'Hay otra vagoneta en la estación de destino.',shaft:'La cabina del ascensor está en el otro piso.',trap:'Debajo de esa escotilla no hay sitio para caer.',portal:'Ese portal te dejaría en una palanca o un ventilador.',zap:'El rayo te alcanzaría. Muévete antes de usar la palanca.',beam:'Hay un rayo. Apágalo con la palanca o córtalo con un bloque de hielo.',
   exit:'La trampilla se abre cuando hayas pisado todas las baldosas.',lock:'Necesitas una llave. Búscala en un cofre.',
 gate:'Compuerta cerrada. Pisa el interruptor rojo.',
   fire:'Hay fuego. Empuja un bloque de hielo hasta él.',arrowIn:'Las flechas solo se cruzan en su dirección.',arrowOut:'Desde una flecha solo puedes seguir hacia donde apunta.',water:'Agua. Empuja un bloque de hielo dentro para cruzar.',ice:'El hielo no puede resbalar hacia ahí.'};
@@ -1170,7 +1186,7 @@ function act(d){
 }
 function undo(){
   if(!hist.length||over||falling) return;
-  S=hist.pop(); moves=Math.max(0,moves-1); undos++; anim=null; iceAnim={}; fanAnim={}; crumbles=[]; queue=[];
+  S=hist.pop(); moves=Math.max(0,moves-1); undos++; anim=null; ghosts=[]; iceAnim={}; fanAnim={}; crumbles=[]; queue=[];
   sfx('undo'); hud();
 }
 function restart(){ startLevel(cur); sfx('undo'); }
@@ -1269,6 +1285,7 @@ function playEvents(prev,ev){
     if(e.k==='gate') flashes.push({i:e.i,t0:t});
     if(e.k==='switch'){sfx('switch');shake=5;}
     if(e.k==='lever'){sfx('lever');shake=3;burst(e.i,[GROUP[S.ph],'#ffffff'],10);}
+    if(e.k==='cartsend'){sfx('lever');setTimeout(()=>sfx('cart'),60);ghosts.push({path:e.path,t0:t,dur:150+(e.path.length-1)*95,lost:e.lost});}
     if(e.k==='win'){const w=anim?Math.max(120,anim.t0+anim.dur-t):120; falling={t0:t+w};sfx('fall');}
     if(e.k==='fall'){const w=anim?anim.t0+anim.dur-t:0; falling={t0:t+w,dead:true,why:e.cart?'cart':(e.via||(ev.find(x=>x.k==='step')||{}).via)?'portal':'fall'};setTimeout(()=>sfx('fall'),w);}
     if(e.k==='burn'){const w=anim?Math.max(0,anim.t0+anim.dur-t):0; falling={t0:t+w,dead:true,burn:true,why:e.slide?'slideburn':'burn'};
@@ -1361,7 +1378,7 @@ function timeOut(){
 function shareText(stars){
   const g=[];
   for(let y=0;y<L.H;y++){let row='';for(let x=0;x<L.W;x++){const i=y*L.W+x,ty=L.init.type[i];
-    row+= i===L.exit?'🚪': ty===T.SECRET?(S.r[i]===0?'💎':'⬛'): ty===T.VOID?'⬛': ty===T.PILLAR?'⬜': ty===T.LEVER?'🕹': ty===T.WATER?'🟦': ty===T.FIRE?'🔥': ty===T.EMIT?'⚡': ty===T.FAN?'🌀': ty===T.TRAP?'🕳️':ty===T.LIFT||ty===T.SHAFT?'🛗':ty===T.CART||ty===T.DOCK?'🛒':ty===T.RAIL||ty===T.JUNC?'🛤️':ty===T.PORTAL?'🌌': ty===T.ICEFLOOR?'🧊': ty===T.ARROW?['⬆️','➡️','⬇️','⬅️'][L.adir[i]]:'🟧';}
+    row+= i===L.exit?'🚪': ty===T.SECRET?(S.r[i]===0?'💎':'⬛'): ty===T.VOID?'⬛': ty===T.PILLAR?'⬜': ty===T.LEVER?'🕹':ty===T.BUTTON?'🔴': ty===T.WATER?'🟦': ty===T.FIRE?'🔥': ty===T.EMIT?'⚡': ty===T.FAN?'🌀': ty===T.TRAP?'🕳️':ty===T.LIFT||ty===T.SHAFT?'🛗':ty===T.CART||ty===T.DOCK?'🛒':ty===T.RAIL||ty===T.JUNC?'🛤️':ty===T.PORTAL?'🌌': ty===T.ICEFLOOR?'🧊': ty===T.ARROW?['⬆️','➡️','⬇️','⬅️'][L.adir[i]]:'🟧';}
     g.push(row);}
   const st=streakNow();
   return `Torre de Baldosas · Planta ${floorLabel(cur)}\n${'⭐'.repeat(stars)}${'☆'.repeat(3-stars)}  👣 ${moves}${L.gemsTotal?'  💎 '+S.gems+'/'+L.gemsTotal:''}\n${g.join('\n')}\n🔥 Racha: ${st} ${st===1?'día':'días'}`;
@@ -1400,7 +1417,7 @@ const ED_TOOLS=[
   {c:'W',n:'Con ruedas',e:'🛞',dir:1,grp:[['0','A'],['1','B'],['2','Siempre'],['B','Con rayo']]},
   {c:'A',n:'Flecha',e:'',dir:1},{c:'P',n:'Portal 1',e:'🟣'},{c:'Q',n:'Portal 2',e:'🟠'},{c:'T',n:'Escotilla',e:'🕳️'},
   {c:'Y',n:'Ascensor',e:'🛗'},{c:'y',n:'Hueco',e:'⬛'},
-  {c:'U',n:'Vagoneta',e:'🛒'},{c:'u',n:'Estación',e:'🚏'},{c:'r',n:'Vía',e:'🛤️'},
+  {c:'U',n:'Vagoneta',e:'🛒'},{c:'B',n:'Botón',e:'🔴'},{c:'u',n:'Estación',e:'🚏'},{c:'r',n:'Vía',e:'🛤️'},
   {c:'J',n:'Aguja',e:'🔀',dir:1,grp:[['T','Izq/dcha'],['R','Recta/dcha'],['L','Recta/izq']],grpLabel:'Ramas (A/B):'},
 ];
 const ED_BG={'.':'#d9c3a0','2':'#ffb84d','#':'#0b0817','$':'#2a2148','=':'#bfe9ff','~':'#4f8fe0','X':'#6c6687','T':'#8a8f99','Y':'#a9b3c2','y':'#2a2436','U':'#8a7d70','u':'#8a7d70','r':'#3a2a1c','J':'#3a2a1c','-':'#231b40'};
@@ -1460,7 +1477,8 @@ function edCheck(){
       if(bad) return 'Cada ascensor 🛗 necesita su hueco ⬛ en la misma casilla del piso de al lado.';
       if(car) return 'En cada ascensor la cabina 🛗 está en un piso y el hueco ⬛ en el otro.';
     }catch(e){} }
-  if(/[UuJr]/.test(all)){ try{ const L=parseLevel(def), ty=L.init.type;
+  if(/[UuJrB]/.test(all)){ try{ const L=parseLevel(def), ty=L.init.type;
+      for(let i=0;i<ty.length;i++) if(ty[i]===T.BUTTON&&L.bst[i]===undefined) return 'Cada 🔴 botón tiene que estar pegado a una estación (🛒 o 🚏).';
       for(let i=0;i<ty.length;i++){ if(ty[i]===T.RAIL&&L.rn[i].length>2) return 'Dos vías se tocan de lado: para un cruce usa una 🔀 aguja.';
         if((ty[i]===T.CART||ty[i]===T.DOCK)&&L.rn[i].length!==1) return 'Cada estación (🛒 o 🚏) necesita exactamente una vía pegada.'; }
       if(!n('U')) return 'Pon al menos una 🛒 vagoneta en una estación.';
@@ -1645,6 +1663,7 @@ const MECH=[
   {k:'P',test:m=>/[PQ]/.test(m),title:'Portales',text:'Al pisar un portal sales por su gemelo del mismo color y sigues un paso más en la misma dirección. No se rompen y puedes usarlos cuantas veces quieras. Los bloques de hielo, los rayos y el viento también los atraviesan.',icon:()=>drawPortal(0,0,0,0)},
   {k:'T',test:m=>/T/.test(m),title:'Escotillas',text:'Esta planta tiene dos pisos. Al pisar una escotilla caes a la misma casilla del piso de abajo, y ya no puedes volver a subir. Si debajo no hay suelo, caes al vacío. Los bloques de hielo también caen. Hay que pisar todas las baldosas de los dos pisos.',icon:()=>drawTrap(0,0,false)},
   {k:'U',test:m=>/U/.test(m),title:'Vagonetas',text:'Camina contra la vagoneta para subir: te lleva por la vía hasta la siguiente estación y se queda allí contigo. Las agujas cambian de camino con la palanca. Al lado de la vagoneta verás por dónde irá: si la vía se acaba, sales disparado al vacío.',icon:()=>{slab(0,0,'#8a7d70','#b3a698','#5a4f45','#352e28');drawCart(0,0);}},
+  {k:'B',test:m=>/B/.test(m),title:'Botón de vagoneta',text:'Camina contra el botón rojo y la vagoneta de su estación se va sola por la vía. Si la estación está vacía, la llama. Una vagoneta vacía no sufre con los rayos y además los tapa. Pero ojo: si tú vas montado y la vagoneta cruza un rayo, te electrocutas.',icon:()=>drawCartButton(0,0)},
   {k:'Y',test:m=>/[Yy]/.test(m),title:'Ascensores',text:'El ascensor une dos pisos. Si la cabina está en tu piso, entra y te lleva al otro; la cabina se queda allí contigo. Si está en el otro piso, el hueco está cerrado. Puedes usarlo todas las veces que quieras y no hace falta pisarlo.',icon:()=>drawLift(0,0,0,true,false)},
   {k:'V*',test:(m,l)=>!!(l&&l.fan&&l.fan.some(c=>c[2]==='*')),title:'Ventiladores giratorios',text:'Los ventiladores con la esquina amarilla se pueden girar: camina contra ellos y giran un cuarto de vuelta en el sentido de las agujas del reloj. Tú no te mueves.',icon:()=>drawFan(0,2,1,true,0,true)},
   {k:'V',test:m=>m.includes('V'),title:'Ventiladores',text:'Soplan en línea recta. Si pisas la corriente, te lleva volando hasta el final (¡cuidado con los agujeros!). También empujan bloques de hielo y apagan el fuego para siempre. Algunos solo funcionan con la palanca o si les llega un rayo.',icon:()=>drawFan(0,2,1,true,0)},
@@ -1706,6 +1725,7 @@ function draw(t){
       if(ty===T.PILLAR){drawPillar(X,Y);continue;}
       if(ty===T.WATER){drawWater(X,Y,t,i);continue;}
       if(ty===T.LEVER){drawLever(X,Y,S.ph);continue;}
+      if(ty===T.BUTTON){drawCartButton(X,Y);continue;}
       if(ty===T.FAN){ // a wheeled fan stands on a tile: draw it first
         const k=S.fp?S.fp.indexOf(i):-1, u=k>=0?S.fu[k]:null;
         if(u){ if(u[0]===T.ICEFLOOR) drawIceFloor(X,Y,t,i); else if(u[1]>0) slab(X,Y,B.top,B.hi,B.side,B.sideD); }
@@ -1716,6 +1736,7 @@ function draw(t){
       if(RAILY(ty)){ let cart=ty===T.CART;
         // during a ride the cart travels with you: neither station shows it
         if(anim&&anim.cart&&(i===anim.path[1]||i===anim.to)) cart=anim.path[1]===i&&t-anim.t0<anim.walk;
+        for(const g of ghosts) if(t-g.t0<g.dur&&i===g.path[g.path.length-1]) cart=false;
         drawRail(X,Y,t,i,ty,cart);continue;}
       if(ty===T.LIFT||ty===T.SHAFT){ let car=ty===T.LIFT;
         // while you walk in, the car still waits on the floor you leave
@@ -1855,6 +1876,14 @@ function draw(t){
     if(u>=1.2&&!over){ if(falling.dead) loseFall(falling.why); else winLevel(); }
   }else if(!inCar){ drawPlayer(Math.round(px),Math.round(py)-4-hop+bob,facing,t,blink); }
   if(rideCart) drawCart(Math.round(rideCart[0]),Math.round(rideCart[1])+2);
+  // empty carts sent by a button
+  ghosts=ghosts.filter(g=>t-g.t0<g.dur+(g.lost?700:0));
+  for(const g of ghosts){ const pts=g.path.map(cxy), n=pts.length-1, f=Math.min(1,Math.max(0,(t-g.t0)/g.dur)), pos=f*n, k=Math.min(n-1,Math.floor(pos)), r=pos-k;
+    let qx=pts[k][0]+(pts[k+1][0]-pts[k][0])*r, qy=pts[k][1]+(pts[k+1][1]-pts[k][1])*r;
+    if(f>=1&&!g.lost) continue;
+    if(f>=1){ const u=(t-g.t0-g.dur)/700, [ax,ay]=pts[n-1], dx=pts[n][0]-ax, dy=pts[n][1]-ay; qx=pts[n][0]+dx*u*.6; qy=pts[n][1]+dy*u*.6;
+      o.save(); o.translate(Math.round(qx*CELL)+8,Math.round(qy*CELL)+8); o.rotate(u*4); o.scale(1-u,1-u); drawCart(-8,-6); o.restore(); continue; }
+    drawCart(Math.round(qx*CELL),Math.round(qy*CELL)+2); }
   // particles
   parts=parts.filter(p=>p.life>0);
   for(const p of parts){p.x+=p.vx;p.y+=p.vy;p.vy+=.06;p.life-=.03;o.globalAlpha=Math.max(0,p.life);P(Math.round(p.x),Math.round(p.y),1,1,p.c);}
