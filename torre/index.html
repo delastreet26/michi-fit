@@ -905,7 +905,7 @@ const SKIN={
     {name:'Panda',lock:{text:'Consigue 10 gemas',ok:()=>gemsTotal()>=10},c:{oc:'#f4f1ea',h:'#ffffff',d:'#9a958c',cheek:'#ffb3c0'},extra:(x,y,face)=>{ const ex=[0,1,0,-1][face], ey=face===2?1:0; P(x+4+ex,y+6+ey,4,4,'#2b2233'); P(x+8+ex,y+6+ey,4,4,'#2b2233'); }},
     {name:'Sandía',lock:{text:'Racha de 3 días',ok:()=>streakNow()>=3||(save.best||0)>=3},c:{oc:'#ff5a6a',h:'#ff9aa4',d:'#3fa34d',cheek:'#ffd0d6'},extra:(x,y)=>{ P(x+6,y+10,1,1,'#2b2233'); P(x+9,y+11,1,1,'#2b2233'); P(x+7,y+5,1,1,'#2b2233'); }},
     {name:'Pingüino',lock:{text:'Supera la planta -20',ok:()=>!!doneOf(19)},c:{oc:'#2b3550',h:'#4a5a80',d:'#141a2a',cheek:'#ff8f9c'},extra:(x,y,face)=>{ const ex=[0,1,0,-1][face]; P(x+5,y+6,6,6,'#f4f1ea'); P(x+7+ex,y+10,2,1,'#ff8a1f'); }},
-    {name:'Abeja',lock:{text:'Consigue 30 gemas',ok:()=>gemsTotal()>=30},c:{oc:'#ffd23f',h:'#fff09a',d:'#c99a14',cheek:'#ff9a5c'},extra:(x,y)=>{ P(x+3,y+10,10,1,'#2b2233'); P(x+4,y+12,8,1,'#2b2233'); P(x+3,y+5,2,1,'#2b2233'); P(x+11,y+5,2,1,'#2b2233'); }},
+    {name:'Abeja',lock:{text:'Consigue 20 gemas',ok:()=>gemsTotal()>=20},c:{oc:'#ffd23f',h:'#fff09a',d:'#c99a14',cheek:'#ff9a5c'},extra:(x,y)=>{ P(x+3,y+10,10,1,'#2b2233'); P(x+4,y+12,8,1,'#2b2233'); P(x+3,y+5,2,1,'#2b2233'); P(x+11,y+5,2,1,'#2b2233'); }},
     {name:'Fantasma',lock:{text:'Supera la planta -40',ok:()=>!!doneOf(39)},c:{oc:'#c9b8ff',h:'#efe8ff',d:'#8a74d6',cheek:'#ff9ad0'}},
     {name:'Escarcha',lock:{text:'Supera la planta -90',ok:()=>!!doneOf(89)},c:{oc:'#9fd7ff',h:'#e6f6ff',d:'#4f8fc0',cheek:'#ffb3d0'},extra:(x,y)=>{ P(x+10,y+5,1,1,'#ffffff'); P(x+6,y+11,1,1,'#ffffff'); }},
     {name:'Robot',lock:{text:'Supera la planta -100',ok:()=>!!doneOf(99)},c:{oc:'#9aa6b8',h:'#d7dee8',d:'#5c6678',cheek:'#4be3ff'},extra:(x,y)=>{ P(x+6,y+11,4,1,'#5c6678'); P(x+3,y+8,1,1,'#ff4d6a'); P(x+12,y+8,1,1,'#ff4d6a'); }},
@@ -1177,6 +1177,7 @@ try{const raw=localStorage.getItem(STORE); if(raw) save=Object.assign(save,JSON.
 // old saves used the floor number as key: move them to the level name
 {const d=save.done,nd={};for(const k in d){ if(/^\d+$/.test(k)){const l=LEVELS[+k]; if(l&&!nd[l.name]) nd[l.name]=d[k];} else nd[k]=d[k]; } save.done=nd;}
 function persist(){try{localStorage.setItem(STORE,JSON.stringify(save));}catch(e){}}
+if(save.lastWinDay!=null&&today()-save.lastWinDay<=1) save.best=Math.max(save.best|0,save.streak|0);
 persist();
 const FREE_START=3;
 const NO_DAY_LIMIT=true; // modo pruebas: sin límite diario
@@ -1540,6 +1541,7 @@ function winLevel(){
   save.done[lvKey(cur)]={stars:Math.max(prev?prev.stars:0,stars),best:prev&&prev.best!=null?Math.min(prev.best,moves):moves,gems:Math.max(prev?prev.gems||0:0,S.gems)};
   const d=today();
   if(save.lastWinDay!==d){save.streak=(save.lastWinDay===d-1?save.streak:0)+1;save.lastWinDay=d;}
+  save.best=Math.max(save.best|0,save.streak|0);
   persist();
   sfx('win');
   const next=cur+1, hasNext=next<LEVELS.length, nextOpen=hasNext&&isOpen(next);
