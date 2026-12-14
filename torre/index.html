@@ -286,6 +286,7 @@ textarea.share{width:100%;box-sizing:border-box;height:150px;font:13px/1.35 ui-m
       <button type="button" class="primary" id="edPlay">▶ Probar</button>
       <button type="button" id="edSolve">🔬 Analizar</button>
       <button type="button" id="edWatch">👀 Ver solución</button>
+      <button type="button" class="gold" id="edNew">✨ Crear nivel desde 0</button>
       <button type="button" id="edFill">🧱 Rellenar / vaciar</button>
       <button type="button" class="gold" id="edBankSave">💾 Guardar en el banco</button>
       <button type="button" id="edBank">🏦 Banco de niveles</button>
@@ -1915,6 +1916,15 @@ $('edFill').onclick=()=>modal(`<h2>🧱 Rellenar o vaciar</h2><p class="sub">Afe
     <div class="btnrow"><button type="button" data-a="holes">Vacío → suelo</button><button type="button" data-a="close">Cancelar</button></div>`,
   {floor:()=>edFillAll(c=>'.'),void:()=>edFillAll(c=>'#'),holes:()=>edFillAll(c=>c==='#'?'.':null),close:()=>{}});
 function edFillAll(f){ edSnap(); for(const row of ED.cells) for(const k of row){ if(k.c==='-') continue; const n=f(k.c); if(n!=null){ k.c=n; k.d=1; k.g='2'; k.rot=false; } } edSave(); edDraw(); edMsg('Hecho. Si te arrepientes, pulsa ↶.'); }
+function edNewLevel(w,h){ edSnap(); ED.w=w; ED.h=h; ED.cells=edBlank(w,h);
+  for(const row of ED.cells) for(const k of row) k.c='.';
+  ED.cells[0][0]=edCell('S'); ED.cells[h-1][w-1]=edCell('E');
+  ED.name=''; ED.tip=''; ED.bankId=null; ED.biome=0; ED.solve=null; $('edName').value=''; $('edTip').value=''; $('edBiome').value='0';
+  edSave(); edDraw(); edMsg('Nivel nuevo: suelo con inicio y meta. Elige piezas y toca las casillas. Si te arrepientes, pulsa ↶.'); }
+$('edNew').onclick=()=>modal(`<h2>✨ Crear nivel desde 0</h2><p class="sub">Empiezas con un tablero de suelo, inicio y meta. El tablero actual se puede recuperar con ↶. ¿Qué tamaño?</p>
+    <div class="btnrow"><button type="button" data-a="s">4×4</button><button type="button" data-a="m">5×5</button><button type="button" data-a="l">6×6</button></div>
+    <div class="btnrow"><button type="button" data-a="t">6×8</button><button type="button" data-a="close">Cancelar</button></div>`,
+  {s:()=>edNewLevel(4,4),m:()=>edNewLevel(5,5),l:()=>edNewLevel(6,6),t:()=>edNewLevel(6,8),close:()=>{}});
 $('edUndo').onclick=()=>{ if(!edRestore(ED_HIST.u,ED_HIST.r)) edMsg('Nada que deshacer.'); };
 $('edRedo').onclick=()=>{ if(!edRestore(ED_HIST.r,ED_HIST.u)) edMsg('Nada que rehacer.'); };
 $('edBiome').onchange=e=>{ ED.biome=+e.target.value; edSave(); };
