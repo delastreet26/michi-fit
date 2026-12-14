@@ -203,6 +203,15 @@ textarea.share{width:100%;box-sizing:border-box;height:150px;font:13px/1.35 ui-m
 .edActs{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .edActs button{padding:10px 6px;font-size:14px}
 .edMsg{font-size:13px;color:var(--muted);text-align:center;min-height:18px;line-height:1.4}
+.edCats{display:flex;gap:6px;overflow-x:auto;touch-action:pan-x;padding:2px 2px 4px;scrollbar-width:none}
+.edCats button{flex:none;padding:6px 10px;font-size:12px;box-shadow:0 2px 0 var(--line);border-radius:999px}
+.edCats button.on{background:var(--coral);color:#1b0d06}
+.edFields select{font:inherit;font-size:15px;color:var(--fg);background:#120d24;border:3px solid var(--line);border-radius:8px;padding:9px 10px}
+.edReport{background:#120d24;border:3px solid var(--line);border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;gap:6px;font-size:14px;line-height:1.4}
+.edReport h3{margin:0;font-family:var(--pix);font-weight:400;font-size:11px;color:var(--gold)}
+.edReport .ok{color:var(--mint)} .edReport .bad{color:var(--danger)} .edReport .warn{color:var(--gold)}
+.edReport .meter{height:10px;border-radius:5px;background:#2a2148;overflow:hidden;border:2px solid var(--line)}
+.edReport .meter i{display:block;height:100%;background:linear-gradient(90deg,#5ef2c5,#ffd75e,#ff5a6a)}
 .edMsg.ok{color:var(--mint)} .edMsg.bad{color:var(--danger)}
 
 </style>
@@ -263,17 +272,21 @@ textarea.share{width:100%;box-sizing:border-box;height:150px;font:13px/1.35 ui-m
 <!-- ============ TALLER (level editor) ============ -->
 <section class="screen" id="editScreen" hidden>
   <div class="wrap">
-    <div class="edHead"><button type="button" id="edBack">‹ Mapa</button><h2>TALLER</h2></div>
+    <div class="edHead"><button type="button" id="edBack">‹ Mapa</button><h2>TALLER</h2><button type="button" id="edUndo" aria-label="Deshacer">↶</button><button type="button" id="edRedo" aria-label="Rehacer">↷</button></div>
     <div class="edSize">Ancho <button type="button" data-s="w-">−</button><b id="edW">5</b><button type="button" data-s="w+">+</button>
       &nbsp; Alto <button type="button" data-s="h-">−</button><b id="edH">5</b><button type="button" data-s="h+">+</button>
       &nbsp; Pisos <button type="button" data-s="p-">−</button><b id="edP">1</b><button type="button" data-s="p+">+</button></div>
-    <div class="edTools"><div class="edPal" id="edPal"></div><div class="edOpts" id="edOpts"></div></div>
+    <div class="edTools"><div class="edCats" id="edCats"></div><div class="edPal" id="edPal"></div><div class="edOpts" id="edOpts"></div></div>
     <div id="edGrid"></div>
     <div class="edMsg" id="edMsg">Elige una pieza y toca las casillas. Toca otra vez un rayo, ventilador o flecha para girarlo.</div>
-    <div class="edFields"><input id="edName" maxlength="40" placeholder="Nombre del nivel"><input id="edTip" maxlength="120" placeholder="Pista (opcional)"></div>
+    <div class="edFields"><input id="edName" maxlength="40" placeholder="Nombre del nivel"><input id="edTip" maxlength="120" placeholder="Pista (opcional)">
+      <select id="edBiome" aria-label="Aspecto de la zona"></select></div>
+    <div class="edReport" id="edReport" hidden></div>
     <div class="edActs">
       <button type="button" class="primary" id="edPlay">▶ Probar</button>
-      <button type="button" id="edSolve">🧠 ¿Tiene solución?</button>
+      <button type="button" id="edSolve">🔬 Analizar</button>
+      <button type="button" id="edWatch">👀 Ver solución</button>
+      <button type="button" id="edFill">🧱 Rellenar / vaciar</button>
       <button type="button" class="gold" id="edBankSave">💾 Guardar en el banco</button>
       <button type="button" id="edBank">🏦 Banco de niveles</button>
       <button type="button" id="edLoad">📥 Abrir…</button>
@@ -1597,16 +1610,25 @@ const ED_STORE='torre-taller-v1';
 const ED_TOOLS=[
   {c:'.',n:'Suelo',e:''},{c:'2',n:'Doble',e:'2'},{c:'#',n:'Agujero',e:''},{c:'S',n:'Inicio',e:'🙂'},{c:'E',n:'Meta',e:'🚪'},
   {c:'X',n:'Pilar',e:'🗿'},{c:'$',n:'Gema',e:'💎'},{c:'I',n:'Hielo',e:'🧊'},{c:'=',n:'Pista',e:'❄️'},{c:'F',n:'Fuego',e:'🔥'},
-  {c:'~',n:'Agua',e:'🌊'},{c:'C',n:'Cofre',e:'🗝️'},{c:'L',n:'Candado',e:'🔒'},{c:'o',n:'Botón',e:'🔴'},{c:'G',n:'Compuerta',e:'🚧'},
+  {c:'~',n:'Agua',e:'🌊'},{c:'C',n:'Cofre',e:'🗝️'},{c:'L',n:'Candado',e:'🔒'},{c:'o',n:'Interruptor',e:'🔘'},{c:'G',n:'Compuerta',e:'🚧'},
   {c:'K',n:'Palanca',e:'🕹️'},{c:'Z',n:'Rayo',e:'⚡',dir:1,grp:[['0','A'],['1','B'],['2','Siempre']]},
   {c:'V',n:'Ventilador',e:'🌀',dir:1,grp:[['0','A'],['1','B'],['2','Siempre'],['B','Con rayo']],rot:1},
   {c:'W',n:'Con ruedas',e:'🛞',dir:1,grp:[['0','A'],['1','B'],['2','Siempre'],['B','Con rayo']]},
   {c:'A',n:'Flecha',e:'',dir:1},{c:'P',n:'Portal 1',e:'🟣'},{c:'Q',n:'Portal 2',e:'🟠'},{c:'T',n:'Escotilla',e:'🕳️'},
   {c:'Y',n:'Ascensor',e:'🛗'},{c:'y',n:'Hueco',e:'⬛'},
-  {c:'U',n:'Vagoneta',e:'🛒'},{c:'B',n:'Botón',e:'🔴'},{c:'u',n:'Estación',e:'🚏'},{c:'r',n:'Vía',e:'🛤️'},
+  {c:'U',n:'Vagoneta',e:'🛒'},{c:'B',n:'Botón vía',e:'🔴'},{c:'u',n:'Estación',e:'🚏'},{c:'r',n:'Vía',e:'🛤️'},
   {c:'M',n:'Espejo ╱',e:'╱'},{c:'N',n:'Espejo ╲',e:'╲'},
   {c:'J',n:'Aguja',e:'🔀',dir:1,grp:[['T','Izq/dcha'],['R','Recta/dcha'],['L','Recta/izq']],grpLabel:'Ramas (A/B):'},
 ];
+const ED_CATS=[['base','Básico','.2#SEX$A'],['hielo','Hielo y agua','I=F~'],['llaves','Llaves','CLoG'],['luz','Electricidad','KZMN'],['viento','Viento','VW'],['vias','Vías','UBurJ'],['saltos','Portales y pisos','PQTYy']];
+const ED_TIPS={'.':'Hay que pisarla una vez.','2':'Hay que pisarla dos veces.','#':'Vacío: no se puede pisar.','S':'Donde empieza el personaje.','E':'La trampilla de salida: se abre al pisarlo todo.',
+  'X':'No se pisa. Para el hielo, el rayo y el viento.','$':'Gema escondida (opcional): da la tercera estrella.','A':'Solo se cruza en su sentido. Toca otra vez para girarla.',
+  'I':'Bloque de hielo: se empuja y resbala. Apaga fuegos y hace puente en el agua.','=':'Suelo de hielo: resbalas hasta salir de él.','F':'Mata al pisarlo. Se apaga con hielo o viento.','~':'Agua: un bloque de hielo dentro la convierte en suelo.',
+  'C':'Da una llave.','L':'Se abre con una llave.','o':'Al pisarlo abre todas las compuertas.','G':'Cerrada hasta pisar el interruptor.',
+  'K':'Cambia qué rayos (y ventiladores) están encendidos: A o B.','Z':'Lanza un rayo. A/B dependen de la palanca; «Siempre» no se apaga.','M':'Espejo ╱: desvía el rayo. El jugador lo gira empujándolo.','N':'Espejo ╲: desvía el rayo. El jugador lo gira empujándolo.',
+  'V':'Sopla en línea recta y te arrastra. «Con rayo»: solo sopla si le da un rayo. «Giratorio»: el jugador lo gira.','W':'Ventilador que el jugador empuja. También empuja vagonetas vacías.',
+  'U':'Estación con vagoneta. Camina contra ella para subir.','B':'Pegado a una estación: manda la vagoneta vacía.','u':'Estación vacía: final de vía.','r':'Vía: une estaciones, pasa sobre el vacío.','J':'Aguja: la palanca elige la rama A o B.',
+  'P':'Portal morado: van de dos en dos.','Q':'Portal naranja: van de dos en dos.','T':'Escotilla: caes al piso de abajo.','Y':'Ascensor con la cabina en este piso.','y':'Hueco del ascensor: la cabina está en el otro piso.'};
 const ED_BG={'.':'#d9c3a0','2':'#ffb84d','#':'#0b0817','$':'#2a2148','=':'#bfe9ff','~':'#4f8fe0','X':'#6c6687','T':'#8a8f99','Y':'#a9b3c2','y':'#2a2436','U':'#8a7d70','u':'#8a7d70','r':'#3a2a1c','J':'#3a2a1c','-':'#231b40'};
 const ARW='↑→↓←', ARCH='^>v<', GRPL={'0':'A','1':'B','2':'∞','B':'⚡','T':'┳','R':'├','L':'┤'};
 // junction arms from the editor: the stem side (d) and the shape; branch A runs with the lever at A, branch B at B
@@ -1620,7 +1642,11 @@ if(!ED_TOOLS.some(t=>t.c===ED.tool)) ED.tool='.';
 function edSave(){ try{localStorage.setItem(ED_STORE,JSON.stringify(ED));}catch(e){} }
 function edMsg(t,cls){ const m=$('edMsg'); m.textContent=t; m.className='edMsg'+(cls?' '+cls:''); }
 
+const ED_HIST={u:[],r:[]};
+function edSnap(){ const rp=document.getElementById('edReport'); if(rp&&!rp.hidden){ rp.hidden=true; rp.innerHTML=''; } ED_HIST.u.push(JSON.stringify({w:ED.w,h:ED.h,cells:ED.cells})); if(ED_HIST.u.length>80) ED_HIST.u.shift(); ED_HIST.r=[]; }
+function edRestore(from,to){ if(!from.length) return false; to.push(JSON.stringify({w:ED.w,h:ED.h,cells:ED.cells})); const o=JSON.parse(from.pop()); ED.w=o.w; ED.h=o.h; ED.cells=o.cells; edSave(); edDraw(); return true; }
 function edResize(w,h){
+  edSnap();
   w=Math.max(2,Math.min(9,w)); h=Math.max(2,Math.min(26,h));
   const a=edBlank(w,h);
   for(let y=0;y<Math.min(h,ED.h);y++)for(let x=0;x<Math.min(w,ED.w);x++) a[y][x]=ED.cells[y][x];
@@ -1637,9 +1663,11 @@ function edToDef(){
     map.push(r); }
   const def={name:(ED.name||'').trim()||'Mi nivel',tip:(ED.tip||'').trim(),map};
   if(em.length) def.em=em; if(fan.length) def.fan=fan; if(jn.length) def.jn=jn; def.par=30;
+  if(ED.solve&&ED.solve.key===edKey(def)&&ED.solve.steps) def.par=Math.round(ED.solve.steps*1.25)*2;
   return def;
 }
 function edFromDef(def){
+  if(ED.cells) edSnap();
   const map=def.map, h=map.length, w=Math.max(...map.map(r=>r.length)); let ei=0, fi=0, ji=0;
   ED.w=w; ED.h=h; ED.cells=edBlank(w,h); ED.name=def.name||''; ED.tip=def.tip||'';
   for(let y=0;y<h;y++)for(let x=0;x<w;x++){ let ch=map[y][x]||'#'; const k=edCell(ch);
@@ -1676,6 +1704,7 @@ function edCheck(){
 function edPaint(x,y,tap){
   const k=ED.cells[y][x], t=ED_TOOLS.find(t=>t.c===ED.tool);
   if(k.c==='-'||!t) return;
+  if(tap) edSnap();
   const c=ED.cells[y][x];
   if(c.c===ED.tool&&t.dir){ if(!tap) return;
     const same=(!t.grp||c.g===ED.grp)&&(!t.rot||c.rot===ED.rot);
@@ -1706,11 +1735,16 @@ function edDraw(){
     if(k.c==='Z'||k.c==='V'||k.c==='J'){ const a=document.createElement('span'); a.className='dir'; a.textContent=ARW[k.d]; d.appendChild(a);
       const b=document.createElement('span'); b.className='grp'; b.textContent=(GRPL[k.g]||'')+(k.rot?'⟳':''); d.appendChild(b); }
     g.appendChild(d); }
+  const cats=$('edCats'); if(!cats.childElementCount){ for(const [id,lbl] of ED_CATS){ const b=document.createElement('button'); b.type='button'; b.dataset.cat=id; b.textContent=lbl;
+      b.onclick=()=>{ b.scrollIntoView({inline:'nearest',block:'nearest'}); ED.cat=id; const first=ED_TOOLS.find(t=>ED_CATS.find(c=>c[0]===id)[2].includes(t.c)); if(first) ED.tool=first.c; edSave(); edDraw(); }; cats.appendChild(b); } }
+  if(!ED.cat||!ED_CATS.some(c=>c[0]===ED.cat)) ED.cat=(ED_CATS.find(c=>c[2].includes(ED.tool))||ED_CATS[0])[0];
+  cats.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.cat===ED.cat));
+  const catSet=ED_CATS.find(c=>c[0]===ED.cat)[2];
   const pal=$('edPal'); if(!pal.childElementCount){
     for(const t of ED_TOOLS){ const b=document.createElement('button'); b.type='button'; b.dataset.c=t.c;
       b.innerHTML=`<span>${t.c==='A'?'→':t.c==='.'?'⬜':t.c==='#'?'⬛':t.e}</span><small>${t.n}</small>`;
       b.onclick=()=>{ED.tool=t.c; edSave(); edDraw();}; pal.appendChild(b); } }
-  pal.querySelectorAll('button').forEach(b=>b.classList.toggle('on',b.dataset.c===ED.tool));
+  pal.querySelectorAll('button').forEach(b=>{ b.classList.toggle('on',b.dataset.c===ED.tool); b.hidden=!catSet.includes(b.dataset.c); });
   const t=ED_TOOLS.find(t=>t.c===ED.tool), o=$('edOpts'); o.innerHTML='';
   if(t&&t.grp){ o.append(t.grpLabel||'Se enciende:');
     for(const [v,l] of t.grp){ const b=document.createElement('button'); b.type='button'; b.textContent=l; b.classList.toggle('on',ED.grp===v);
@@ -1718,6 +1752,10 @@ function edDraw(){
     if(t.rot){ const b=document.createElement('button'); b.type='button'; b.textContent='⟳ Giratorio'; b.classList.toggle('on',ED.rot);
       b.onclick=()=>{ED.rot=!ED.rot; edSave(); edDraw();}; o.appendChild(b); } }
   if(t&&t.dir&&!t.grp) o.append('Toca otra vez la flecha para girarla.');
+  if(t&&ED_TIPS[t.c]){ const tip=document.createElement('div'); tip.style.cssText='width:100%;text-align:center;color:var(--muted);font-size:12px'; tip.textContent=t.e+' '+ED_TIPS[t.c]; o.appendChild(tip); }
+  const bs=$('edBiome'); if(!bs.childElementCount) BIOMES.forEach((b,i)=>{ const op=document.createElement('option'); op.value=i; op.textContent='Aspecto: '+b.name; bs.appendChild(op); });
+  bs.value=String(ED.biome||0);
+  $('edUndo').disabled=!ED_HIST.u.length; $('edRedo').disabled=!ED_HIST.r.length;
   $('edName').value=ED.name||''; $('edTip').value=ED.tip||'';
 }
 function openEditor(){ closeModal(); playing=false; show('edit'); requestAnimationFrame(edDraw); }
@@ -1733,6 +1771,7 @@ $('edGrid').addEventListener('pointermove',e=>{ if(!edDown||edDown.id!==e.pointe
 window.addEventListener('pointerup',()=>{edDown=null;});
 let edFloorWarn=0;
 function edFloors(dir){
+  edSnap();
   const seps=[]; ED.cells.forEach((r,y)=>{ if(r.every(c=>c.c==='-')) seps.push(y); });
   if(dir>0){ const top=seps.length?seps[0]:ED.h, rows=Math.max(2,top);
     if(seps.length>=2||ED.h+1+rows>26){ edMsg('Máximo 3 pisos.'); return; }
@@ -1768,13 +1807,72 @@ function edAnalyze(def,cap){
   // on ice you can slide back and forth, and the counter skips those loops: trust the search for whether it can be solved
   return {sols:path?Math.max(1,sols):0,path,states:memo.size};
 }
+// the analysis I run on every level: solvable? unique? does every piece matter? how hard?
+const ED_NEUTRAL={U:'u',I:'.',K:'.'};
+function edStrip(def,ch){ const d=JSON.parse(JSON.stringify(def));
+  if(ch==='A') d.map=d.map.map(r=>r.replace(/[\^><v]/g,'#'));
+  else d.map=d.map.map(r=>r.split(ch).join(ED_NEUTRAL[ch]||'#'));
+  if(ch==='Z') delete d.em; if(ch==='V') delete d.fan; if(ch==='J') delete d.jn;
+  return d; }
+function edBfs(def,cap){ let L; try{ L=parseLevel(def); }catch(e){ return 'err'; } const k=s0=>stKey(s0);
+  const seen=new Set([k(L.init)]); let fr=[[L.init,0]];
+  while(fr.length){ const nx=[]; for(const [st,n] of fr) for(let d=0;d<4;d++){ const r=tryMove(L,st,d); if(!r||r.s.dead) continue; if(r.s.win) return n+1;
+      const kk=k(r.s); if(seen.has(kk)) continue; seen.add(kk); if(seen.size>cap) return 'cap'; nx.push([r.s,n+1]); } fr=nx; }
+  return null; }
+function edRandom(def,trials){ const L=parseLevel(def); let win=0;
+  for(let t=0;t<trials;t++){ let st=L.init; for(let n=0;n<250;n++){ const opts=[]; for(let d=0;d<4;d++){ const r=tryMove(L,st,d); if(r&&!r.s.dead) opts.push(r.s); }
+      if(!opts.length) break; st=opts[Math.random()*opts.length|0]; if(st.win){ win++; break; } } }
+  return win/trials; }
+function edDifficulty(p){ return p>.2?['Muy fácil',8]:p>.05?['Fácil',25]:p>.01?['Media',45]:p>.002?['Difícil',68]:p>.0003?['Muy difícil',85]:['Brutal',100]; }
+const ED_NAMES={X:'🗿 pilares',I:'🧊 bloques de hielo','=':'❄️ suelo de hielo',F:'🔥 fuegos','~':'🌊 agua',C:'🗝️ cofres',L:'🔒 candados',o:'🔘 interruptores',G:'🚧 compuertas',K:'🕹️ palancas',
+  Z:'⚡ rayos',M:'╱ espejos',N:'╲ espejos',V:'🌀 ventiladores',U:'🛒 vagonetas',B:'🔴 botones de vía',J:'🔀 agujas',P:'🟣 portales',Q:'🟠 portales',T:'🕳️ escotillas','2':'2 baldosas dobles',A:'➡️ flechas',Y:'🛗 ascensores'};
+function edReport(html){ const r=$('edReport'); r.hidden=!html; r.innerHTML=html||''; }
 $('edSolve').onclick=()=>{ const err=edCheck(); if(err){edMsg(err,'bad');return;}
-  edMsg('Pensando…'); setTimeout(()=>{ let r;
-    try{ r=edAnalyze(edToDef(),250000); }catch(e){ edMsg('Error al comprobar: '+e.message,'bad'); return; }
-    if(r.aborted){ edMsg('Es demasiado grande para comprobarlo en el móvil. Pásamelo y lo compruebo yo.'); return; }
-    if(!r.sols){ edMsg('No tiene solución. Prueba a cambiar algo.','bad'); return; }
-    edMsg((r.sols===1?'¡Tiene una única solución!':'Tiene '+(r.sols>=1000?'más de mil':r.sols)+' soluciones.')+' La más corta: '+r.path.length+' pasos.','ok');
-    ED.lastPath=r.path; ED.solve={key:edKey(edToDef()),sols:r.sols,steps:r.path.length}; edSave(); },30); };
+  edMsg('Analizando… (en niveles grandes tarda unos segundos)'); edReport('');
+  setTimeout(()=>{ const def=edToDef(); let r;
+    try{ r=edAnalyze(def,250000); }catch(e){ edMsg('Error al comprobar: '+e.message,'bad'); return; }
+    if(r.aborted){ edMsg('Es demasiado grande para analizarlo en el móvil. Guárdalo en el banco y lo analizo yo.'); return; }
+    if(!r.sols){ edMsg('No tiene solución. Prueba a cambiar algo.','bad'); edReport('<h3>INFORME</h3><div class="bad">✗ No se puede superar.</div>'); return; }
+    ED.lastPath=r.path; ED.solve={key:edKey(def),sols:r.sols,steps:r.path.length}; edSave();
+    const def2=edToDef(); const rows=[];
+    rows.push(r.sols===1?'<div class="ok">✓ Solución única. ¡Así me gustan!</div>':`<div class="warn">• Tiene ${r.sols>=1000?'más de mil':r.sols} soluciones. Si quieres que sea más ingenioso, cierra los caminos alternativos.</div>`);
+    rows.push(`<div>👣 Solución más corta: <b>${r.path.length} pasos</b> · par para las estrellas: ${def2.par}</div>`);
+    edReport('<h3>INFORME</h3>'+rows.join('')+'<div id="edMore" class="warn">Comprobando cada pieza…</div>');
+    // pieces that are not needed + difficulty, one step at a time so the phone does not freeze
+    const all=def.map.join(''), chars=[...new Set(all.replace(/[.#SE\-ruy$]/g,'').replace(/[\^><v]/g,'A').replace(/M|N/g,c=>c))];
+    const spare=[]; let k=0;
+    const step=()=>{ if(k<chars.length){ const c=chars[k++]; const n=edBfs(edStrip(def,c),150000);
+        if(typeof n==='number'){ spare.push(ED_NAMES[c]||c); }
+        const m=$('edMore'); if(m) m.textContent='Comprobando cada pieza… '+k+'/'+chars.length; setTimeout(step,10); return; }
+      const p=edRandom(def,1500), [lbl,pc]=edDifficulty(p);
+      const out=[];
+      if(!spare.length) out.push('<div class="ok">✓ Todas las piezas hacen falta.</div>');
+      if(spare.length) out.push(`<div class="warn">• Quitando ${spare.join(', ')} también se puede superar: no son imprescindibles. Quítalos o haz que sean necesarios.</div>`);
+      out.push(`<div>Dificultad: <b>${lbl}</b></div><div class="meter"><i style="width:${pc}%"></i></div>`);
+      out.push('<div style="color:var(--muted);font-size:12px">Para la dificultad juego partidas al azar: cuantas menos aciertan, más difícil.</div>');
+      const m=$('edMore'); if(m) m.outerHTML=out.join('');
+      edMsg(r.sols===1&&!spare.length?'¡Buen nivel! Pruébalo y guárdalo en el banco.':'Mira el informe de abajo.','ok'); };
+    setTimeout(step,10);
+  },30); };
+// watch the shortest solution played by itself
+let edAuto=null;
+function autoPlay(path){ clearInterval(edAuto); const moves=[...path].map(ch=>ARW.indexOf(ch)).filter(d=>d>=0); let k=0;
+  edAuto=setInterval(()=>{ if(cur>=0||over||$('gameScreen').hidden){ clearInterval(edAuto); return; }
+    if(anim||falling||!$('modal').hidden) return; if(k>=moves.length){ clearInterval(edAuto); return; } playing=true; act(moves[k++]); },140); }
+$('edWatch').onclick=()=>{ const err=edCheck(); if(err){edMsg(err,'bad');return;}
+  const def=edToDef(); const go=path=>{ TEST=def; TEST_BIOME=ED.biome||0; startLevel(-1); setTip('👀 Mirando la solución más corta…'); setTimeout(()=>autoPlay(path),700); };
+  if(ED.solve&&ED.solve.key===edKey(def)&&ED.lastPath) return go(ED.lastPath);
+  edMsg('Buscando la solución…'); setTimeout(()=>{ let r; try{ r=edAnalyze(def,250000); }catch(e){ edMsg('Error: '+e.message,'bad'); return; }
+    if(r.aborted){ edMsg('Demasiado grande para resolverlo en el móvil.'); return; } if(!r.path){ edMsg('No tiene solución.','bad'); return; }
+    ED.lastPath=r.path; ED.solve={key:edKey(def),sols:r.sols,steps:r.path.length}; edSave(); go(r.path); },30); };
+$('edFill').onclick=()=>modal(`<h2>🧱 Rellenar o vaciar</h2><p class="sub">Afecta a todas las casillas (no a los separadores de piso).</p>
+    <div class="btnrow"><button type="button" data-a="floor">⬜ Todo suelo</button><button type="button" data-a="void">⬛ Todo vacío</button></div>
+    <div class="btnrow"><button type="button" data-a="holes">Vacío → suelo</button><button type="button" data-a="close">Cancelar</button></div>`,
+  {floor:()=>edFillAll(c=>'.'),void:()=>edFillAll(c=>'#'),holes:()=>edFillAll(c=>c==='#'?'.':null),close:()=>{}});
+function edFillAll(f){ edSnap(); for(const row of ED.cells) for(const k of row){ if(k.c==='-') continue; const n=f(k.c); if(n!=null){ k.c=n; k.d=1; k.g='2'; k.rot=false; } } edSave(); edDraw(); edMsg('Hecho. Si te arrepientes, pulsa ↶.'); }
+$('edUndo').onclick=()=>{ if(!edRestore(ED_HIST.u,ED_HIST.r)) edMsg('Nada que deshacer.'); };
+$('edRedo').onclick=()=>{ if(!edRestore(ED_HIST.r,ED_HIST.u)) edMsg('Nada que rehacer.'); };
+$('edBiome').onchange=e=>{ ED.biome=+e.target.value; edSave(); };
 
 $('edDup').onclick=()=>{ ED.bankId=null; ED.name=(ED.name||'Nivel').replace(/ \(variante( \d+)?\)$/,'')+' (variante)'; $('edName').value=ED.name; edSave(); edMsg('Copia lista: al guardar se creará un nivel nuevo en el banco y el original no se toca. Cámbiale el nombre si quieres.'); };
 $('edCopy').onclick=()=>{ const err=edCheck(); const txt=JSON.stringify(edToDef());
@@ -1785,7 +1883,7 @@ $('edCopy').onclick=()=>{ const err=edCheck(); const txt=JSON.stringify(edToDef(
 
 
 // ---- level bank: shared database the creator saves to and Claude reads ----
-const edKey=d=>JSON.stringify([d.map,d.em||[],d.fan||[]]);
+const edKey=d=>JSON.stringify([d.map,d.em||[],d.fan||[],d.jn||[]]);
 let BANK=null;
 (async()=>{ try{ if(window.claude&&typeof window.claude.use==='function') BANK=await window.claude.use('db'); }catch(e){ BANK=null; } })();
 const escH=t=>String(t==null?'':t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -1795,7 +1893,7 @@ $('edBankSave').onclick=async()=>{
   const err=edCheck(); if(err){edMsg(err,'bad');return;}
   if(!BANK){bankOff();return;}
   const def=edToDef(), k=edKey(def), now=new Date().toISOString();
-  const row={name:def.name,tip:def.tip||'',map:def.map,em:def.em||[],fan:def.fan||[],updatedAt:now,
+  const row={name:def.name,tip:def.tip||'',map:def.map,em:def.em||[],fan:def.fan||[],jn:def.jn||[],par:def.par,updatedAt:now,
     probado:ED.wonKey===k, soluciones:ED.solve&&ED.solve.key===k?ED.solve.sols:null, pasos:ED.solve&&ED.solve.key===k?ED.solve.steps:null};
   edMsg('Guardando…');
   try{
@@ -1819,7 +1917,7 @@ $('edBank').onclick=async()=>{
       <small style="color:var(--muted)">${escH(BANK_STATE[v.estado]||v.estado||'')}${v.planta?' · planta '+escH(v.planta):''}${v.probado?' · superado':''}${v.pasos?' · '+escH(v.pasos)+' pasos':''}</small>
       ${v.notaClaude?`<small style="color:var(--gold)">Claude: ${escH(v.notaClaude)}</small>`:''}
       <div class="btnrow"><button type="button" data-o="1" style="padding:6px;font-size:13px">Abrir</button><button type="button" data-x="1" style="padding:6px;font-size:13px">Borrar</button></div>`;
-    row.querySelector('[data-o]').onclick=()=>{ closeModal(); edFromDef({name:v.name,tip:v.tip,map:m,em:v.em,fan:v.fan}); ED.bankId=d.id; ED.biome=0; edSave(); edMsg('Abierto del banco. Al guardar se actualiza el mismo nivel.'); };
+    row.querySelector('[data-o]').onclick=()=>{ closeModal(); edFromDef({name:v.name,tip:v.tip,map:m,em:v.em,fan:v.fan,jn:v.jn}); ED.bankId=d.id; ED.biome=0; edSave(); edMsg('Abierto del banco. Al guardar se actualiza el mismo nivel.'); };
     row.querySelector('[data-x]').onclick=async e=>{ const b=e.currentTarget; if(b.dataset.sure!=='1'){ b.dataset.sure='1'; b.textContent='¿Seguro?'; return; }
       try{ await BANK.doc('banco/'+d.id).delete(); row.remove(); if(ED.bankId===d.id){ED.bankId=null;edSave();} }catch(err){ b.textContent='Error'; } };
     list.appendChild(row); }
