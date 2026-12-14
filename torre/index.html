@@ -1,6 +1,15 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Thingestruz!</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <meta name="theme-color" content="#140f26">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Thingestruz">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Rubik:wght@400;500;700&display=swap">
@@ -44,7 +53,7 @@ button:disabled{opacity:.45;cursor:default;transform:none}
 .maphead{display:flex;flex-direction:column;gap:10px;padding-block:14px 10px;border-bottom:3px solid var(--line)}
 .logo{display:flex;align-items:center;gap:10px}
 .logo canvas{width:56px;height:56px;image-rendering:pixelated;flex:none}
-.logo h1{flex:1;min-width:0;text-align:center;font-family:var(--pix);font-weight:400;font-size:clamp(13px,4.3vw,20px);line-height:1.35;margin:0;color:var(--fg);text-shadow:3px 3px 0 var(--coral-d);white-space:nowrap}
+.logo h1{flex:1;min-width:0;text-align:center;font-family:var(--pix);font-weight:400;font-size:clamp(10px,3.6vw,20px);line-height:1.35;margin:0;color:var(--fg);text-shadow:3px 3px 0 var(--coral-d);white-space:nowrap}
 .skinBtn{position:relative;flex:none;width:68px;height:76px;padding:4px 0 0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;background:linear-gradient(180deg,#463a78,#2a2150)}
 .logo .skinBtn canvas{width:46px;height:46px;animation:idle 1.4s ease-in-out infinite}
 .skinTag{font-family:var(--pix);font-size:7px;font-weight:400;color:#2a1a00;background:var(--gold);border-radius:4px;padding:3px 5px;letter-spacing:.04em}
@@ -88,6 +97,14 @@ button.cta:active{animation:none;transform:translateY(3px);box-shadow:0 2px 0 va
 .chips{display:flex;gap:8px;flex-wrap:wrap}
 .chip{font-family:var(--pix);font-size:10px;background:var(--panel);border:3px solid var(--line);border-radius:6px;padding:7px 9px;display:flex;gap:6px;align-items:center;font-variant-numeric:tabular-nums}
 .chip b{font-weight:400;color:var(--gold)}
+button.chip.installChip{background:var(--mint);color:#06221a;cursor:pointer}
+.instSteps{display:flex;flex-direction:column;gap:10px;text-align:left;font-size:15px;line-height:1.4}
+.instSteps div{display:grid;grid-template-columns:34px 1fr;gap:10px;align-items:center;background:#1a1433;border:2px solid var(--line);border-radius:8px;padding:8px 10px}
+.instSteps b.n{font-family:var(--pix);font-size:12px;font-weight:400;color:#2a1a00;background:var(--gold);border-radius:6px;width:30px;height:30px;display:flex;align-items:center;justify-content:center}
+.instIcon{width:84px;height:84px;margin:0 auto;border-radius:20px;border:3px solid var(--line);image-rendering:pixelated;box-shadow:0 4px 0 var(--line)}
+.iosShare{display:inline-block;width:16px;height:18px;vertical-align:-3px;border:2px solid currentColor;border-top:none;border-radius:0 0 3px 3px;position:relative;margin:0 2px}
+.iosShare::before{content:'';position:absolute;left:50%;top:-9px;width:2px;height:13px;background:currentColor;transform:translateX(-50%)}
+.iosShare::after{content:'';position:absolute;left:50%;top:-9px;width:7px;height:7px;border-left:2px solid currentColor;border-top:2px solid currentColor;transform:translateX(-50%) rotate(45deg)}
 button.chip.snd{color:var(--ink,#fff);cursor:pointer;font-size:15px;padding:4px 10px;position:relative}
 button.chip.snd.off{opacity:.45}
 button.chip.snd.off::after{content:'';position:absolute;left:8px;right:8px;top:50%;height:3px;background:#ff4d5e;transform:rotate(-35deg);border-radius:2px}
@@ -207,6 +224,7 @@ textarea.share{width:100%;box-sizing:border-box;height:150px;font:13px/1.35 ui-m
         <div class="chip">⭐ <b id="cStars">0</b></div>
         <div class="chip">💎 <b id="cGems">0</b></div>
         <button class="chip" id="bSave" type="button" aria-label="Copia de tu partida">💾 Partida</button>
+        <button class="chip installChip" id="bInstall" type="button" aria-label="Añadir a la pantalla de inicio">📲 Icono</button>
         <button class="chip" id="bEdit" type="button" aria-label="Crear niveles">✏️ Crear</button>
       </div>
     </div>
@@ -1532,6 +1550,7 @@ function winLevel(){
     ${!hasNext?'<p class="sub">Has llegado al fondo de la torre. Vuelve pronto: habrá más plantas.</p>':''}`,
     {share:()=>doShare(share),next:()=>startLevel(next),retry:()=>startLevel(cur),map:()=>{show('map');renderMap();}});
   NET.submit();
+  if(cur===2&&first&&!INST.standalone()&&!save.instAsked){ save.instAsked=true; persist(); setTimeout(()=>{ const c=$('card'); if(!c||$('modal').hidden) return; const d=document.createElement('button'); d.type='button'; d.className='installChip'; d.style.cssText='background:var(--mint);color:#06221a'; d.textContent='📲 Pon Thingestruz en tu pantalla de inicio'; d.onclick=()=>{ closeModal(); openInstall(); }; c.appendChild(d); },900); }
   [...document.querySelectorAll('#starRow span')].forEach((el,k)=>{ if(k<stars) setTimeout(()=>{el.classList.add('on');sfx('star'+k);},250+k*280); });
 }
 function timeOut(){
@@ -2541,6 +2560,48 @@ function openSaveBox(){
     catch(e){ toast('Ese código no es válido. Cópialo entero, empieza por TZ.'); } };
 }
 $('bSave').addEventListener('click',openSaveBox);
+
+/* =====================================================================
+   Icono en la pantalla de inicio (PWA). Android/Chrome: el navegador
+   ofrece instalar y lo lanzamos con un toque. iPhone/iPad: Safari no
+   deja hacerlo por código, así que enseñamos los 3 pasos.
+   ===================================================================== */
+const INST={evt:null,
+  standalone:()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true,
+  ios:()=>/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1),
+  android:()=>/Android/.test(navigator.userAgent),
+  framed:()=>{ try{ return window.top!==window.self; }catch(e){ return true; } }};
+addEventListener('beforeinstallprompt',e=>{ e.preventDefault(); INST.evt=e; });
+addEventListener('appinstalled',()=>{ INST.evt=null; save.installed=true; persist(); instUI(); toast('¡Listo! Ya tienes Thingestruz en tu pantalla de inicio.'); });
+if('serviceWorker' in navigator&&!INST.framed()&&(location.protocol==='https:'||location.hostname==='localhost')){
+  addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{})); }
+function instUI(){ const b=$('bInstall'); if(b) b.hidden=INST.standalone()||!!save.installed&&!INST.evt; }
+function openInstall(){
+  const icon=`<img class="instIcon" src="icons/icon-192.png" alt="" onerror="this.remove()">`;
+  if(INST.evt){ const ev=INST.evt; INST.evt=null;
+    ev.prompt(); ev.userChoice.then(c=>{ if(c&&c.outcome==='accepted'){ save.installed=true; persist(); } instUI(); }).catch(()=>{}); return; }
+  const note=INST.framed()?`<p class="sub" style="font-size:12px">Estás jugando dentro de otra página: el icono abrirá esa página. Cuando el juego tenga su propia web, el icono será el del Thingestruz y se abrirá a pantalla completa.</p>`:'';
+  const steps=INST.ios()?[
+      ['1','Abre el juego en <b>Safari</b>.'],
+      ['2','Toca el botón <b>Compartir</b> <span class="iosShare" aria-hidden="true"></span> (abajo en el iPhone, arriba en el iPad).'],
+      ['3','Baja y elige <b>«Añadir a pantalla de inicio»</b>.'],
+      ['4','Toca <b>«Añadir»</b>. ¡Ya tienes el icono!']]
+    : INST.android()?[
+      ['1','Abre el juego en <b>Chrome</b>.'],
+      ['2','Toca el menú <b>⋮</b> (arriba a la derecha).'],
+      ['3','Elige <b>«Instalar aplicación»</b> o <b>«Añadir a pantalla de inicio»</b>.'],
+      ['4','Confirma con <b>«Instalar»</b>. ¡Ya tienes el icono!']]
+    : [['1','En el ordenador, busca el icono de <b>instalar</b> en la barra de direcciones del navegador.'],
+       ['2','En el móvil, abre esta página y pulsa de nuevo «📲 Icono».']];
+  modal(`<h2>📲 Thingestruz en tu móvil</h2>${icon}
+    <p class="sub">Ponlo en tu pantalla de inicio y entra de un toque, a pantalla completa, como una app.</p>
+    <div class="instSteps">${steps.map(([n,t])=>`<div><b class="n">${n}</b><span>${t}</span></div>`).join('')}</div>
+    ${INST.ios()?'<p class="sub" style="font-size:12px">En iPhone, el icono guarda su propia partida: si ya llevas plantas aquí, pasa tu progreso con «💾 Partida».</p>':''}
+    ${note}
+    <div class="btnrow"><button type="button" class="primary" data-a="ok">¡Entendido!</button></div>`,{ok:()=>{}});
+}
+$('bInstall').addEventListener('click',openInstall);
+instUI();
 
 /* =====================================================================
    Fondos animados del mapa: cada zona tiene el suyo y cambia con un
