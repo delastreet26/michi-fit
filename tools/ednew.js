@@ -1,0 +1,11 @@
+const {chromium}=require('playwright');
+(async()=>{const b=await chromium.launch();const p=await b.newPage({viewport:{width:390,height:844}});const errs=[];p.on('pageerror',e=>errs.push(e.message));
+await p.goto('file://'+require('path').resolve(__dirname,'../torre/index.html'));await p.waitForTimeout(600);
+await p.evaluate(()=>{save.creator=true;save.seen=MECH.map(m=>m.k);persist();renderMap();openEditor();edFromDef(LEVELS[175]);});
+await p.click('#edNew');await p.click('[data-a="m"]');await p.waitForTimeout(300);
+console.log(await p.evaluate(()=>JSON.stringify(edToDef().map)),await p.inputValue('#edName'));
+await p.click('#edSolve');await p.waitForFunction(()=>!document.getElementById('edReport').hidden,null,{timeout:60000});
+console.log((await p.innerText('#edReport')).slice(0,120));
+await p.click('#edUndo');console.log(await p.evaluate(()=>edToDef().map.join('|')));
+await p.click('#edNew');await p.screenshot({path:'ednew.png'});
+console.log(errs);await b.close();})();
