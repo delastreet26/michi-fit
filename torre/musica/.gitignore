@@ -1,0 +1,4 @@
+salida/**/*.wav
+salida/**/*.crudo.wav
+salida/video/tmp/
+escucha/audio/

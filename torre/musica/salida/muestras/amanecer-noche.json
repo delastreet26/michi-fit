@@ -1,0 +1,27 @@
+{
+ "id": "amanecer",
+ "variante": "noche",
+ "titulo": "Amanecer en el ventanal",
+ "duracion": 69,
+ "bpm": 77,
+ "lufs": -14,
+ "tp": -3.37,
+ "marcas": [
+  {
+   "seccion": "intro",
+   "t": 0.5
+  },
+  {
+   "seccion": "A",
+   "t": 6.733766233766233
+  },
+  {
+   "seccion": "B",
+   "t": 31.668831168831165
+  },
+  {
+   "seccion": "fin",
+   "t": 56.6038961038961
+  }
+ ]
+}

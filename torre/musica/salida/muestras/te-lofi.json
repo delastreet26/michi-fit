@@ -1,0 +1,27 @@
+{
+ "id": "te",
+ "variante": "lofi",
+ "titulo": "Té en la sala de mapas",
+ "duracion": 67.31,
+ "bpm": 79,
+ "lufs": -14,
+ "tp": -3.27,
+ "marcas": [
+  {
+   "seccion": "intro",
+   "t": 0.5
+  },
+  {
+   "seccion": "A",
+   "t": 6.575949367088611
+  },
+  {
+   "seccion": "B",
+   "t": 30.879746835442987
+  },
+  {
+   "seccion": "fin",
+   "t": 55.18354430379732
+  }
+ ]
+}

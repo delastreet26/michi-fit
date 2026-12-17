@@ -1,0 +1,61 @@
+# Thingestruz! — notas del proyecto
+
+Responde SIEMPRE en español. Quien juega y prueba lo hace desde el móvil.
+
+## Qué es
+Puzzle pixel-art en un único archivo: `torre/index.html` (antes "Torre de Baldosas").
+Regla: pisa todas las baldosas y entra en la trampilla. Hay 177 plantas (sótanos -1…-177)
+agrupadas en zonas, cada una con una mecánica nueva (hielo, llaves, rayos, viento, portales,
+ascensores, vagonetas, espejos…). Objetivo: lanzamiento público en enero de 2027.
+El alojamiento público (GitHub Pages + backend de ranking en Cloudflare Worker) se deja para el final.
+
+## Principios de diseño (innegociables)
+- Calidad antes que cantidad. Una idea por nivel; cada pieza es imprescindible; solución única;
+  nada decorativo ni "rituales".
+- Todo nivel se comprueba JUGÁNDOLO (scripts de `tools/`), no solo leyéndolo.
+- Preferir niveles diseñados a mano frente a generados.
+- Informar con honestidad de las ideas que no funcionan.
+- No recrear juegos existentes (nombre, personajes, arte, niveles).
+
+## Reglas de trabajo
+- No crear PRs salvo que se pida. Push solo a la rama de trabajo acordada.
+- Nada de datos personales (nombre, email) en el juego público ni en commits.
+- No poner identificadores de modelo en commits, código ni comentarios.
+- Probar siempre antes de dar algo por hecho; si falla, decirlo con la salida real.
+
+## Estructura de `torre/index.html`
+- `const LEVELS = [` … `];` — un JSON por línea, sangría de 2 espacios (a veces `"name":"x"` sin espacio).
+- Motor entre `// LOGIC CORE` y `// LOGIC END` (los scripts lo cargan con `eval`).
+- Partidas guardadas en localStorage `torre-baldosas-v2`, **por NOMBRE de nivel → los nombres deben ser únicos**.
+- Skins guardadas por ÍNDICE: las nuevas se añaden SIEMPRE al final de cada array (`SKIN.top/mid/bot`).
+- Tienda: piezas con `shop:N` se compran con gemas (`save.bought`, `save.spent`, `gemWallet()`).
+- Gemas: `$` escondida en hueco; `h` sobre hielo, `R` sobre vía (flotantes: se cogen al pasar por encima).
+  Son opcionales y dan la 3ª estrella. 37 gemas en total (plantas -5…-90).
+- Pistas (💡): `const SOLS` = solución más corta sin gemas por nivel. Regenerar con
+  `ANY=1 node tools/gensol2.js` y pegar el JSON si cambia algún nivel.
+- Editor ("Taller", modo creador: tocar 5 veces el logo): categorías, deshacer/rehacer, informe de análisis,
+  banco de niveles, botón ✨ Nuevo.
+- PWA: `manifest.webmanifest`, `sw.js`, `icons/` (se regeneran con `tools/icons.js`).
+
+## Herramientas (`tools/`, Node; algunas usan Playwright)
+- `core.js` — carga el motor (`parseLevel`, `tryMove`). Lo usan casi todos.
+- `fullplay.js` (`FROM=N`) — juega todos los niveles con su solución; debe acabar en `errors []`.
+- `gensol2.js` — BFS: soluciones cortas (`ANY=1` = sin gemas, sin ANY = con todas las gemas).
+- `gemgen.js A B` — busca huecos donde una gema obligue a un rodeo.
+- `zapstart.js`, `edrt.js`, `hinttest.js`, `shoptest.js`, `ednew.js`, `edgem.js` — comprobaciones de rayos, editor, pistas, tienda.
+- `diff.js N` — proxies de dificultad (estados, % de aciertos al azar).
+- Casi todos escriben salidas en el directorio actual; ejecútalos desde `tools/`.
+- Hay scripts antiguos de un solo uso (`patch_*.py`, `z*.js`…) que quedan como referencia; pueden tener rutas obsoletas.
+
+## Comprobación antes de subir cambios
+1. `cd tools && FROM=1 node fullplay.js` → todo GANA, `errors []`.
+2. `node zapstart.js`, `node edrt.js`, `node hinttest.js` si se tocó motor, rayos, editor o pistas.
+3. Si se toca un nivel o el motor: comparar huellas con `fp.js` antes/después (solo deben cambiar los niveles tocados).
+
+## Pendiente / ideas
+- Celebración al desbloquear skin en el modal de victoria y ~8 skins de reto (zona con 3 estrellas, rachas de 14/30 días, etc.).
+- Gemas en zonas de viento y vagonetas, diseñadas a mano (p. ej. ramal opcional).
+- Botón de vía que mande dos vagonetas a la vez (hoy solo manda la primera estación adyacente) y aviso en el editor.
+- Poner la 🕹️ Palanca también en la pestaña Vías del editor.
+- Revisar la planta -90 (fuegos y compuertas no son imprescindibles según el analizador).
+- Probar con gente real, decidir ritmo de desbloqueo (todo abierto vs. diario), y al final alojamiento público + ranking.
