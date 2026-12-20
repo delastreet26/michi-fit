@@ -64,7 +64,7 @@ El alojamiento público (GitHub Pages + backend de ranking en Cloudflare Worker)
 
 ## Pendiente / ideas
 - Celebración al desbloquear skin en el modal de victoria y ~8 skins de reto (zona con 3 estrellas, rachas de 14/30 días, etc.).
-- Revisar niveles con la palanca pegada al inicio (`node tools/leverscan.js`): sobre todo -143, -166, -168, -154, -159, -161 (las -165 y -167 ya se arreglaron desde el PC).
+- Palanca pegada al inicio: arreglados -105 y -143 (con `tools/fixlever.js N`). Siguen así a propósito o sin arreglo posible: -142, -154, -166, -168 (mover inicio o palanca rompe la solución única); -159 y -161 ya la pulsan tarde.
 - Gemas en zonas de viento y vagonetas, diseñadas a mano (p. ej. ramal opcional).
 - Botón de vía que mande dos vagonetas a la vez (hoy solo manda la primera estación adyacente) y aviso en el editor.
 - Poner la 🕹️ Palanca también en la pestaña Vías del editor.
