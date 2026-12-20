@@ -10,7 +10,7 @@ function nshort(def){const L=parseLevel(def);const dist=new Map([[key(L.init),0]
     fr=nx; if(dist.size>2e6)break;}
   return {len:best,count:total};}
 function rnd(def,n=3000){const L=parseLevel(def);let w=0;for(let t=0;t<n;t++){let s=L.init;for(let k=0;k<300;k++){const o=[];for(let d=0;d<4;d++){const r=tryMove(L,s,d);if(r&&!r.s.dead)o.push(r.s);}if(!o.length)break;s=o[Math.random()*o.length|0];if(s.win){w++;break;}}}return w/n;}
-const NEUT={'2':'.',b:'~',K:'.',C:'.',L:'.',o:'.',G:'.',F:'.',I:'.',U:'u',B:'.',Z:'#',X:'#',M:'.',N:'.'};
+const NEUT={'2':'.',V:'#','~':'#','=':'.',b:'~',K:'.',C:'.',L:'.',o:'.',G:'.',F:'.',I:'.',U:'u',B:'.',Z:'#',X:'#',M:'.',N:'.'};
 function strip(def,ch){const d=JSON.parse(JSON.stringify(def));d.map=d.map.map(r=>r.split(ch).join(NEUT[ch]||'#'));return d;}
 const defs=JSON.parse(fs.readFileSync(process.argv[2],'utf8'));
 for(const def of defs){ const a=analyze(def,400000); const sol=bfs(def);
