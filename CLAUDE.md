@@ -4,7 +4,7 @@ Responde SIEMPRE en español. Quien juega y prueba lo hace desde el móvil.
 
 ## Qué es
 Puzzle pixel-art en un único archivo: `torre/index.html` (antes "Torre de Baldosas").
-Regla: pisa todas las baldosas y entra en la trampilla. Hay 177 plantas (sótanos -1…-177)
+Regla: pisa todas las baldosas y entra en la trampilla. Hay 187 plantas (sótanos -1…-187)
 agrupadas en zonas, cada una con una mecánica nueva (hielo, llaves, rayos, viento, portales,
 ascensores, vagonetas, espejos…). Objetivo: lanzamiento público en enero de 2027.
 El alojamiento público (GitHub Pages + backend de ranking en Cloudflare Worker) se deja para el final.
@@ -31,6 +31,10 @@ El alojamiento público (GitHub Pages + backend de ranking en Cloudflare Worker)
 - Tienda: piezas con `shop:N` se compran con gemas (`save.bought`, `save.spent`, `gemWallet()`).
 - Gemas: `$` escondida en hueco; `h` sobre hielo, `R` sobre vía (flotantes: se cogen al pasar por encima).
   Son opcionales y dan la 3ª estrella. 37 gemas en total (plantas -5…-90).
+- Balsa (`b`, tipo `T.RAFT`): flota sobre agua. Se sube andando hacia ella desde la orilla; con ella debajo, andar hacia agua la
+  mueve contigo, andar hacia tierra te baja y ella se queda. No cuenta como baldosa. Desde la balsa también se toca una palanca
+  vecina y se empuja un bloque de hielo (empujar «desde el agua»). Dos balsas no se pueden subir una sobre otra.
+  Plantas -178…-187 (El Faro acaba con tres; desde la -181 es la zona nueva «EL MUELLE»: paleta, fondo y música propios).
 - Pistas (💡): `const SOLS` = solución más corta sin gemas por nivel. Regenerar con
   `ANY=1 node tools/gensol2.js` y pegar el JSON si cambia algún nivel.
 - Editor ("Taller", modo creador: tocar 5 veces el logo): categorías, deshacer/rehacer, informe de análisis,
@@ -43,6 +47,12 @@ El alojamiento público (GitHub Pages + backend de ranking en Cloudflare Worker)
 - `gensol2.js` — BFS: soluciones cortas (`ANY=1` = sin gemas, sin ANY = con todas las gemas).
 - `gemgen.js A B` — busca huecos donde una gema obligue a un rodeo.
 - `zapstart.js`, `edrt.js`, `hinttest.js`, `shoptest.js`, `ednew.js`, `edgem.js` — comprobaciones de rayos, editor, pistas, tienda.
+- `stats.js archivo.json` — analiza niveles candidatos: nº de caminos mínimos (debe ser 1), solución, pasos, % de aciertos al azar
+  y qué piezas NO son imprescindibles (quitarlas no cambia nada → decorativas).
+- `genr.js plantilla.json N` — busca rellenos aleatorios de una plantilla (`?` = comodín) con solución mínima única y muchas
+  decisiones; así salieron las plantas -178…-187. Luego se revisa a mano con `stats.js`. OJO: `analyze` cuenta mal si hay ciclos
+  (la balsa los crea): fíate del nº de caminos mínimos, no de «sols».
+- `leverscan.js` — lista niveles con la palanca a ≤3 casillas del inicio (demasiado fácil).
 - `diff.js N` — proxies de dificultad (estados, % de aciertos al azar).
 - Casi todos escriben salidas en el directorio actual; ejecútalos desde `tools/`.
 - Hay scripts antiguos de un solo uso (`patch_*.py`, `z*.js`…) que quedan como referencia; pueden tener rutas obsoletas.
@@ -54,6 +64,7 @@ El alojamiento público (GitHub Pages + backend de ranking en Cloudflare Worker)
 
 ## Pendiente / ideas
 - Celebración al desbloquear skin en el modal de victoria y ~8 skins de reto (zona con 3 estrellas, rachas de 14/30 días, etc.).
+- Revisar niveles con la palanca pegada al inicio (`node tools/leverscan.js`): sobre todo -165…-168, -143, -154, -159, -161.
 - Gemas en zonas de viento y vagonetas, diseñadas a mano (p. ej. ramal opcional).
 - Botón de vía que mande dos vagonetas a la vez (hoy solo manda la primera estación adyacente) y aviso en el editor.
 - Poner la 🕹️ Palanca también en la pestaña Vías del editor.
