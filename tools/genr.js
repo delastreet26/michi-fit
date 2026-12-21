@@ -24,7 +24,9 @@ const NEUT={'2':'.',V:'#','~':'#','=':'.',b:'#',K:'.',C:'.',L:'.',o:'.',G:'.',F:
 function essentialOK(def,len){ const used=new Set(def.map.join('')); for(const ch of used){ if(!NEUT[ch]) continue;
     const d=JSON.parse(JSON.stringify(def)); d.map=d.map.map(r=>r.split(ch).join(NEUT[ch])); let L; try{L=parseLevel(d);}catch(e){continue;} if(L.start<0||L.exit<0) continue;
     const ns=nshort(d,40000); if(ns&&ns.len>=len) return ch; } return null; }
-module.exports={solveInfo,rnd,nshort,essentialOK};
+function evKinds(def,pathStr){ const L=parseLevel(def); let st=L.init; const c=new Set();
+  for(const ch of pathStr){ const r=tryMove(L,st,'URDL'.indexOf(ch)); if(!r) return c; for(const e of r.ev){ c.add(e.k); if(e.sail) c.add('sail'); if(e.raft) c.add('board'); if(e.via&&e.k==='step') c.add('portal'); if(e.cart) c.add('cart'); if(e.lift) c.add('lift'); if(e.drop) c.add('drop'); } st=r.s; } return c; }
+module.exports={solveInfo,rnd,nshort,essentialOK,evKinds};
 if(require.main===module){
 const T=JSON.parse(fs.readFileSync(process.argv[2],'utf8')); const N=+process.argv[3]||3000; const out=[];
 const alpha=[...(T.alpha||'.X#')];
@@ -32,6 +34,6 @@ for(let it=0;it<N;it++){ const map=T.map.map(r=>[...r].map(c=>c==='?'?alpha[Math
   const def=Object.assign({name:T.name,map},T.extra||{}); let L; try{L=parseLevel(def);}catch(e){continue;}
   if(L.start<0||L.exit<0) continue;
   const ns=nshort(def); if(!ns||ns.count>(T.maxSols||1)) continue; if(T.essential&&essentialOK(def,ns.len)) continue; const inf=solveInfo(def); if(!inf||inf.n<1) continue; inf.n=ns.count; inf.len=ns.len; if(inf.len<(T.minShort||0)||inf.len>(T.maxShort||99)) continue;
-  const rw=rnd(def,800); out.push({n:inf.n,map,len:inf.len,dec:inf.dec,trap:inf.trap,rw,states:inf.states,path:inf.path}); }
+  const rw=rnd(def,800); if(T.need){ const ks=evKinds(def,inf.path); if(!T.need.every(k=>ks.has(k))) continue; } out.push({n:inf.n,map,len:inf.len,dec:inf.dec,trap:inf.trap,rw,states:inf.states,path:inf.path}); }
 out.sort((a,b)=>(b.dec+b.trap)-(a.dec+a.trap)||a.rw-b.rw);
 console.log('unique found',out.length); for(const o of out.slice(0,+process.argv[4]||6)){ console.log(o.map.join('\n')); console.log('sols',o.n,'len',o.len,'decisiones',o.dec,'trampas',o.trap,'azar%',(o.rw*100).toFixed(2),'estados',o.states,o.path,'\n'); } }
