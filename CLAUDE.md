@@ -4,7 +4,7 @@ Responde SIEMPRE en español. Quien juega y prueba lo hace desde el móvil.
 
 ## Qué es
 Puzzle pixel-art en un único archivo: `torre/index.html` (antes "Torre de Baldosas").
-Regla: pisa todas las baldosas y entra en la trampilla. Hay 190 plantas (sótanos -1…-190)
+Regla: pisa todas las baldosas y entra en la trampilla. Hay 193 plantas (sótanos -1…-193)
 agrupadas en zonas, cada una con una mecánica nueva (hielo, llaves, rayos, viento, portales,
 ascensores, vagonetas, espejos…). Objetivo: lanzamiento público en enero de 2027.
 El alojamiento público (GitHub Pages + backend de ranking en Cloudflare Worker) se deja para el final.
@@ -34,7 +34,7 @@ El alojamiento público (GitHub Pages + backend de ranking en Cloudflare Worker)
 - Balsa (`b`, tipo `T.RAFT`): flota sobre agua. Se sube andando hacia ella desde la orilla; con ella debajo, andar hacia agua la
   mueve contigo, andar hacia tierra te baja y ella se queda. No cuenta como baldosa. Desde la balsa también se toca una palanca
   vecina y se empuja un bloque de hielo (empujar «desde el agua»). Dos balsas no se pueden subir una sobre otra.
-  Plantas -178…-187 balsa (-188…-190: ventiladores giratorios, mismo método; El Faro acaba con tres; desde la -181 es la zona nueva «EL MUELLE»: paleta, fondo y música propios).
+  Plantas -178…-187 balsa (-188…-190: ventiladores giratorios; -191…-193: zona «LA LINTERNA», espejo→rayo→ventilador con rayo→fuego, hechas a mano sobre plantilla + `genr.js`; mismo método; El Faro acaba con tres; desde la -181 es la zona nueva «EL MUELLE»: paleta, fondo y música propios).
 - Pistas (💡): `const SOLS` = solución más corta sin gemas por nivel. Regenerar con
   `ANY=1 node tools/gensol2.js` y pegar el JSON si cambia algún nivel.
 - Editor ("Taller", modo creador: tocar 5 veces el logo): categorías, deshacer/rehacer, informe de análisis,

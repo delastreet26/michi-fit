@@ -20,14 +20,18 @@ function nshort(def,cap=60000){const L=parseLevel(def);const dist=new Map([[key(
     fr=nx; if(dist.size>cap)return null;}
   return best===null?null:{len:best,count:total};}
 function rnd(def,n=1500){const L=parseLevel(def);let w=0;for(let t=0;t<n;t++){let s=L.init;for(let k=0;k<300;k++){const o=[];for(let d=0;d<4;d++){const r=tryMove(L,s,d);if(r&&!r.s.dead)o.push(r.s);}if(!o.length)break;s=o[Math.random()*o.length|0];if(s.win){w++;break;}}}return w/n;}
-module.exports={solveInfo,rnd,nshort};
+const NEUT={'2':'.',V:'#','~':'#','=':'.',b:'#',K:'.',C:'.',L:'.',o:'.',G:'.',F:'.',I:'.',U:'u',B:'.',Z:'#',M:'.',N:'.',P:'.',Q:'.',T:'.',W:'#','^':'.','>':'.','v':'.','<':'.'};
+function essentialOK(def,len){ const used=new Set(def.map.join('')); for(const ch of used){ if(!NEUT[ch]) continue;
+    const d=JSON.parse(JSON.stringify(def)); d.map=d.map.map(r=>r.split(ch).join(NEUT[ch])); let L; try{L=parseLevel(d);}catch(e){continue;} if(L.start<0||L.exit<0) continue;
+    const ns=nshort(d,40000); if(ns&&ns.len>=len) return ch; } return null; }
+module.exports={solveInfo,rnd,nshort,essentialOK};
 if(require.main===module){
 const T=JSON.parse(fs.readFileSync(process.argv[2],'utf8')); const N=+process.argv[3]||3000; const out=[];
 const alpha=[...(T.alpha||'.X#')];
 for(let it=0;it<N;it++){ const map=T.map.map(r=>[...r].map(c=>c==='?'?alpha[Math.random()*alpha.length|0]:c).join(''));
   const def=Object.assign({name:T.name,map},T.extra||{}); let L; try{L=parseLevel(def);}catch(e){continue;}
   if(L.start<0||L.exit<0) continue;
-  const ns=nshort(def); if(!ns||ns.count>(T.maxSols||1)) continue; const inf=solveInfo(def); if(!inf||inf.n<1) continue; inf.n=ns.count; inf.len=ns.len; if(inf.len<(T.minShort||0)||inf.len>(T.maxShort||99)) continue;
+  const ns=nshort(def); if(!ns||ns.count>(T.maxSols||1)) continue; if(T.essential&&essentialOK(def,ns.len)) continue; const inf=solveInfo(def); if(!inf||inf.n<1) continue; inf.n=ns.count; inf.len=ns.len; if(inf.len<(T.minShort||0)||inf.len>(T.maxShort||99)) continue;
   const rw=rnd(def,800); out.push({n:inf.n,map,len:inf.len,dec:inf.dec,trap:inf.trap,rw,states:inf.states,path:inf.path}); }
 out.sort((a,b)=>(b.dec+b.trap)-(a.dec+a.trap)||a.rw-b.rw);
 console.log('unique found',out.length); for(const o of out.slice(0,+process.argv[4]||6)){ console.log(o.map.join('\n')); console.log('sols',o.n,'len',o.len,'decisiones',o.dec,'trampas',o.trap,'azar%',(o.rw*100).toFixed(2),'estados',o.states,o.path,'\n'); } }
