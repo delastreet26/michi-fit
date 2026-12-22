@@ -64,6 +64,13 @@ El alojamiento público (GitHub Pages + backend de ranking en Cloudflare Worker)
 2. `node zapstart.js`, `node edrt.js`, `node hinttest.js` si se tocó motor, rayos, editor o pistas.
 3. Si se toca un nivel o el motor: comparar huellas con `fp.js` antes/después (solo deben cambiar los niveles tocados).
 
+## Lanzamiento (preparado)
+- El texto de «Compartir» lleva el enlace del juego (`gameUrl()`: la dirección donde esté alojado; si no, `PUBLIC_URL` en index.html).
+- Botón «📸 Imagen para tu historia» en el modal de victoria: `storyCard()` dibuja un PNG 1080×1920 (planta, estrellas, pasos, tablero sin resolver, enlace) y lo comparte con la hoja nativa del móvil (si no, lo descarga). Prueba: `N=5 node tools/storytest.js`.
+- Vista previa en redes (Open Graph + `torre/og.png`, se regenera con `node tools/ogimage.js`). Las etiquetas og:image/og:url llevan la dirección absoluta `https://delastreet26.github.io/michi-fit/torre/`: CAMBIARLA si el sitio acaba en otra dirección o dominio.
+- Hosting: el repositorio es público y GitHub Pages ya está activado, pero sirve `main`; el juego solo está en la rama de trabajo. Falta decidir: fusionar la rama en main (PR) o repositorio nuevo solo para el juego.
+- `NO_DAY_LIMIT=true` (modo pruebas): todas las plantas abiertas. Decidir el ritmo de desbloqueo antes del lanzamiento.
+
 ## Pendiente / ideas
 - Celebración al desbloquear skin en el modal de victoria y ~8 skins de reto (zona con 3 estrellas, rachas de 14/30 días, etc.).
 - Palanca pegada al inicio: arreglados -105 y -143 (con `tools/fixlever.js N`). Siguen así a propósito o sin arreglo posible: -142, -154, -166, -168 (mover inicio o palanca rompe la solución única); -159 y -161 ya la pulsan tarde.

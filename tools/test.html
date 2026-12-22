@@ -3,6 +3,13 @@
 <title>Thingestruz!</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <meta name="theme-color" content="#140f26">
+<meta name="description" content="Puzle pixel-art: pisa todas las baldosas y baja por la torre. Más de 190 plantas, cada zona con una mecánica nueva.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Thingestruz!">
+<meta property="og:description" content="Pisa todas las baldosas y baja por la torre. Puzles pixel-art con hielo, rayos, viento, balsas y más.">
+<meta property="og:image" content="https://delastreet26.github.io/michi-fit/torre/og.png">
+<meta property="og:url" content="https://delastreet26.github.io/michi-fit/torre/">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
@@ -1641,8 +1648,9 @@ function winLevel(){
     <p class="sub">${moves} pasos · 🔥 racha de ${st} ${st===1?'día':'días'}${first?'':' · mejor: '+doneOf(cur).best+' pasos'}</p>
     ${nextBtn}
     <div class="btn3"><button type="button" class="gold" data-a="share">Compartir</button><button type="button" data-a="retry">Repetir</button><button type="button" data-a="map">Mapa</button></div>
+    <button type="button" data-a="story" style="width:100%;margin-top:8px">📸 Imagen para tu historia</button>
     ${!hasNext?'<p class="sub">Has llegado al fondo de la torre. Vuelve pronto: habrá más plantas.</p>':''}`,
-    {share:()=>doShare(share),next:()=>startLevel(next),retry:()=>startLevel(cur),map:()=>{show('map');renderMap();}});
+    {share:()=>doShare(share),story:()=>shareStory(stars,share),next:()=>startLevel(next),retry:()=>startLevel(cur),map:()=>{show('map');renderMap();}});
   NET.submit();
   if(cur===2&&first&&!INST.standalone()&&!save.instAsked){ save.instAsked=true; persist(); setTimeout(()=>{ const c=$('card'); if(!c||$('modal').hidden) return; const d=document.createElement('button'); d.type='button'; d.className='installChip'; d.style.cssText='background:var(--mint);color:#06221a'; d.textContent='📲 Pon Thingestruz en tu pantalla de inicio'; d.onclick=()=>{ closeModal(); openInstall(); }; c.appendChild(d); },900); }
   [...document.querySelectorAll('#starRow span')].forEach((el,k)=>{ if(k<stars) setTimeout(()=>{el.classList.add('on');sfx('star'+k);},250+k*280); });
@@ -1661,7 +1669,48 @@ function shareText(stars){
     row+= i===L.exit?'🚪': ty===T.SECRET?(S.r[i]===0?'💎':'⬛'): ty===T.VOID?'⬛': ty===T.PILLAR?'⬜': ty===T.LEVER?'🕹':ty===T.BUTTON?'🔴':ty===T.MIRROR?'🪞': ty===T.WATER?'🟦': ty===T.FIRE?'🔥': ty===T.EMIT?'⚡': ty===T.FAN?'🌀': ty===T.TRAP?'🕳️':ty===T.LIFT||ty===T.SHAFT?'🛗':ty===T.CART||ty===T.DOCK?'🛒':ty===T.RAIL||ty===T.JUNC?'🛤️':ty===T.PORTAL?'🌌': ty===T.RAFT?'🛶': ty===T.ICEFLOOR?'🧊': ty===T.ARROW?['⬆️','➡️','⬇️','⬅️'][L.adir[i]]:'🟧';}
     g.push(row);}
   const st=streakNow();
-  return `Thingestruz! · Planta ${floorLabel(cur)}\n${'⭐'.repeat(stars)}${'☆'.repeat(3-stars)}  👣 ${moves}${L.gemsTotal?'  💎 '+S.gems+'/'+L.gemsTotal:''}\n${g.join('\n')}\n🔥 Racha: ${st} ${st===1?'día':'días'}`;
+  return `Thingestruz! · Planta ${floorLabel(cur)}\n${'⭐'.repeat(stars)}${'☆'.repeat(3-stars)}  👣 ${moves}${L.gemsTotal?'  💎 '+S.gems+'/'+L.gemsTotal:''}\n${g.join('\n')}\n🔥 Racha: ${st} ${st===1?'día':'días'}\n${gameUrl()}`;
+}
+// public address of the game: where it is hosted when played from the web, this one when played anywhere else
+const PUBLIC_URL='https://delastreet26.github.io/michi-fit/torre/';
+function gameUrl(){ try{ if(location.protocol==='https:'&&!INST.framed()) return location.origin+location.pathname.replace(/index\.html$/,''); }catch(e){} return PUBLIC_URL; }
+// a 1080x1920 picture of the result, made to post on Instagram stories (or anywhere else)
+async function storyCard(stars){
+  try{ await document.fonts.load('64px "Press Start 2P"'); await document.fonts.load('700 48px Rubik'); }catch(e){}
+  const W=1080,H=1920,c=document.createElement('canvas'); c.width=W; c.height=H; const g=c.getContext('2d'); g.imageSmoothingEnabled=false;
+  const bg=g.createLinearGradient(0,0,0,H); bg.addColorStop(0,B.stage||'#1d1636'); bg.addColorStop(1,'#0b0817'); g.fillStyle=bg; g.fillRect(0,0,W,H);
+  let sd=7+cur*13; const rnd=()=>{ sd=(sd*1664525+1013904223)>>>0; return sd/4294967296; };
+  for(let k=0;k<90;k++){ g.globalAlpha=.15+rnd()*.5; g.fillStyle=rnd()<.3?(B.top||'#fff'):'#ffffff'; const q=4+((rnd()*3)|0)*4; g.fillRect((rnd()*W)|0,(rnd()*H)|0,q,q); } g.globalAlpha=1;
+  const ctr=(txt,y,font,col,sh)=>{ g.font=font; g.textAlign='center'; g.textBaseline='alphabetic'; if(sh){ g.fillStyle=sh; g.fillText(txt,W/2+6,y+6); } g.fillStyle=col; g.fillText(txt,W/2,y); };
+  ctr('THINGESTRUZ!',200,'64px "Press Start 2P"','#f8f0e3','#a84a2e');
+  ctr('PLANTA',330,'34px "Press Start 2P"','#a69fc8');
+  const lab=floorLabel(cur); g.font='120px "Press Start 2P"'; const bw=Math.min(900,g.measureText(lab).width+120);
+  g.fillStyle='#0b0817'; g.fillRect(W/2-bw/2-8,360,bw+16,196); g.fillStyle='#e8764f'; g.fillRect(W/2-bw/2,368,bw,180);
+  ctr(lab,500,'120px "Press Start 2P"','#2a1208');
+  ctr(LEVELS[cur].name,640,'700 56px Rubik','#f8f0e3');
+  // the board as it was before the first step (the puzzle, not the solution), scaled in whole pixels
+  { const sv=[S,anim,falling,ghosts,parts,crumbles,flashes]; try{ S=L.init; anim=null; falling=null; ghosts=[]; parts=[]; crumbles=[]; flashes=[]; draw(performance.now()); }catch(e){} [S,anim,falling,ghosts,parts,crumbles,flashes]=sv; }
+  const sc=Math.max(1,Math.floor(Math.min(920/off.width,640/off.height))), bwid=off.width*sc, bhei=off.height*sc, bx=(W-bwid)/2, by=700+(660-bhei)/2;
+  g.fillStyle='#0b0817'; g.fillRect(bx-14,by-14,bwid+28,bhei+28); g.fillStyle=B.stage||'#1d1636'; g.fillRect(bx-6,by-6,bwid+12,bhei+12); g.drawImage(off,bx,by,bwid,bhei);
+  // stars
+  const star=(cx,cy,u,on)=>{ const m=['..X..','.XXX.','XXXXX','.XXX.','.X.X.']; m.forEach((row,yy)=>[...row].forEach((ch,xx)=>{ if(ch==='X'){ g.fillStyle=on?'#ffd75e':'#3a3258'; g.fillRect(cx+(xx-2.5)*u,cy+yy*u,u,u); } })); };
+  for(let k=0;k<3;k++) star(W/2+(k-1)*200,1395,36,k<stars);
+  const st=streakNow(); ctr(`${moves} pasos   ·   racha de ${st} ${st===1?'día':'días'}`,1640,'700 44px Rubik','#f8f0e3');
+  if(L.gemsTotal) ctr(`gemas ${S.gems}/${L.gemsTotal}`,1695,'700 40px Rubik','#5ef2c5');
+  // call to action
+  g.fillStyle='#0b0817'; g.fillRect(70,1730,W-140,150); g.fillStyle='#231b40'; g.fillRect(78,1738,W-156,134);
+  ctr('¿Puedes superarlo?',1790,'700 44px Rubik','#ffd75e');
+  let url=gameUrl().replace(/^https?:\/\//,'').replace(/\/$/,''), fs=40; g.font='700 '+fs+'px Rubik'; while(g.measureText(url).width>W-200&&fs>20){ fs-=2; g.font='700 '+fs+'px Rubik'; }
+  ctr(url,1850,'700 '+fs+'px Rubik','#f8f0e3');
+  return new Promise(res=>c.toBlob(res,'image/png'));
+}
+async function shareStory(stars,text){
+  toast('Preparando la imagen…');
+  let blob; try{ blob=await storyCard(stars); }catch(e){ toast('No he podido crear la imagen'); return; }
+  const file=new File([blob],'thingestruz-planta-'+(cur+1)+'.png',{type:'image/png'});
+  try{ if(navigator.canShare&&navigator.canShare({files:[file]})){ await navigator.share({files:[file],text:text}); return; } }catch(e){ if(e&&e.name==='AbortError') return; }
+  const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=file.name; document.body.appendChild(a); a.click(); a.remove();
+  toast('Imagen guardada: súbela a tu historia');
 }
 function doShare(text){
   const fallback=()=>{
@@ -1676,7 +1725,7 @@ function doShare(text){
 /* modal + toast */
 function modal(html,actions){
   $('card').innerHTML=html; $('modal').hidden=false;
-  $('card').querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{ const a=b.dataset.a; if(a!=='share') closeModal(); actions[a]&&actions[a](); });
+  $('card').querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{ const a=b.dataset.a; if(a!=='share'&&a!=='story') closeModal(); actions[a]&&actions[a](); });
 }
 function closeModal(){$('modal').hidden=true;}
 let toastT=0;
