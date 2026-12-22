@@ -34,7 +34,7 @@ El alojamiento público (GitHub Pages + backend de ranking en Cloudflare Worker)
 - Balsa (`b`, tipo `T.RAFT`): flota sobre agua. Se sube andando hacia ella desde la orilla; con ella debajo, andar hacia agua la
   mueve contigo, andar hacia tierra te baja y ella se queda. No cuenta como baldosa. Desde la balsa también se toca una palanca
   vecina y se empuja un bloque de hielo (empujar «desde el agua»). Dos balsas no se pueden subir una sobre otra.
-  Plantas -178…-187 balsa (-188…-190: ventiladores giratorios; -191…-193: zona «LA LINTERNA», espejo→rayo→ventilador con rayo→fuego, hechas a mano sobre plantilla + `genr.js`; -199: rayo a pedido (palanca+rayo+ventilador con rayo); -198: viento tapado (interruptor+compuerta+ventilador); -194…-197: dos soplos, aduana (balsa+portal), salto helado y cruce con atajo; mismo método; El Faro acaba con tres; desde la -181 es la zona nueva «EL MUELLE»: paleta, fondo y música propios).
+  Orden de -178…-199 pensado para que cada zona acabe en su nivel más duro (-180 Archipiélago, -190 Faro y barca). Plantas -178…-187 balsa (-188…-190: ventiladores giratorios; -191…-193: zona «LA LINTERNA», espejo→rayo→ventilador con rayo→fuego, hechas a mano sobre plantilla + `genr.js`; -199: rayo a pedido (palanca+rayo+ventilador con rayo); -198: viento tapado (interruptor+compuerta+ventilador); -194…-197: dos soplos, aduana (balsa+portal), salto helado y cruce con atajo; mismo método; El Faro acaba con tres; desde la -181 es la zona nueva «EL MUELLE»: paleta, fondo y música propios).
 - Pistas (💡): `const SOLS` = solución más corta sin gemas por nivel. Regenerar con
   `ANY=1 node tools/gensol2.js` y pegar el JSON si cambia algún nivel.
 - Editor ("Taller", modo creador: tocar 5 veces el logo): categorías, deshacer/rehacer, informe de análisis,
@@ -70,5 +70,5 @@ El alojamiento público (GitHub Pages + backend de ranking en Cloudflare Worker)
 - Gemas en zonas de viento y vagonetas, diseñadas a mano (p. ej. ramal opcional).
 - Botón de vía que mande dos vagonetas a la vez (hoy solo manda la primera estación adyacente) y aviso en el editor.
 - Poner la 🕹️ Palanca también en la pestaña Vías del editor.
-- Revisar la planta -90 (fuegos y compuertas no son imprescindibles según el analizador).
+- Jefes de zona: -90 (37 pasos) y -110 (30 pasos) ya reforzados con `tools/harden.js` (GROW=1 amplía el tablero). Siguen flojos: -70 (16 pasos, dos pisos), -10 y los demás finales de zona de ~20 pasos.
 - Probar con gente real, decidir ritmo de desbloqueo (todo abierto vs. diario), y al final alojamiento público + ranking.

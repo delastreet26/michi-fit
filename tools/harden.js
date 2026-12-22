@@ -3,7 +3,8 @@
 const fs=require('fs');const {parseLevel}=require('./core.js');const {nshort,rnd,solveInfo}=require('./genr.js');
 const html=fs.readFileSync(require('path').resolve(__dirname,'../torre/index.html'),'utf8');
 const LEVELS=eval(html.match(/const LEVELS = (\[[\s\S]*?\]);\n\/\/ LOGIC CORE/)[1]);
-const n=+process.argv[2], IT=+process.argv[3]||800; const def=LEVELS[n-1]; const H=def.map.length, W=def.map[0].length;
+const n=+process.argv[2], IT=+process.argv[3]||800; const def0=LEVELS[n-1]; const def=JSON.parse(JSON.stringify(def0));
+if(process.env.GROW){ const f=def.map.join('').includes('=')?'=':'.'; if(def.map.some(r=>/^-+$/.test(r))){ def.map=def.map.map(r=>r+(/^-+$/.test(r)?'-':f)); } else { def.map=def.map.map(r=>r+(/^~+$/.test(r)?'~':f)); def.map.push(f.repeat(def.map[0].length)); } } const H=def.map.length, W=def.map[0].length;
 const fixedRow=y=>/^-+$/.test(def.map[y]);
 const cells=[]; for(let y=0;y<H;y++) if(!fixedRow(y)) for(let x=0;x<W;x++) cells.push([x,y]);
 const get=(m,x,y)=>m[y][x]; const set=(m,x,y,c)=>{const a=m.map(r=>r.split(''));a[y][x]=c;return a.map(r=>r.join(''));};
