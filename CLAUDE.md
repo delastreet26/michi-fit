@@ -70,5 +70,5 @@ El alojamiento público (GitHub Pages + backend de ranking en Cloudflare Worker)
 - Gemas en zonas de viento y vagonetas, diseñadas a mano (p. ej. ramal opcional).
 - Botón de vía que mande dos vagonetas a la vez (hoy solo manda la primera estación adyacente) y aviso en el editor.
 - Poner la 🕹️ Palanca también en la pestaña Vías del editor.
-- Jefes de zona: -90 (37 pasos) y -110 (30 pasos) ya reforzados con `tools/harden.js` (GROW=1 amplía el tablero). Siguen flojos: -70 (16 pasos, dos pisos), -10 y los demás finales de zona de ~20 pasos.
+- Jefes de zona: -90 (37 pasos) y -110 (30 pasos) ya reforzados con `tools/harden.js` (GROW=1 amplía el tablero). -70 ya es jefe (33 pasos, dos pisos, bloques mensajeros). Siguen flojos: -10 y los demás finales de zona de ~20 pasos. Falta un jefe para La Linterna (-200): los intentos con plantilla + genr.js (espejo+rayo+ventilador, 30+ pasos) no dieron nivel con solución única.
 - Probar con gente real, decidir ritmo de desbloqueo (todo abierto vs. diario), y al final alojamiento público + ranking.
