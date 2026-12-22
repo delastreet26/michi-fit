@@ -53,6 +53,7 @@ El alojamiento público (GitHub Pages + backend de ranking en Cloudflare Worker)
   decisiones; así salieron las plantas -178…-187. Luego se revisa a mano con `stats.js`. OJO: `analyze` cuenta mal si hay ciclos
   (la balsa los crea): fíate del nº de caminos mínimos, no de «sols».
 - `playlv.js` (`N=195 node playlv.js`) — juega la solución de una planta con el teclado en el navegador. `evcheck.js` — qué eventos usa una solución. `genr.js` admite `need:[...]` (eventos que debe usar la solución) y `essential:true`.
+- `audit.js A B` — mide la dificultad de las plantas (pasos, % de azar, trampas). `harden.js N` — busca una variante más difícil con las mismas piezas (MAXC, MINLEN y RESTRICT=1 ajustan la búsqueda). Se usó en -77, -84, -88 y -141.
 - `leverscan.js` — lista niveles con la palanca a ≤3 casillas del inicio (demasiado fácil).
 - `diff.js N` — proxies de dificultad (estados, % de aciertos al azar).
 - Casi todos escriben salidas en el directorio actual; ejecútalos desde `tools/`.
