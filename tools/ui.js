@@ -1,0 +1,13 @@
+const {chromium}=require('playwright');
+(async()=>{const b=await chromium.launch();const p=await b.newPage({viewport:{width:390,height:780}});const errs=[];p.on('pageerror',e=>errs.push(e.message));p.on('console',m=>{if(m.type()==='error')errs.push(m.text());});
+await p.goto('file://'+require('path').resolve(__dirname,'../torre/index.html'));await p.waitForTimeout(800);
+await p.evaluate(()=>{save.seen=MECH.map(m=>m.k);for(let i=0;i<64;i++)save.done[LEVELS[i].name]={stars:3,best:1,gems:0};persist();renderMap();});await p.waitForTimeout(1200);
+await p.screenshot({path:'u_map.png'});
+await p.evaluate(()=>{const tw=document.getElementById('tower');tw.scrollTop=document.querySelector('.band[data-z="12"]').offsetTop-100;});await p.waitForTimeout(1500);await p.screenshot({path:'u_map2.png'});
+await p.evaluate(()=>{const tw=document.getElementById('tower');tw.scrollTop=document.querySelector('.band[data-z="17"]').offsetTop-100;});await p.waitForTimeout(1500);await p.screenshot({path:'u_map3.png'});
+await p.click('#bSkin');await p.waitForTimeout(400);await p.screenshot({path:'u_skin.png'});await p.evaluate(()=>closeModal());
+await p.click('#bRank');await p.waitForTimeout(800);await p.screenshot({path:'u_rank.png'});await p.evaluate(()=>closeModal());
+await p.evaluate(()=>{startLevel(9);});await p.waitForTimeout(500);await p.evaluate(()=>winLevel());await p.waitForTimeout(1500);await p.screenshot({path:'u_win.png'});
+await p.evaluate(()=>{closeModal();startLevel(70);});await p.waitForTimeout(300);await p.evaluate(()=>loseFall('beam'));await p.waitForTimeout(500);await p.screenshot({path:'u_die1.png'});
+await p.evaluate(()=>{closeModal();loseFall('burn');});await p.waitForTimeout(900);await p.screenshot({path:'u_die2.png'});
+console.log(errs);await b.close();})();

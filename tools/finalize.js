@@ -1,0 +1,12 @@
+const {analyze}=require('./core.js'); const fs=require('fs');
+const lv=eval(fs.readFileSync('final.js','utf8'));
+let bad=0;
+lv.forEach((l,i)=>{const a=analyze(l.map,3e6);
+  l.par=Math.round((a.shortest*1.5+10)/5)*5;
+  if(a.sols<1||a.aborted) bad++;
+  console.log(String(i+1).padStart(2), l.name.padEnd(18), a.sols>0?'OK ':'NO!', `sols=${a.sols} gemas=${a.solsAll} len=${a.shortest}/${a.shortestAll} trampas=${(a.dead/(a.states+1)).toFixed(2)} estados=${a.states} par=${l.par}${l.limit?' limite='+l.limit:''}`);});
+const out='['+lv.map(l=>'\n  '+JSON.stringify(l)).join(',')+'\n]';
+let s=fs.readFileSync(require('path').resolve(__dirname,'../torre/index.html'),'utf8');
+s=s.replace(/const LEVELS = \[[\s\S]*?\];\n\/\/ LOGIC CORE/,()=>'const LEVELS = '+out+';\n// LOGIC CORE');
+fs.writeFileSync(require('path').resolve(__dirname,'../torre/index.html'),s);
+console.log('bad',bad);

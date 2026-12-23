@@ -1,0 +1,27 @@
+{
+ "id": "amanecer",
+ "variante": "lofi",
+ "titulo": "Amanecer en el ventanal",
+ "duracion": 64.44,
+ "bpm": 83,
+ "lufs": -14,
+ "tp": -3.4,
+ "marcas": [
+  {
+   "seccion": "intro",
+   "t": 0.5
+  },
+  {
+   "seccion": "A",
+   "t": 6.283132530120483
+  },
+  {
+   "seccion": "B",
+   "t": 29.415662650602428
+  },
+  {
+   "seccion": "fin",
+   "t": 52.548192771084416
+  }
+ ]
+}

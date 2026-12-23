@@ -1,0 +1,27 @@
+{
+ "id": "nocturno",
+ "variante": "lofi",
+ "titulo": "Nocturno del tejado",
+ "duracion": 46.47,
+ "bpm": 60,
+ "lufs": -14,
+ "tp": -3.41,
+ "marcas": [
+  {
+   "seccion": "intro",
+   "t": 0.5
+  },
+  {
+   "seccion": "A",
+   "t": 4.5
+  },
+  {
+   "seccion": "B",
+   "t": 20.499999999999996
+  },
+  {
+   "seccion": "fin",
+   "t": 36.499999999999986
+  }
+ ]
+}

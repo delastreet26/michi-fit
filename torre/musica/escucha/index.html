@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Torre de Baldosas · Escucha</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Rubik:wght@400;500;700&display=swap">
+<style>
+/* VOICE: íntima y acogedora, como el menú de un RPG de noche; frases cortas, de tú.
+   IDEA: la sala de estudio de la torre: el ventanal cambia con la variante que suena.
+   PICTURE: la escena pixel art del personaje coral estudiando, grande, animada, arriba.
+   COLOUR and TYPE: noche de la torre #140f26, coral #e8764f, oro #ffd75e · Press Start 2P para rótulos, Rubik para leer.
+   LAYOUT: escena + título; lista de temas con tres botones de variante; opinión; propuesta; reproductor fijo abajo. */
+:root{color-scheme:dark;--bg:#140f26;--panel:#231b40;--panel2:#2c2350;--line:#0b0817;--ink:#f8f0e3;--muted:#b3acd4;
+  --coral:#e8764f;--coral-d:#a84a2e;--gold:#ffd75e;--mint:#5ef2c5;--sky:#7cc8f0;--lila:#a98cff;
+  --pix:"Press Start 2P",ui-monospace,monospace;--body:"Rubik",system-ui,-apple-system,"Segoe UI",sans-serif}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:20px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--body);overflow-x:clip;padding-bottom:120px}
+.wrap{max-width:1000px;margin:0 auto;padding:0 max(4vw,14px)}
+header{padding:22px 0 8px}
+h1{font:400 clamp(17px,3.4vw,26px)/1.45 var(--pix);margin:0 0 6px;text-shadow:3px 3px 0 var(--coral-d);text-wrap:balance}
+h1 span{color:var(--coral)}
+.sub{color:var(--muted);margin:0 0 16px;max-width:62ch}
+.escena{position:relative;border:4px solid var(--line);border-radius:10px;overflow:hidden;box-shadow:0 6px 0 var(--line);background:#000;aspect-ratio:16/9}
+.escena canvas{width:100%;height:100%;display:block;image-rendering:pixelated}
+.cartel{position:absolute;left:10px;bottom:10px;background:rgba(11,8,23,.82);border:2px solid var(--line);border-radius:6px;padding:6px 10px;font:400 10px/1.6 var(--pix);color:var(--gold);max-width:calc(100% - 20px)}
+.vars{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0 4px}
+.vars button,.vb{font:500 15px var(--body);color:var(--ink);background:var(--panel);border:3px solid var(--line);border-radius:8px;min-height:44px;padding:8px 14px;cursor:pointer;box-shadow:0 3px 0 var(--line)}
+.vars button[aria-pressed=true]{background:var(--coral);color:#1b0d06}
+button:focus-visible,textarea:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+h2{font:400 13px/1.6 var(--pix);color:var(--gold);margin:34px 0 12px}
+.tema{background:var(--panel);border:3px solid var(--line);border-radius:10px;padding:16px;margin-bottom:14px;box-shadow:0 4px 0 var(--line)}
+.tema h3{font:700 20px/1.2 var(--body);margin:0 0 4px}
+.meta{color:var(--muted);font-size:14px;margin:0 0 4px}
+.desc{margin:0 0 12px;font-size:15px}
+.fila{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.vb{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;width:100%}
+.vb small{color:var(--muted);font-size:13px;white-space:nowrap}
+.vb[data-v=dia]{border-top-color:var(--sky)}.vb[data-v=noche]{border-top-color:var(--lila)}.vb[data-v=lofi]{border-top-color:var(--coral)}.vb[data-v=lluvia]{border-top-color:var(--mint)}
+.vb.suena{background:var(--panel2);outline:3px solid var(--gold)}
+.vb .n{font-weight:700}
+.op{margin-top:12px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.op span{font-size:14px;color:var(--muted);margin-right:4px}
+.op button{font:500 14px var(--body);color:var(--ink);background:transparent;border:2px solid #3b3160;border-radius:20px;min-height:36px;padding:4px 12px;cursor:pointer}
+.op button[aria-pressed=true]{background:var(--mint);color:#06231a;border-color:var(--mint)}
+textarea{width:100%;margin-top:8px;font:16px/1.4 var(--body);color:var(--ink);background:#1a1433;border:2px solid #3b3160;border-radius:8px;padding:8px 10px;min-height:44px;resize:vertical}
+.copiar{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.btn{font:700 15px var(--body);background:var(--gold);color:#241a00;border:3px solid var(--line);border-radius:8px;min-height:44px;padding:8px 16px;cursor:pointer;box-shadow:0 3px 0 var(--line)}
+.aviso{color:var(--mint);font-size:14px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:left;padding:8px 6px;border-bottom:1px solid #2f2756;vertical-align:top}
+th{color:var(--muted);font-weight:500;font-size:13px}
+td.num{text-align:right;white-space:nowrap}
+.ok{color:var(--mint);white-space:nowrap}.pend{color:var(--muted);white-space:nowrap}
+.nota{font-size:14px;color:var(--muted)}
+.player{position:fixed;left:0;right:0;bottom:0;background:#0f0b1f;border-top:3px solid var(--line);padding:10px max(4vw,14px) calc(10px + env(safe-area-inset-bottom,0px));z-index:5}
+.pl{max-width:1000px;margin:0 auto;display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 12px;align-items:center}
+.ctr{display:flex;gap:6px;grid-row:span 2}
+.ctr button{width:44px;height:44px;border-radius:50%;border:3px solid var(--line);background:var(--panel2);color:var(--ink);font-size:16px;cursor:pointer;display:grid;place-items:center}
+.ctr #pp{background:var(--coral);color:#1b0d06;width:50px;height:50px}
+.np{font-size:15px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bar{display:flex;gap:8px;align-items:center;font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+input[type=range]{flex:1;accent-color:var(--coral);height:28px}
+@media(max-width:600px){.fila{grid-template-columns:minmax(0,1fr)}.vb{flex-direction:row;justify-content:space-between;align-items:center}
+  .stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid #2f2756}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:7em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6.5em;margin-inline-start:-7em;color:var(--muted);font-size:13px}.stack td:empty{display:none}}
+@media(prefers-reduced-motion:reduce){.escena canvas{animation:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <h1>Torre de Baldosas <span>· música para concentrarse</span></h1>
+  <p class="sub">Primeras muestras: tres temas originales en versión Día, Noche y Lofi. Escúchalas y dime qué te parecen. Cuando suena una variante, el ventanal cambia con ella.</p>
+  <div class="escena"><canvas id="cv" width="192" height="108" aria-label="El personaje coral estudiando junto al ventanal de la torre"></canvas><div class="cartel" id="cartel">Pulsa una pista para empezar</div></div>
+  <div class="vars" role="group" aria-label="Ver la escena como">
+    <button data-esc="dia" aria-pressed="true">Día</button><button data-esc="noche" aria-pressed="false">Noche</button><button data-esc="lofi" aria-pressed="false">Lofi</button><button data-esc="lluvia" aria-pressed="false">Lluvia</button>
+  </div>
+</header>
+
+<h2>Muestras</h2>
+<div id="temas"></div>
+
+<h2>Tu opinión</h2>
+<p class="nota">Marca cada versión y escribe lo que quieras cambiar. Se guarda en este navegador. Luego pulsa el botón y pégame el texto en el chat.</p>
+<div class="copiar"><button class="btn" id="copiar">Copiar mis opiniones</button><span class="aviso" id="aviso" role="status"></span></div>
+
+<h2>Lista de temas propuesta</h2>
+<table class="stack"><thead><tr><th>Título</th><th>Tono</th><th>Compás</th><th>Tempo</th><th>Estado</th></tr></thead><tbody id="prop"></tbody></table>
+<p class="nota">Tempo de la variante Día. Noche va a ×0,8 y Lofi a ×0,86. Las cinco últimas son canciones del juego reorquestadas.</p>
+<p class="nota">Actualizado el 6 de diciembre de 2026 · Todo el audio está sintetizado y normalizado a −14 LUFS.</p>
+</div>
+
+<div class="player" role="region" aria-label="Reproductor">
+  <div class="pl">
+    <div class="ctr"><button id="prev" aria-label="Anterior">◀◀</button><button id="pp" aria-label="Reproducir">▶</button><button id="next" aria-label="Siguiente">▶▶</button></div>
+    <div class="np" id="np">Nada sonando</div>
+    <div class="bar"><span id="tc">0:00</span><input type="range" id="seek" min="0" max="1000" value="0" aria-label="Posición"><span id="td">0:00</span></div>
+  </div>
+</div>
+<audio id="au" preload="none"></audio>
+
+<script>// Escena pixel art 192×108 (×10 = 1920×1080): el personaje coral estudiando junto al ventanal.
+// La usan la página de escucha (navegador) y la portada y el vídeo (Node + canvas en Chromium).
+// dibujarEscena(ctx, variante, t)  ·  variante: 'dia' | 'noche' | 'lofi' | 'lluvia'
+(function (raiz) {
+  const W = 192, H = 108;
+  const PAL = {
+    dia:    { cielo: ['#7cc8f0', '#bfe6f7', '#ffe7c2'], pared: '#4a3d6e', paredC: '#5b4c84', paredO: '#3a2f58', mesa: '#a8683c', mesaO: '#6e3f22', suelo: '#2e2550', sueloC: '#3a3063', luz: 0, tejados: '#6a7fb0', astro: '#fff3b0' },
+    noche:  { cielo: ['#0d1238', '#1d2560', '#33407e'], pared: '#211a3d', paredC: '#2a2250', paredO: '#160f2b', mesa: '#6e4a36', mesaO: '#432a1d', suelo: '#18122e', sueloC: '#201839', luz: 1, tejados: '#141a40', astro: '#f4f1d8' },
+    lofi:   { cielo: ['#3a2a6e', '#b55a7a', '#ffb070'], pared: '#3b2b4f', paredC: '#4a3863', paredO: '#2a1d3a', mesa: '#8c5534', mesaO: '#5a3320', suelo: '#251a36', sueloC: '#302246', luz: 1, tejados: '#3a2550', astro: '#ffd9a0' },
+  };
+  PAL.lluvia = Object.assign({}, PAL.noche, { cielo: ['#141b33', '#222c4a', '#323e5e'], tejados: '#1a2038' });
+
+  function azar(s) { return () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; }; }
+
+  function dibujarEscena(o, variante, t) {
+    const p = PAL[variante] || PAL.dia;
+    const P = (x, y, w, h, c) => { o.fillStyle = c; o.fillRect(x | 0, y | 0, w, h); };
+    const rnd = azar(7);
+    // pared de baldosas
+    P(0, 0, W, H, p.pared);
+    for (let y = 0; y < 86; y += 8) for (let x = (y / 8) % 2 ? -6 : 0; x < W; x += 12) {
+      P(x + 1, y + 1, 10, 6, p.paredC); P(x + 1, y + 7, 11, 1, p.paredO); P(x + 11, y + 1, 1, 7, p.paredO);
+    }
+    // ventanal en arco
+    const vx = 92, vy = 8, vw = 84, vh = 70;
+    P(vx - 3, vy + 8, vw + 6, vh - 5, '#1b1328');
+    for (let i = 0; i < 12; i++) { const r = vw / 2 + 3, d = Math.round(r - Math.sqrt(Math.max(0, r * r - (12 - i) * (12 - i) * 3.2))); P(vx - 3 + d, vy - 4 + i, vw + 6 - 2 * d, 1, '#1b1328'); }
+    // cielo con degradado por bandas (dithering de 16 bits)
+    for (let y = vy - 2; y < vy + vh; y++) {
+      const f = (y - vy) / vh, i = f < .5 ? 0 : 1, g = f < .5 ? f * 2 : (f - .5) * 2;
+      for (let x = vx; x < vx + vw; x++) {
+        const r = vw / 2, cx = vx + r, dy = vy + 10 - y;
+        if (y < vy + 10 && (x - cx) * (x - cx) + dy * dy * 3.2 > r * r) continue;
+        const usar = ((x + y) % 2 === 0 ? g + .12 : g - .12) > .5 ? p.cielo[i + 1] : p.cielo[i];
+        P(x, y, 1, 1, usar);
+      }
+    }
+    // astro: sol, luna o sol poniente
+    const ax = variante === 'dia' ? 148 : variante === 'lofi' ? 118 : 154, ay = variante === 'dia' ? 24 : variante === 'lofi' ? 52 : 22;
+    if (variante !== 'lluvia') {
+      for (let dy = -6; dy <= 6; dy++) for (let dx = -6; dx <= 6; dx++) if (dx * dx + dy * dy <= 30) P(ax + dx, ay + dy, 1, 1, p.astro);
+      if (variante === 'noche') for (let dy = -6; dy <= 6; dy++) for (let dx = -6; dx <= 6; dx++) if ((dx - 3) * (dx - 3) + (dy + 2) * (dy + 2) <= 22 && dx * dx + dy * dy <= 30) P(ax + dx, ay + dy, 1, 1, p.cielo[0]);
+    }
+    // estrellas que parpadean / nubes
+    if (variante === 'noche' || variante === 'lofi') {
+      for (let k = 0; k < 18; k++) { const x = vx + 4 + rnd() * (vw - 8), y = vy + 2 + rnd() * 36, ph = rnd() * 6;
+        const on = Math.sin(t / 700 + ph * 3) > -.2; if (on) P(x, y, 1, 1, variante === 'lofi' ? '#ffe6c8' : '#fff6ea');
+        if (Math.sin(t / 900 + ph * 5) > .93) { P(x - 1, y, 3, 1, '#fff6ea'); P(x, y - 1, 1, 3, '#fff6ea'); } }
+    }
+    if (variante === 'dia') {
+      for (const [cx, cy, s] of [[106, 30, 1], [128, 18, .8], [160, 44, 1.1]]) {
+        const x = (cx - vx + t / 900 * s) % (vw + 30) + vx - 15;
+        P(x, cy, 16 * s, 3, '#ffffff'); P(x + 3, cy - 2, 9 * s, 2, '#ffffff'); P(x + 2, cy + 3, 14 * s, 1, '#d8eefa');
+      }
+    }
+    // tejados de la ciudad al fondo
+    for (let x = vx; x < vx + vw; x += 1) {
+      const h = 6 + Math.floor((Math.sin(x * .37) + Math.sin(x * .13) + 2) * 3) + ((x % 17) < 5 ? 5 : 0);
+      P(x, vy + vh - h, 1, h, p.tejados);
+    }
+    if (p.luz) for (let k = 0; k < 9; k++) { const x = vx + 5 + ((k * 37) % (vw - 10)), y = vy + vh - 5 - (k * 7) % 9;
+      if (Math.sin(t / 1500 + k * 2.1) > -.6) P(x, y, 2, 2, '#ffd75e'); }
+    // lluvia en el cristal
+    if (variante === 'lluvia') {
+      for (let k = 0; k < 60; k++) { const sx = vx + (k * 53) % vw, v = 40 + (k % 7) * 9;
+        const y = vy + ((k * 31 + t / 1000 * v) % (vh + 10)) - 6;
+        if (y > vy - 2 && y < vy + vh - 3) P(sx, y, 1, 3, 'rgba(190,210,255,.55)'); }
+      for (let k = 0; k < 12; k++) { const x = vx + 3 + (k * 29) % (vw - 6), y = vy + 14 + (k * 17) % 46; P(x, y, 1, 2, 'rgba(220,235,255,.7)'); }
+    }
+    // parteluces del ventanal
+    P(vx + vw / 2 - 1, vy - 4, 2, vh + 4, '#1b1328'); P(vx, vy + 34, vw, 2, '#1b1328');
+    P(vx - 5, vy + vh, vw + 10, 4, '#8a7aa8'); P(vx - 5, vy + vh, vw + 10, 1, '#b6a8d0');
+    // luz cálida de la lámpara
+    if (p.luz) {
+      o.save(); o.globalAlpha = .16 + .02 * Math.sin(t / 400);
+      for (let r = 46; r > 0; r -= 6) { o.globalAlpha = .045; o.fillStyle = '#ffcf7a'; o.beginPath(); o.arc(30, 58, r, 0, Math.PI * 2); o.fill(); }
+      o.restore();
+    }
+    // suelo
+    P(0, 86, W, 22, p.suelo);
+    for (let x = 0; x < W; x += 16) { P(x, 86, 1, 22, p.sueloC); }
+    P(0, 94, W, 1, p.sueloC); P(0, 102, W, 1, p.sueloC);
+    // estantería
+    P(4, 20, 34, 3, p.mesaO); P(4, 38, 34, 3, p.mesaO);
+    const LIB = ['#e8764f', '#5ef2c5', '#ffd75e', '#a98cff', '#ff8f9c', '#4be3ff'];
+    for (let k = 0, x = 6; k < 8; k++) { const h = 9 + (k * 5) % 6; P(x, 20 - h, 3, h, LIB[k % 6]); P(x, 20 - h, 1, h, 'rgba(255,255,255,.25)'); x += 4; }
+    for (let k = 0, x = 7; k < 5; k++) { const h = 8 + (k * 3) % 7; P(x, 38 - h, 4, h, LIB[(k + 2) % 6]); x += 5; }
+    P(32, 33, 4, 5, '#5a8f5a'); P(31, 31, 2, 2, '#7ec07e'); P(34, 30, 2, 3, '#7ec07e');
+    // mesa
+    P(14, 70, 150, 4, p.mesa); P(14, 70, 150, 1, '#d18a55'); P(14, 74, 150, 2, p.mesaO);
+    P(20, 76, 4, 12, p.mesaO); P(154, 76, 4, 12, p.mesaO);
+    // lámpara
+    P(27, 66, 8, 4, '#2b2140'); P(30, 50, 2, 16, '#2b2140'); P(24, 44, 14, 7, '#e8764f'); P(24, 44, 14, 1, '#ffa784');
+    if (p.luz) P(26, 51, 10, 1, '#fff3b0');
+    // libros y taza
+    P(40, 64, 20, 3, '#5ef2c5'); P(41, 61, 18, 3, '#a98cff'); P(42, 58, 16, 3, '#ffd75e');
+    P(124, 62, 7, 8, '#f8f0e3'); P(131, 64, 2, 4, '#f8f0e3'); P(125, 63, 5, 1, '#8b5a3c');
+    for (let k = 0; k < 3; k++) { const y = 58 - ((t / 90 + k * 6) % 16), x = 126 + k * 2 + Math.round(Math.sin((t / 300) + k + y * .4)); P(x, y, 1, 2, 'rgba(255,255,255,.45)'); }
+    // libro abierto delante del personaje
+    P(82, 66, 26, 4, '#f8f0e3'); P(94, 66, 2, 4, '#c8b89a'); for (let k = 0; k < 3; k++) { P(84, 67 + k, 8, 1, '#c8b89a'); P(98, 67 + k, 8, 1, '#c8b89a'); }
+    // personaje coral (sprite del juego a ×2) asomando tras la mesa
+    const pj = (x, y, w, h, c) => P(70 + x * 2, 40 + y * 2, w * 2, h * 2, c);
+    const oc = '#e8764f', hl = '#ffa784', d = '#b0502f', k = '#1b1328', w = '#fff6ea', ch = '#ff8f9c';
+    const glow = Math.floor(t / 600) % 2 ? '#ffd75e' : '#fff3b0';
+    const parp = (t % 4200) < 140;
+    const bob = Math.round(Math.sin(t / 900)) ;
+    const y0 = bob * .5;
+    pj(7, 0 + y0, 2, 2, glow); pj(8, 2 + y0, 1, 2, d);
+    pj(4, 4 + y0, 8, 1, oc); pj(3, 5 + y0, 10, 10, oc);
+    pj(4, 5 + y0, 3, 1, hl); pj(4, 6 + y0, 1, 2, hl); pj(12, 6 + y0, 1, 8, d);
+    if (parp) { pj(5, 9 + y0, 2, 1, k); pj(9, 9 + y0, 2, 1, k); }
+    else { pj(5, 8 + y0, 2, 2, k); pj(9, 8 + y0, 2, 2, k); pj(5, 8 + y0, 1, 1, w); pj(9, 8 + y0, 1, 1, w); }
+    pj(4, 11 + y0, 1, 1, ch); pj(11, 11 + y0, 1, 1, ch);
+    // la mesa tapa la parte de abajo
+    P(14, 70, 150, 4, p.mesa); P(14, 70, 150, 1, '#d18a55');
+    P(82, 66, 26, 4, '#f8f0e3'); P(94, 66, 2, 4, '#c8b89a');
+    // manitas sujetando el libro
+    P(80, 66, 4, 3, oc); P(106, 66, 4, 3, oc);
+    // notas musicales que flotan
+    for (let k = 0; k < 2; k++) {
+      const f = ((t / 4000) + k * .5) % 1, x = 112 + k * 10 + Math.sin(f * 6 + k) * 3, y = 54 - f * 30;
+      o.globalAlpha = Math.sin(f * Math.PI) * .8;
+      P(x, y, 2, 2, '#ffd75e'); P(x + 2, y - 5, 1, 6, '#ffd75e'); P(x + 2, y - 5, 2, 1, '#ffd75e');
+      o.globalAlpha = 1;
+    }
+  }
+  const api = { dibujarEscena, W, H };
+  if (typeof module !== 'undefined') module.exports = api; else raiz.Escena = api;
+})(this);
+</script>
+<script>
+{
+const PISTAS = [{"id":"amanecer","titulo":"Amanecer en el ventanal","desc":"La primera luz entra por el ventanal y calienta las baldosas.","compas":"4/4","tono":"re mayor","vs":[{"v":"dia","nombre":"Día","archivo":"audio/muestra-amanecer-dia.mp3","dur":56.53,"bpm":96,"lufs":-14.03,"tipo":"muestra","tono":"re mayor"},{"v":"noche","nombre":"Noche","archivo":"audio/muestra-amanecer-noche.mp3","dur":69,"bpm":77,"lufs":-14,"tipo":"muestra","tono":"re menor"},{"v":"lofi","nombre":"Lofi","archivo":"audio/muestra-amanecer-lofi.mp3","dur":64.44,"bpm":83,"lufs":-14,"tipo":"muestra","tono":"re mayor"}]},{"id":"nocturno","titulo":"Nocturno del tejado","desc":"Sobre las tejas, con la ciudad dormida y el viento tibio.","compas":"6/8","tono":"la dórico","vs":[{"v":"dia","nombre":"Día","archivo":"audio/muestra-nocturno-dia.mp3","dur":40.69,"bpm":70,"lufs":-14,"tipo":"muestra","tono":"la mixolidio"},{"v":"noche","nombre":"Noche","archivo":"audio/muestra-nocturno-noche.mp3","dur":45.16,"bpm":62,"lufs":-14,"tipo":"muestra","tono":"la dórico"},{"v":"lofi","nombre":"Lofi","archivo":"audio/muestra-nocturno-lofi.mp3","dur":46.47,"bpm":60,"lufs":-14,"tipo":"muestra","tono":"la dórico"}]},{"id":"te","titulo":"Té en la sala de mapas","desc":"Una taza humeante sobre los planos de la torre.","compas":"4/4","tono":"fa mayor","vs":[{"v":"dia","nombre":"Día","archivo":"audio/muestra-te-dia.mp3","dur":58.65,"bpm":92,"lufs":-14.03,"tipo":"muestra","tono":"fa mayor"},{"v":"noche","nombre":"Noche","archivo":"audio/muestra-te-noche.mp3","dur":71.45,"bpm":74,"lufs":-14,"tipo":"muestra","tono":"fa dórico"},{"v":"lofi","nombre":"Lofi","archivo":"audio/muestra-te-lofi.mp3","dur":67.31,"bpm":79,"lufs":-14,"tipo":"muestra","tono":"fa mayor"}]}];
+const PROP = [
+  ['Amanecer en el ventanal','re mayor','4/4','96'],['Té en la sala de mapas','fa mayor','4/4','92'],['Nocturno del tejado','la dórico','6/8','70'],
+  ['Escarcha en los cristales','mi eólico','6/8','60'],['Conductos de viento','sol mixolidio','6/8','76'],['Relojería del almacén','la mixolidio','4/4','88'],
+  ['Biblioteca de baldosas','si♭ mayor','4/4','84'],['El jardín colgante','do lidio','4/4','90'],['Carta a casa','mi♭ mayor','6/8','66'],
+  ['Lluvia en la escalera','si dórico','4/4','78'],['Faro del núcleo','re dórico','4/4','80'],['Hasta el último piso','do → re mayor','4/4','100'],
+  ['Tema de la torre (reorquestado)','do mayor','4/4','100'],['Ventanal (reorquestado)','re mixolidio','4/4','92'],['Aliento helado (reorquestado)','mi dórico','6/8','62'],
+  ['Engranajes (reorquestado)','sol mixolidio','6/8','80'],['Pulso (reorquestado)','re menor','4/4','88']];
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const mmss = s => !isFinite(s) ? '0:00' : Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0');
+let op = {}; try { op = JSON.parse(localStorage.getItem('torre-opiniones') || '{}'); } catch (e) {}
+const guardar = () => { try { localStorage.setItem('torre-opiniones', JSON.stringify(op)); } catch (e) {} };
+const NOTAS = ['Me encanta', 'Va bien', 'Cambiar'];
+
+// lista de temas
+const cola = [];
+$('temas').innerHTML = PISTAS.map(p => `
+  <article class="tema" id="t-${esc(p.id)}">
+    <h3>${esc(p.titulo)}</h3>
+    <p class="meta">${esc(p.tono)} · ${esc(p.compas)}</p>
+    <p class="desc">${esc(p.desc)}</p>
+    <div class="fila">${p.vs.map(v => { cola.push({ p, v }); return `
+      <button class="vb" data-v="${esc(v.v)}" data-k="${cola.length - 1}">
+        <span class="n">${esc(v.nombre)}</span><small>${esc(v.tono)} · ${v.bpm} bpm · ${mmss(v.dur)}</small></button>`; }).join('')}</div>
+    ${p.vs.map(v => `<div class="op" data-key="${esc(p.id + '-' + v.v)}"><span>${esc(v.nombre)}:</span>${NOTAS.map(n =>
+      `<button aria-pressed="${(op[p.id + '-' + v.v] || {}).r === n}">${n}</button>`).join('')}</div>`).join('')}
+    <textarea data-key="${esc(p.id)}" placeholder="¿Algo que cambiar en ${esc(p.titulo)}? (melodía, tempo, instrumentos…)">${esc((op[p.id] || {}).t || '')}</textarea>
+  </article>`).join('');
+$('prop').innerHTML = PROP.map((r, i) => `<tr><td data-l="Título">${esc(r[0])}</td><td data-l="Tono">${esc(r[1])}</td><td data-l="Compás">${esc(r[2])}</td><td data-l="Tempo" class="num">${esc(r[3])} bpm</td><td data-l="Estado" class="${i < 3 ? 'ok' : 'pend'}">${i < 3 ? 'muestra lista' : 'pendiente'}</td></tr>`).join('');
+
+document.querySelectorAll('.op').forEach(d => d.addEventListener('click', e => {
+  const b = e.target.closest('button'); if (!b) return;
+  const k = d.dataset.key, ya = (op[k] || {}).r === b.textContent;
+  op[k] = { r: ya ? '' : b.textContent }; guardar();
+  d.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', String(!ya && x === b)));
+}));
+document.querySelectorAll('textarea').forEach(t => t.addEventListener('input', () => { op[t.dataset.key] = { t: t.value }; guardar(); }));
+$('copiar').addEventListener('click', async () => {
+  const lineas = ['Opiniones sobre las muestras de Torre de Baldosas:'];
+  for (const p of PISTAS) {
+    lineas.push('', '• ' + p.titulo);
+    for (const v of p.vs) { const r = (op[p.id + '-' + v.v] || {}).r; if (r) lineas.push(`  - ${v.nombre}: ${r}`); }
+    const t = (op[p.id] || {}).t; if (t) lineas.push('  Nota: ' + t);
+  }
+  const texto = lineas.join('\n');
+  try { await navigator.clipboard.writeText(texto); $('aviso').textContent = 'Copiado. Pégamelo en el chat.'; }
+  catch (e) { $('aviso').textContent = 'No he podido copiar. Selecciona este texto: ' + texto; }
+});
+
+// escena
+const cv = $('cv'), cx = cv.getContext('2d');
+let vista = 'dia';
+const quieto = matchMedia('(prefers-reduced-motion: reduce)').matches;
+function marco(t) { Escena.dibujarEscena(cx, vista, quieto ? 2000 : t); if (!quieto) requestAnimationFrame(marco); }
+requestAnimationFrame(marco); if (quieto) marco(2000);
+function ponerVista(v) { vista = v; document.querySelectorAll('[data-esc]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.esc === v))); if (quieto) marco(2000); }
+document.querySelectorAll('[data-esc]').forEach(b => b.addEventListener('click', () => ponerVista(b.dataset.esc)));
+
+// reproductor
+const au = $('au'); let actual = -1;
+function cargar(k, tocar = true) {
+  if (k < 0 || k >= cola.length) return;
+  actual = k; const { p, v } = cola[k];
+  au.src = v.archivo; $('np').textContent = `${p.titulo} · ${v.nombre}`;
+  $('cartel').textContent = `${p.titulo} · ${v.nombre}`;
+  document.querySelectorAll('.vb').forEach(b => b.classList.toggle('suena', +b.dataset.k === k));
+  ponerVista(v.v);
+  if (tocar) au.play().catch(() => {});
+}
+document.querySelectorAll('.vb').forEach(b => b.addEventListener('click', () => {
+  const k = +b.dataset.k; if (k === actual) { au.paused ? au.play().catch(() => {}) : au.pause(); } else cargar(k);
+}));
+$('pp').addEventListener('click', () => { if (actual < 0) return cargar(0); au.paused ? au.play().catch(() => {}) : au.pause(); });
+$('prev').addEventListener('click', () => cargar(Math.max(0, actual - 1)));
+$('next').addEventListener('click', () => cargar(Math.min(cola.length - 1, actual + 1)));
+au.addEventListener('play', () => { $('pp').textContent = '❚❚'; $('pp').setAttribute('aria-label', 'Pausa'); });
+au.addEventListener('pause', () => { $('pp').textContent = '▶'; $('pp').setAttribute('aria-label', 'Reproducir'); });
+au.addEventListener('ended', () => { if (actual < cola.length - 1) cargar(actual + 1); });
+let arrastrando = false;
+au.addEventListener('timeupdate', () => { $('tc').textContent = mmss(au.currentTime); $('td').textContent = mmss(au.duration);
+  if (!arrastrando && au.duration) $('seek').value = Math.round(au.currentTime / au.duration * 1000); });
+$('seek').addEventListener('input', () => { arrastrando = true; });
+$('seek').addEventListener('change', () => { if (au.duration) au.currentTime = $('seek').value / 1000 * au.duration; arrastrando = false; });
+}
+</script>
+</body>
+</html>
